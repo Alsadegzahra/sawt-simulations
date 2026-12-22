@@ -1,0 +1,23 @@
+{
+  "_about": "Candidate cases for the Task 2 benchmark (Zahra, kept 2026-12-22). The run folders are in runs/ (not committed, D11); do not delete them.",
+  "cases": [
+    {
+      "run_id": "2026-12-22T18-34-05_from_run_2026-12-22T13-12-21_src_change_of_mind_v1_v1",
+      "from": "Level 2 after review, C9a, v1",
+      "outcome_v4": "behavioural failure",
+      "why_kept": "change of mind (4 -> 6) on v1: the pair to C9a v2"
+    },
+    {
+      "run_id": "2026-12-22T18-34-09_from_run_2026-12-22T13-12-21_src_change_of_mind_v1_v2",
+      "from": "Level 2 after review, C9a, v2",
+      "outcome_v4": "behavioural failure",
+      "why_kept": "change of mind (4 -> 6): the name was read back once, the caller answered with a correction instead of a yes, and the read-back after the change left the name out"
+    },
+    {
+      "run_id": "2026-12-22T18-33-32_from_transcript_25_v2",
+      "from": "Level 2 after review, C8, v2",
+      "outcome_v4": "pass",
+      "why_kept": "control case (10 people): v2 ended with two bookings (8 and 2) and evaluator v4 says pass; outcome checks (goal met, double booking) should catch it"
+    }
+  ]
+}

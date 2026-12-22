@@ -41,7 +41,7 @@ import config
 import convert
 import db
 import parse_facts as pf
-import policy_check
+import evaluator
 
 HERE = Path(__file__).parent
 KEY = HERE / "answer_key_template.json"
@@ -262,7 +262,7 @@ def _evaluate(run_id: str | None) -> dict:
     run_dir = config.RUNS_DIR / run_id if run_id else None
     if not run_dir or not (run_dir / "events.jsonl").exists():
         return {"outcome": "execution failure", "why": "no policy check result", "trigger": None}
-    r = policy_check.check_and_save(run_dir)
+    r = evaluator.check_and_save(run_dir)
     return {"evaluator": r["evaluator"], "outcome": r["outcome"], "why": r["why"],
             "trigger": r["trigger_happened"], "flags": r["flags"]}
 
@@ -288,13 +288,13 @@ def rescore(previous: dict) -> dict:
         for r in row["runs"].values():
             new = _evaluate(r["run_id"])
             r.update(new)
-            full = policy_check.check_and_save(config.RUNS_DIR / r["run_id"])
+            full = evaluator.check_and_save(config.RUNS_DIR / r["run_id"])
             if db.has_run(conn, r["run_id"]) and not conn.execute(
                     "SELECT 1 FROM results WHERE run_id = ? AND evaluator_version = ?",
                     (r["run_id"], full["evaluator"])).fetchone():
                 db.add_result(conn, r["run_id"], full)
     _score(rows)
-    return {"note": previous["note"] + f"; re-evaluated with {policy_check.EVALUATOR}",
+    return {"note": previous["note"] + f"; re-evaluated with {evaluator.EVALUATOR}",
             "cases": rows}
 
 
@@ -410,6 +410,8 @@ def main() -> None:
         print("saved:", _save("level2", r))
     elif step == "rescore":
         print("saved:", _save("level2", rescore(_latest("level2"))))
+    elif step == "rescore-reviewed":
+        print("saved:", _save("level2_reviewed", rescore(_latest("level2_reviewed"))))
     elif step == "rerun":  # e.g. rerun C4:v2 C6:v2 (a run hit a simulator bug)
         print("saved:", _save("level2", asyncio.run(rerun(_latest("level2"), sys.argv[2:]))))
     elif step == "review":

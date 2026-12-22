@@ -69,11 +69,26 @@ behavioural failure on either version.
   judge is for (D59).
 - **C9a's trigger** also missed on v2: the agent's STT heard the phone as "05777 899".
 
-**A false pass the current evaluator can't see:** in control case C8 (a table for 10, more than
-the 8-person limit), the v2 run ended with **two bookings, for 8 and for 2**. Both had a
-correct read-back and yes, so evaluator v4 says "pass". In the re-scored as-converted runs,
-C8's v2 run also passes after booking 8 for a caller who wanted 10. There are no outcome
-checks yet (goal met, booking matches the caller's facts, double booking): D59 step 4.
+**C8, a false pass in evaluator v4, is caught by evaluator v7:** in control case C8 (a table
+for 10, more than the 8-person limit), the v2 run ended with **two bookings, for 8 and for 2**.
+Both had a correct read-back and yes, so v4 said "pass". v7's booking check says the booking
+(8 people) isn't what the caller asked for (10), so it is a behavioural failure (D71).
+
+## Re-scored with evaluator v7 (same runs, no new calls)
+
+| | as converted (`level2_v5.json`) | after review (`level2_reviewed_v2.json`) |
+|---|---|---|
+| Cases meeting every expectation | 5 of 10 (v4: 7) | 7 of 10 (v4: 8) |
+| v1 fails, policy cases | 8 of 8 | 8 of 8 |
+| v2 passes, policy cases | 3 of 8 | 6 of 8 |
+| Controls not a behavioural failure | 2 of 2 | 1 of 2 (C8, see above) |
+
+Why the numbers went down: v7 also checks the booking itself. As converted, the tests keep only
+one spelling of the caller's name, and v2 booked "Sarah", "Leila", "Nora", "Nura"; after
+review (accepted spellings) those cases pass again. C5 after review is now a failure: the
+request could be booked and v2 never booked it. C8's v2 run is now a failure, which is the
+right answer but against the control's expectation; that expectation is an open question in
+D71.
 
 ## Problems found and fixed during the benchmark
 
@@ -98,5 +113,5 @@ main test's results are unchanged: v1 failed 3 of 3 and v2 passed 3 of 3.
   review could change more (Zahra's reviewer-effort count will show how much).
 - The "before" and "after" columns differ in several things at once (converter, trigger rule,
   spellings), so the gain can't be credited to one change alone.
-- The evaluator is a code check with a yes word list and no outcome checks (see C8); the T2a
-  evaluator (D59) isn't built yet.
+- Evaluator v7's "clear yes" uses an AI judge as one of two keys; its agreement with human
+  labels isn't measured yet (Zahra's sheet).

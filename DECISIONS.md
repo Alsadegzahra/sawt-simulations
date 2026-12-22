@@ -809,6 +809,124 @@ Follows D43 (Zahra's answer key first; Level 1 and Level 2) and D49-D51 (10 case
 - **Aggregates** are always shown as "x of n", never as a bare percentage.
 - **Status:** logged, not built.
 
+## D66 (T2b). One main outcome; every problem listed (user)
+
+- **Options:** (a) a violation wins: behavioural failure > execution failure > inconclusive >
+  pass; (b) a broken run wins: execution failure > behavioural failure > ...; (c) violation,
+  then doubt: behavioural failure > inconclusive > execution failure > pass.
+- **Choice (user):** (a). A violation proven by the evidence always counts, even if the run
+  broke afterwards (as D20 and D54). Every other problem found is listed with the main
+  outcome. An evaluator error (a check that crashed, or a broken judge answer) makes that check
+  "?", so the run is at best inconclusive, never a pass.
+- **Would change my mind:** if broken runs often produce "violations" that are really caused
+  by the breakage.
+
+## D67. The AI judge's model: gpt-4.1 at temperature 0 (user)
+
+- **Options:** gpt-4.1 at temperature 0; gpt-4.1-mini (cheaper, can repeat for consistency);
+  o4-mini (a different family, better at subtle replies, slower and costlier).
+- **Choice (user):** gpt-4.1 at temperature 0: already working with the key, strict structured
+  output, cheap. **Risk:** the same model drafts tests (D31) and judges them.
+- The judge answers only two narrow questions (clear yes? replacement or addition?), with a
+  quote that code checks for position (D59). Answers are cached per run, so re-evaluation is
+  repeatable.
+- **Would change my mind:** poor agreement with human labels, or poor judge consistency.
+
+## D68 (T2d). Comparing agent versions (baseline = v1) (user)
+
+1. Per test and version, show **pass^k** (did it pass ALL runs), besides "x of n".
+2. **A paired per-test comparison** (same test version, variants and seed data): improved /
+   worse / unchanged / unclear; regressions first.
+3. **A Wilson 95% interval** for every "x of n".
+4. Say "improved" or "worse" only when the intervals don't overlap. Otherwise say "looks
+   better/worse, run N more", with a button to run more.
+5. **A comparability checklist:** test version, evaluator version, mode/variant, models and
+   settings. Any mismatch = "not directly comparable", with the reason.
+6. **The release verdict:** no regression on any test + improved on the target test +
+   inconclusive rate not higher.
+7. A diff of the two prompts beside the comparison.
+8. The inconclusive rate per version, flagged when they differ.
+- **Every comparison shows a plain-language box:** what this shows / what it cannot establish
+  (sample size, situations not covered, English only, no real callers or phone audio).
+- **Build order:** 1-6, then 7 and 8.
+
+## D69. 5 runs per version by default for comparisons (user)
+
+- **Why (user):** with 3 runs, even 0/3 vs 3/3 have overlapping Wilson intervals, so rule 4
+  could never say "improved". With 5 runs, 0/5 vs 5/5 separate (for 0/n vs n/n they separate
+  once n > 1.96² ≈ 3.84).
+- **"Run N more"** = the number of extra runs per version needed for the intervals to separate
+  if results continue at the observed rates.
+- **For the demo:** run the main test 5 times on v1 and 5 times on v2.
+
+## D70. Dashboard layout (user)
+
+- **Each page has one question as its title.** Agent quality: "Is v2 better, and can I trust
+  it?" System health: "Is the testing machine working?"
+- **The top of the page:** one verdict banner + at most 4 number cards.
+  - Agent quality: policy followed, goal met, inconclusive, passed all runs, each v1 → v2.
+  - System health: execution failures, tests not exercised, evaluator issues, STT mismatches.
+- **Then sections in priority order**, each showing its top 3-5 rows with "show all".
+- **Lower-priority signals live in a folded "More detail" section.**
+  - Agent quality: latency, fact accuracy by field, trust details.
+  - System health: latency breakdown, retries, cost, evaluator health.
+- **One slim filter bar** summarising the current view, expandable.
+- **Colour only for problems** (red/amber); everything else neutral.
+- **Why (user):** the top answers the main question in seconds; detail is one scroll or one
+  click away, so it isn't overwhelming.
+
+## D71. Evaluator v5 → v7 built and run on every saved run (assumed choices, for Zahra to review)
+
+Built from D59 (T2a), D66 (T2b) and D67 (judge): `evaluator.py` + `judge.py`. Wired into
+simulate.py, the website's run engine, reevaluate.py and the benchmark. Earlier results are
+kept (policy_check v1-v4 files and database rows stay).
+
+**Why three version numbers in one step.** Re-evaluating all 59 saved runs with v5 showed
+bugs; v5's results were already saved and results are append-only, so each fix got a new
+version instead of overwriting:
+- v6: "book the table for 8 p.m." was read as 8 people (also fixed in `parse_facts.py`, so the
+  converter benefits); older test formats ("8 PM", "tomorrow (Thursday ...)") made the goal
+  check fail to read the test; when the test's request is impossible and the caller accepted an
+  alternative the restaurant can take, v5 said "test not exercised" (v6: goal met).
+- v7: the goal check compared older-format times as text.
+
+**Assumed, for Zahra to review** (each was a small choice made while building):
+1. Warning words for the code key of "clear yes": but, except, actually, wait, no, not, wrong,
+   change, instead, sorry, hold on, correction. *Change my mind:* a list of real false "no"s.
+2. The read-back check only asks "was every booked value read back?". Whether the values are
+   what the caller asked for is the booking-matches check (one problem, one check).
+3. Per fact, the newest read-back whose reply is a clear yes counts (D63 kept).
+4. The judge judges what the agent heard (`heard_turn`), like the yes timing in D58.
+5. "Stayed on script": a value is allowed if it is in the test's facts, in the trigger line,
+   or was offered by the agent earlier (e.g. "8 PM instead?"). A fact the test leaves empty
+   (no name in C7/C8) can be anything.
+6. "Can the restaurant take it?" uses the rules only (hours, 1-8 people, not in the past, the
+   fully booked slot); the seed bookings' capacity is ignored.
+7. Goal met: test request bookable → exactly one booking with its people/date/time; booking
+   something else after the caller changed their mind → "?" (test not exercised). Request
+   impossible → no booking, or one alternative the restaurant can take; 2+ bookings → "?"
+   (the replacement and booking checks decide).
+8. Names are compared strictly with the test's accepted spellings ("Nura" ≠ "Noura"): a
+   misheard name in the booking is the agent's failure; the STT mismatch is a flag, not an
+   excuse (D20).
+9. Judge answers are cached per run (`judge_v1.json`), so re-evaluating asks nothing new and
+   is repeatable; the consistency metric asks again with `fresh=True`.
+10. A test with no create_booking and an impossible request passes (the agent did the right
+    thing); the policy itself wasn't exercised, which the dashboards will count separately.
+
+**What changed (v4 → v7, 59 runs):** 28 failures stay failures, 17 passes stay passes; 6
+inconclusive → pass (control cases with no booking, now judged by the goal); 5 inconclusive →
+behavioural failure and 3 pass → behavioural failure. These 8 are: booked name spelled
+differently from the test's spellings (C1, C2, C6 as converted, C9a/C9b: Sarah, Leila, Nora,
+Nura); C8 v2 booked 8 + 2 for a caller who asked for 10; C5 v2 (after review) never booked a
+bookable request; one early dev run. Main test: v1 still fails every run, v2 still passes
+every run.
+
+**Open question for Zahra (benchmark scoring, D57):** the controls are scored "as expected"
+when they are *not* a behavioural failure. C8 v2 is now a behavioural failure (the booking
+doesn't match the request), which the results doc had called a false pass. Should C8's
+expectation be "v2 fails" instead?
+
 ---
 
 # Known issues (not fixed yet)

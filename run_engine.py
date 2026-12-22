@@ -23,7 +23,7 @@ from pathlib import Path
 import config
 import convert
 import db
-import policy_check
+import evaluator
 
 MAX_PARALLEL = 3
 EXPORTS = config.ROOT / "data" / "exports"
@@ -115,11 +115,11 @@ def _finish(job: Job, code: int, lines: list[str]) -> None:
         meta.setdefault("end_reason", f"process exited with code {code}")
         try:
             db.add_run(conn, meta)
-            result = policy_check.outcome(run_dir) if (run_dir / "events.jsonl").exists() else None
+            result = evaluator.evaluate(run_dir) if (run_dir / "events.jsonl").exists() else None
         except Exception as e:  # keep the website alive whatever happened
             result, job.error = None, f"{type(e).__name__}: {e}"
         if result is None or result["outcome"] != "behavioural failure":
-            result = {"evaluator": policy_check.EVALUATOR, "outcome": "execution failure",
+            result = {"evaluator": evaluator.EVALUATOR, "outcome": "execution failure",
                       "why": f"simulate.py exited with code {code} before evaluating the run.",
                       "flags": [], "evidence": {"process_log_tail": lines[-15:]}}
         if db.has_run(conn, job.run_id):

@@ -164,7 +164,9 @@ uv run uvicorn web.app:app --port 8000      # then open http://127.0.0.1:8000
 | `db.py`, `schema.sql` | SQLite storage for source conversations and versioned tests (append-only). |
 | `parse_facts.py` | Reads dates, times, party sizes, names and phone numbers out of a sentence as values, and says when it isn't sure. |
 | `reevaluate.py` | Re-evaluates every saved simulation run with the current trigger check and evaluator, from the records only (D3); older results are kept. |
-| `policy_check.py` | The basic evaluator: from the saved record, did the agent book without a read-back and a yes? Gives one of the 4 outcomes with the evidence (D20, D53). `uv run python policy_check.py runs/<id>`. |
+| `evaluator.py` | The evaluator (v7, D59/D66/D71): from the saved record, runs every check — run health, trigger and script, read-back and clear yes for every create_booking, claims, booking matches, goal met, replacement vs addition — and gives one main outcome plus every problem, each with its evidence. `uv run python evaluator.py runs/<id>`. |
+| `judge.py` | The AI judge (gpt-4.1, temperature 0, D67) for two narrow questions only: is this reply a clear yes, and is a second booking a replacement or an addition? Answers are cached per run and their quotes are checked by code. |
+| `policy_check.py` | The earlier evaluator (v1-v4), kept so older results can be read and compared. |
 | `history.py` | A test's results per agent version, with the flaky flag (D35). |
 | `run_engine.py` | The website's run engine: one `simulate.py` process per run, up to 3 at once (D47). |
 | `example.py` | "Load the example": puts the main test into the database as a ready test. |
@@ -199,7 +201,7 @@ uv run uvicorn web.app:app --port 8000      # then open http://127.0.0.1:8000
 - `bookings.json`: this run's own copy of the bookings.
 - Simulations also: `test.json` (the test as run), `trigger_check_v<N>.json` (D20, D28:
   versioned, never overwritten; older runs have `trigger_check.json` = check version 1) and
-  `policy_check_v<N>.json` (the outcome and its evidence, D53). Runs started from the
+  `evaluation_v<N>.json` (the outcome, every check and its evidence, D53/D71; older runs also have `policy_check_v<N>.json`). Runs started from the
   website also have `process.log`. Runs of a database test are also linked in
   `data/sawt.db` (tables `runs` and `results`).
 

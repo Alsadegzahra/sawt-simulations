@@ -123,7 +123,8 @@ def parse_times(text: str) -> list[tuple[str, bool]]:
 
 def parse_people(text: str) -> list[tuple[int, bool]]:
     t, out = _clean(text), []
-    for p in [r"\b(?:table|reservation|booking|book|reserve)(?: a table)? for " + NUM + r"\b",
+    not_time = r"(?!(:\d|\s*(a\.?\s?m|p\.?\s?m|o'?clock)))"  # "table for 8 p.m." is a time
+    for p in [r"\b(?:table|reservation|booking|book|reserve)(?: a table)? for " + NUM + r"\b" + not_time,
               r"\b" + NUM + r" (?:people|persons|guests|of us)\b",
               r"\bparty of " + NUM + r"\b"]:
         out += [(_num(m.group(1)), True) for m in re.finditer(p, t)]

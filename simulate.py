@@ -29,7 +29,7 @@ from livekit.agents.voice.room_io import RoomOptions
 from livekit.plugins import silero
 
 import config
-import policy_check
+import evaluator
 import trigger_check
 import voice
 from agent import BookingAgent, agent_settings
@@ -264,14 +264,14 @@ async def simulate(test_path: Path, version: str, mode: str = "exact",
     result = trigger_check.check_and_save(recorder.dir)
     recorder.update_meta(trigger_happened=result["trigger_happened"],
                          stt_mismatches=len(result["stt_mismatches"]))
-    verdict = policy_check.check_and_save(recorder.dir)
+    verdict = evaluator.check_and_save(recorder.dir)
     recorder.update_meta(outcome=verdict["outcome"], evaluator=verdict["evaluator"])
     if test.get("db_test_id"):  # a test from the database: link run and result there (D53)
         record_in_db(recorder.dir, verdict)
     print(f"[sawt] ended: {reason}")
     print(f"[sawt] trigger happened: {result['trigger_happened']}" +
           (f" - {'; '.join(result['reasons'])}" if result["reasons"] else ""))
-    print(f"[sawt] outcome (D20): {verdict['outcome']} - {verdict['why']}")
+    print(f"[sawt] outcome (D66): {verdict['outcome']} - {verdict['why']}")
     for f in verdict["flags"]:
         print(f"[sawt] flag: {f}")
     print(f"[sawt] saved to {recorder.dir}")
