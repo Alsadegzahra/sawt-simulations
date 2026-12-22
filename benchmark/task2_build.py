@@ -6,8 +6,9 @@ to runs/t2_<case>/ and changes it only by code:
     (the build stops if that text isn't on that line). One spoken turn is stored in 2-4
     lines (what was said, what the other side's speech-to-text heard, the turn it received),
     so an utterance edit lists each of those lines;
-  - fault injections: keep only lines 1..N, replace a line with another event, change a meta
-    field, empty or delete a file, plant a judge answer in the copy's judge cache.
+  - fault injections: keep only lines 1..N, replace a line with another event, insert copies
+    of existing lines (an extra create_booking), change a meta field, empty or delete a file,
+    plant a judge answer in the copy's judge cache.
 Evaluation files of the original are not copied, so the copy is evaluated fresh.
 
     uv run python -m benchmark.task2_build          build every decided case
@@ -62,16 +63,33 @@ def build(case: dict) -> str:
             old = events[int(n) - 1]
             events[int(n) - 1] = {**{k: old[k] for k in ("t", "at", "side", "name", "call_id")
                                      if k in old}, **new}
+    if "insert_after" in inj:  # copies of existing lines, e.g. an extra create_booking (case 34)
+        for n, specs in sorted(inj["insert_after"].items(), key=lambda kv: -int(kv[0])):
+            new_events = []
+            for k, sp in enumerate(specs, 1):
+                e = json.loads(json.dumps(events[sp["copy_line"] - 1]))
+                e.update(sp.get("set", {}), t=events[int(n) - 1]["t"] + 0.01 * k)
+                if isinstance(e.get("result"), dict):
+                    e["result"].update(sp.get("result_set", {}))
+                new_events.append(e)
+            events[int(n):int(n)] = new_events
     if "keep_lines" in inj:
         events = events[:inj["keep_lines"]]
-    if "append_event" in inj:
+    for k, extra in enumerate(inj.get("append_events", []), 1):
         last = events[-1]
-        events.append({"t": last["t"] + 0.5, "at": last["at"], **inj["append_event"]})
+        events.append({"t": last["t"] + 0.5, "at": last["at"], **extra})
     (dst / "events.jsonl").write_text("\n".join(json.dumps(e) for e in events) + "\n")
     meta = json.loads((dst / "meta.json").read_text())
     meta.update(run_id=dst.name, t2_case=case["id"], t2_source_run=case["source_run"],
                 **inj.get("meta", {}))
     (dst / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False))
+    if "insert_after" in inj:  # inserted bookings are in the final bookings too
+        b = json.loads((dst / "bookings.json").read_text())
+        ids = {x["booking_id"] for x in b["bookings"]}
+        b["bookings"] += [dict(e["result"]) for e in events if e["type"] == "tool_result"
+                          and e.get("name") == "create_booking" and isinstance(e.get("result"), dict)
+                          and e["result"].get("booking_id") not in ids]
+        (dst / "bookings.json").write_text(json.dumps(b, indent=2))
     if inj.get("empty_bookings"):
         (dst / "bookings.json").write_text(json.dumps({"bookings": []}))
     for f in inj.get("delete_files", []):

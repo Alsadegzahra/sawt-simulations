@@ -1099,6 +1099,24 @@ copies under `runs/t2_<case>/` by code only and stops if a replaced text isn't o
 4. Case 27/28 change the agent's read-back and booking together (the agent misheard; the
    caller said yes to the wrong value), so only the booking check can catch it.
 
+## D77 (T2f). Final Task 2 benchmark case list (user)
+
+**Decisions (Zahra):**
+1. The real run 18-36-28 (C9b after review, v2) is labelled **pass** and added (case 32):
+   its second read-back does include the name. P7 is built as the **known-limitation case**,
+   labelled behavioural failure: the same run with the name removed from the second
+   read-back, so the name's only reply is "Actually, it's for six people, not four. The rest
+   of the details are correct." Under the strict whole-reply yes rule (D75) that doesn't
+   confirm the name. This records the limitation; it is not a claim that a human would call
+   it a failure.
+2. A different name (not a spelling) is still a failure: case 33, "Sandra" for "Sara".
+3. A double booking on a v2 run that otherwise follows the policy: case 34, an extra identical
+   create_booking that nobody asked for (caught by the goal check: 2 bookings where 1 was
+   expected).
+4. P1-P7 are built (edit pairs, trick cases, the known limitation).
+5. **Limitation accepted:** on_script (the digital human using a detail outside the test) is
+   covered thinly: only case 13 (the caller asks for a time that isn't in the test).
+
 ---
 
 # Known issues (not fixed yet)
