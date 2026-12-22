@@ -190,7 +190,7 @@ held-out score: the rules were tuned on these cases. See
 - The benchmark isn't held out yet.
 - **Judge model: measured** (D82). On the 41 benchmark cases, gpt-4.1 got 41 of 41;
   gpt-4.1-mini got 39 of 41 (it missed drift twice, one of them a must-not outcome) at about a
-  fifth of the cost. o4-mini is deprecated and couldn't be tested.
+  fifth of the cost; gpt-5.4-mini (in place of the deprecated o4-mini) got 37 of 41.
 - **Agent models: no alternative was measured** (D12, D31). The agent, the digital human and the
   converter use gpt-4.1 because it was the LiveKit plugin's default and worked with strict
   structured output. On the main test, v2 with gpt-4.1 passed 5 of 5. A comparison with a

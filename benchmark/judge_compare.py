@@ -138,6 +138,8 @@ def main() -> None:
         report[model]["consistency"] = f"{again['same']} of {again['n']}"
         report[model]["new_calls"] = s["calls"]
         report[model]["mean_latency_s"] = round(s["seconds"] / s["calls"], 2) if s["calls"] else None
+        report[model]["mean_tokens_in_out"] = ([round(s["in"] / s["calls"]), round(s["out"] / s["calls"])]
+                                               if s["calls"] else None)
         report[model]["cost_usd_per_100_questions"] = (
             round((s["in"] * p_in + s["out"] * p_out) / 1e6 / s["calls"] * 100, 3)
             if s["calls"] and p_in is not None else None)

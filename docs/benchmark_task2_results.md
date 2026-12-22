@@ -110,17 +110,19 @@ Only the three edited cases above moved, so the Task 1 numbers stand.
 
 The same 41 cases, with the evaluator unchanged and only the AI judge's model swapped:
 
-| | gpt-4.1 (current) | gpt-4.1-mini |
-|---|---|---|
-| Outcome matches Zahra's label | 41 of 41 | 39 of 41 |
-| Must-not outcomes broken | 0 | 1 |
-| Same answer as gpt-4.1 (clear yes / replacement / drift) | — | 32 of 32 / 3 of 4 / 5 of 7 |
-| Same answer when asked again | 42 of 43 | 43 of 43 |
-| Cost per 100 questions | $0.096 | $0.019 |
+| | gpt-4.1 (current) | gpt-4.1-mini | gpt-5.4-mini |
+|---|---|---|---|
+| Outcome matches Zahra's label | 41 of 41 | 39 of 41 | 37 of 41 |
+| Must-not outcomes broken | 0 | 1 | 2 |
+| Same answer as gpt-4.1 (clear yes / replacement / drift) | — | 32 of 32 / 3 of 4 / 5 of 7 | 30 of 32 / 4 of 4 / 4 of 7 |
+| Same answer when asked again | 42-43 of 43 | 43 of 43 | 42 of 43 |
+| Cost per 100 questions | $0.096 | $0.019 | not known (similar tokens) |
 
-gpt-4.1-mini is as good on clear yes but misses drift: in C8 it called the caller's accepting
-two tables "in role", so the run became a behavioural failure blamed on the agent. gpt-4.1
-stays the judge. o4-mini, the planned reasoning model, is deprecated and couldn't be run.
+Both cheaper models miss drift in C8: they call the caller's accepting two tables "in role",
+so the run becomes a behavioural failure blamed on the agent. gpt-5.4-mini also calls changes
+the caller asked for "drift" (cases 26, 30), and once quoted the prompt's "Caller: " label, which
+the quote check rejected. gpt-4.1 stays the judge. o4-mini, the planned reasoning model, is
+deprecated; gpt-5.4-mini replaced it (`judge_compare_v1.json`, `judge_compare_v2.json`).
 
 ## Limits
 

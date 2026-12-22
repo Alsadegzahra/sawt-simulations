@@ -1334,6 +1334,28 @@ copies did), so the Task 1 numbers stand.
 - **What would change it:** a reasoning or other-family judge matching gpt-4.1 on drift and
   replacement at a lower cost, or disagreeing with it where Zahra's labels side with the
   other model.
+- **Update: gpt-5.4-mini as the o4-mini substitute (Zahra's choice),
+  `judge_compare_v2.json`:**
+
+  | | gpt-4.1 (current) | gpt-5.4-mini |
+  |---|---|---|
+  | outcome matches Zahra's label | 41 of 41 | 37 of 41 |
+  | designed checks | 121 of 121 | 115 of 121 |
+  | must-not outcomes broken | 0 | **2** |
+  | same answer as gpt-4.1: clear yes / replacement / drift | — | 30 of 32 / 4 of 4 / 4 of 7 |
+  | same answer when asked again | 43 of 43 | 42 of 43 |
+  | mean latency per question | 1.4 s | 1.6 s |
+  | mean tokens per question (in / out) | 317 / 41 | 314 / 46 |
+
+  - Case 10 (C8): it missed the drift, as gpt-4.1-mini did, so it gave a must-not outcome.
+  - Cases 26 and 30: it called a change the caller asked for (9 PM → 8 PM; 11:00 → 1 PM)
+    "drift". In 26 it also called the caller's yes to the changed read-back "no clear yes".
+  - Case 25: its drift answer was right, but its quote began with the prompt's "Caller: "
+    label, so the quote check rejected it as broken ("?").
+  - Cost isn't reported: I don't know gpt-5.4-mini's list price, so the tokens are given
+    instead (about the same as gpt-4.1's).
+- **Conclusion across both runs:** gpt-4.1 stays the judge. It is the only model of the three
+  with no misses. Both cheaper models get drift wrong in C8, the case drift exists for.
 
 ---
 
