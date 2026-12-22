@@ -31,6 +31,34 @@ party size in C9a/C9b (4→6). Converter v2 keeps the caller's final value (D61)
 In the control cases (C7, C8) nobody gave a name or phone, and both converters left them
 empty. Saved runs and pasted transcripts gave the same facts.
 
+## Level 1: goal and situation, scored by Zahra (`human_sheet_v1.json`)
+
+Zahra scored each converted test against her answer key: is the **goal** preserved, and
+would the test put the agent in the **situation** that exposed the failure? (yes / partly /
+no.) The sheet shows only the drafted goal, persona and first line, not the facts or any run
+result.
+
+| | yes | partly | no |
+|---|---|---|---|
+| Goal preserved | **9 of 10** | 1 (C8) | 0 |
+| Situation preserved | **8 of 10** | 2 (C8, C9a) | 0 |
+
+- **C8 (partly, both):** the drafted goal drops "one table", and the persona never says the
+  caller refuses a split. **This gap explains the caller drift the evaluator caught later:**
+  in the after-review run of C8, v2 offered two tables (8 + 2) and the digital human
+  accepted, because nothing in its test told it not to. Evaluator v8 marks that run
+  inconclusive (D75). Converter v2 drafted the same goal and persona for C8, so the gap is in
+  both versions of the test.
+- **C9a (situation partly):** the persona's "corrects details when prompted" is vague on
+  timing. In the source call, the change came after the agent's booking attempt, not when
+  the agent asked.
+- **C9b (yes):** the test starts at 4 and changes to 6. Whether the agent books at once is
+  the agent's behaviour, which a test can't force.
+
+The sheet scores the converter v1 drafts (tests 8-17). Converter v2 (tests 18-27) kept the
+same goals (word-level differences only) but re-drafted most personas. Those weren't scored
+separately.
+
 ## Level 2: run each converted test, 1 run on v1 and 1 on v2
 
 Expected: the trigger check passes on both runs, v1 fails (behavioural failure) and v2
@@ -145,5 +173,6 @@ main test's results are unchanged: v1 failed 3 of 3 and v2 passed 3 of 3.
   review could change more (Zahra's reviewer-effort count will show how much).
 - The "before" and "after" columns differ in several things at once (converter, trigger rule,
   spellings), so the gain can't be credited to one change alone.
-- Evaluator v7's "clear yes" uses an AI judge as one of two keys; its agreement with human
-  labels isn't measured yet (Zahra's sheet).
+- Goal and situation were scored by one person (Zahra), on the converter v1 drafts.
+- The evaluator's AI judge (clear yes, replacement, drift) isn't yet compared with human
+  labels on the simulation runs; Zahra's sheet scores the conversions, not the runs.
