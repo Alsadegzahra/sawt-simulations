@@ -254,6 +254,7 @@ uv run uvicorn web.app:app --port 8000      # then open http://127.0.0.1:8000
 | `docs/conversion_findings.md` | Before/after examples of conversion problems and their fixes (for the Task 1 benchmark). |
 | `docs/benchmark_task1_results.md`, `docs/benchmark_task2_results.md` | The two benchmarks' design, results and limits. |
 | `DECISIONS.md` / `CLAUDE.md` | Design decisions / working rules. |
+| `docs/assumptions_to_review.md` | Every small choice made without asking, one line each, for Zahra to accept or change. |
 
 ## The saved record (`runs/<id>/`)
 
