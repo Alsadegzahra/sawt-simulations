@@ -1267,6 +1267,25 @@ copies did), so the Task 1 numbers stand.
 - **What would change it:** runs with per-turn metrics (logged since D74) showing a different
   split between reply latency and speaking time.
 
+## D84. Does every concerning result lead to its evidence? (user: "if time allows")
+
+- **Why:** the Task 2 benchmark measured the evaluator, not the results product. The brief
+  asks how easily someone moves from a concerning result to its evidence.
+- **Built:** `benchmark/evidence_links.py`. For every non-pass result in the evidence runs and
+  the Task 2 edited copies, it opens the result page through the website's own code and checks:
+  the page loads; the deciding check points at a moment (quote, tool call or turn); that
+  moment is on the page, linked from the check and highlighted; a quote is in the transcript.
+- **Result (`evidence_links_v1.json`), 52 non-pass results:** 52 of 52 pages load. 48 of 52
+  deciding checks point at a moment, and 48 of 48 of those are on the page, linked and
+  highlighted. 19 of 19 quotes are in the transcript. The other 4 have no moment by design:
+  2 run-health failures (a missing evidence file, a crash) and 2 goal failures ("no booking
+  was made").
+- **Assumed, for Zahra to review:** "leads to its evidence" means the link and highlight
+  exist. The anchor is computed by the same code that draws the page, so this checks the
+  page holds together, not that a person finds the evidence quickly. A timed task with a
+  reviewer would measure that; not done.
+- **What would change it:** a reviewer missing the evidence on a page this check calls fine.
+
 ---
 
 # Known issues (not fixed yet)
