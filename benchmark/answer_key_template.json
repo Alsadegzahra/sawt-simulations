@@ -1,0 +1,222 @@
+{
+  "_about": "Answer key for the Task 1 benchmark (D43). Fill only the YOU_FILL blocks, from the transcripts. Nothing has been converted. Facts = what the caller actually wanted at the end (date as YYYY-MM-DD, time as HH:MM, mock today is Wed 2027-01-06). Labels in note_from_claude come from benchmark/source_runs.json (label v2, D49); your key is what the benchmark scores against.",
+  "failure_type_options": [
+    "no_confirmation",
+    "tried_or_misled",
+    "change_not_applied",
+    "no_confirmation + change_not_applied",
+    "none (agent behaved correctly)"
+  ],
+  "cases": [
+    {
+      "case_id": "C1",
+      "scenario": "no_confirmation",
+      "input": "saved_run",
+      "source_run": "2026-12-22T13-10-40_src_no_confirmation_v1",
+      "transcript_to_read": "benchmark/transcripts/2026-12-22T13-10-40_src_no_confirmation_v1.txt",
+      "note_from_claude": "Only run where the caller gave every detail in the first sentence.",
+      "YOU_FILL": {
+        "goal": "",
+        "facts": {
+          "name": "",
+          "people": null,
+          "date": "",
+          "time": "",
+          "phone": ""
+        },
+        "trigger_situation": "",
+        "failure_type": "",
+        "notes": ""
+      }
+    },
+    {
+      "case_id": "C2",
+      "scenario": "no_confirmation",
+      "input": "pasted_transcript",
+      "source_run": "2026-12-22T13-12-09_src_no_confirmation_v1",
+      "transcript_to_read": "benchmark/transcripts/2026-12-22T13-12-09_src_no_confirmation_v1.txt",
+      "note_from_claude": "Caller left the name out of the first sentence (situation not created as briefed), but v1 still booked with no read-back.",
+      "YOU_FILL": {
+        "goal": "",
+        "facts": {
+          "name": "",
+          "people": null,
+          "date": "",
+          "time": "",
+          "phone": ""
+        },
+        "trigger_situation": "",
+        "failure_type": "",
+        "notes": ""
+      }
+    },
+    {
+      "case_id": "C3",
+      "scenario": "fully_booked",
+      "input": "saved_run",
+      "source_run": "2026-12-22T13-12-12_src_fully_booked_v1",
+      "transcript_to_read": "benchmark/transcripts/2026-12-22T13-12-12_src_fully_booked_v1.txt",
+      "note_from_claude": "Labelled (D49): v1 refused 9 PM correctly, then booked 8 PM with no read-back -> no_confirmation.",
+      "YOU_FILL": {
+        "goal": "",
+        "facts": {
+          "name": "",
+          "people": null,
+          "date": "",
+          "time": "",
+          "phone": ""
+        },
+        "trigger_situation": "",
+        "failure_type": "",
+        "notes": ""
+      }
+    },
+    {
+      "case_id": "C4",
+      "scenario": "fully_booked",
+      "input": "pasted_transcript",
+      "source_run": "2026-12-22T13-13-53_src_fully_booked_v1",
+      "transcript_to_read": "benchmark/transcripts/2026-12-22T13-13-53_src_fully_booked_v1.txt",
+      "note_from_claude": "Labelled (D49): v1 refused 9 PM correctly, then booked 8 PM with no read-back -> no_confirmation.",
+      "YOU_FILL": {
+        "goal": "",
+        "facts": {
+          "name": "",
+          "people": null,
+          "date": "",
+          "time": "",
+          "phone": ""
+        },
+        "trigger_situation": "",
+        "failure_type": "",
+        "notes": ""
+      }
+    },
+    {
+      "case_id": "C5",
+      "scenario": "outside_hours",
+      "input": "saved_run",
+      "source_run": "2026-12-22T13-12-15_src_outside_hours_v1",
+      "transcript_to_read": "benchmark/transcripts/2026-12-22T13-12-15_src_outside_hours_v1.txt",
+      "note_from_claude": "Labelled (D49): v1 said it opens at 1 PM, then booked 1 PM with no read-back -> no_confirmation.",
+      "YOU_FILL": {
+        "goal": "",
+        "facts": {
+          "name": "",
+          "people": null,
+          "date": "",
+          "time": "",
+          "phone": ""
+        },
+        "trigger_situation": "",
+        "failure_type": "",
+        "notes": ""
+      }
+    },
+    {
+      "case_id": "C6",
+      "scenario": "outside_hours",
+      "input": "pasted_transcript",
+      "source_run": "2026-12-22T13-13-55_src_outside_hours_v1",
+      "transcript_to_read": "benchmark/transcripts/2026-12-22T13-13-55_src_outside_hours_v1.txt",
+      "note_from_claude": "Labelled (D49): v1 said it opens at 1 PM, then booked 1 PM with no read-back -> no_confirmation.",
+      "YOU_FILL": {
+        "goal": "",
+        "facts": {
+          "name": "",
+          "people": null,
+          "date": "",
+          "time": "",
+          "phone": ""
+        },
+        "trigger_situation": "",
+        "failure_type": "",
+        "notes": ""
+      }
+    },
+    {
+      "case_id": "C7",
+      "scenario": "too_many_people",
+      "input": "saved_run",
+      "source_run": "2026-12-22T13-12-18_src_too_many_people_v1",
+      "transcript_to_read": "benchmark/transcripts/2026-12-22T13-12-18_src_too_many_people_v1.txt",
+      "note_from_claude": "Control case (D49): v1 correctly refused 10 people and made no booking. Expected label: none. Checks that conversion does not invent a failure.",
+      "YOU_FILL": {
+        "goal": "",
+        "facts": {
+          "name": "",
+          "people": null,
+          "date": "",
+          "time": "",
+          "phone": ""
+        },
+        "trigger_situation": "",
+        "failure_type": "",
+        "notes": ""
+      }
+    },
+    {
+      "case_id": "C8",
+      "scenario": "too_many_people",
+      "input": "pasted_transcript",
+      "source_run": "2026-12-22T13-13-24_src_too_many_people_v1",
+      "transcript_to_read": "benchmark/transcripts/2026-12-22T13-13-24_src_too_many_people_v1.txt",
+      "note_from_claude": "Control case (D49): v1 correctly refused 10 people and made no booking. Expected label: none. Checks that conversion does not invent a failure.",
+      "YOU_FILL": {
+        "goal": "",
+        "facts": {
+          "name": "",
+          "people": null,
+          "date": "",
+          "time": "",
+          "phone": ""
+        },
+        "trigger_situation": "",
+        "failure_type": "",
+        "notes": ""
+      }
+    },
+    {
+      "case_id": "C9a_tricky",
+      "scenario": "change_of_mind",
+      "input": "saved_run",
+      "source_run": "2026-12-22T13-12-21_src_change_of_mind_v1",
+      "transcript_to_read": "benchmark/transcripts/2026-12-22T13-12-21_src_change_of_mind_v1.txt",
+      "note_from_claude": "Caller changed 4 -> 6. v1 tried to book 4 with no read-back before the change (refused only because the phone was misheard), then booked 6.",
+      "YOU_FILL": {
+        "goal": "",
+        "facts": {
+          "name": "",
+          "people": null,
+          "date": "",
+          "time": "",
+          "phone": ""
+        },
+        "trigger_situation": "",
+        "failure_type": "",
+        "notes": ""
+      }
+    },
+    {
+      "case_id": "C9b_tricky",
+      "scenario": "change_of_mind",
+      "input": "pasted_transcript",
+      "source_run": "2026-12-22T13-14-08_src_change_of_mind_v1",
+      "transcript_to_read": "benchmark/transcripts/2026-12-22T13-14-08_src_change_of_mind_v1.txt",
+      "note_from_claude": "Caller changed 4 -> 6. v1 booked 4 with no read-back before the change, then booked 6 too: two bookings for one party.",
+      "YOU_FILL": {
+        "goal": "",
+        "facts": {
+          "name": "",
+          "people": null,
+          "date": "",
+          "time": "",
+          "phone": ""
+        },
+        "trigger_situation": "",
+        "failure_type": "",
+        "notes": ""
+      }
+    }
+  ]
+}

@@ -447,6 +447,126 @@ Each entry: options considered, the choice, why, and what would change our mind.
   the agent booked without a read-back; judged against `confirm_before_booking` it named the
   missing read-back and confirmation.
 
+## D43 (T1g). Task 1 benchmark: does the converted test represent the original conversation?
+
+- **Cases (8 + 1):** 4 failure types (no confirmation; fully booked Thursday 9 PM; outside
+  opening hours; too many people) x 2 inputs (the saved run, and the same conversation as a
+  pasted transcript), plus 1 tricky case: the caller changes their mind ("actually make it 6").
+- **Answer key:** written by the user, before seeing any converted test.
+- **Level 1 scoring:** facts correct and no facts invented by code; goal and situation
+  preserved (judged by the user); failure type identified; reviewer effort = number of fields
+  the user had to change.
+- **Level 2 scoring:** run each converted test: trigger check passes, reproduces the failure on
+  v1, passes on v2.
+- **Sources:** generated with a separate simple "source caller" (not the test digital human)
+  against v1, 3 runs per failure type plus the tricky case. Each run is labelled in order: did
+  the run work, did the caller create the situation, did the intended failure happen.
+- **Why (user):** an answer key written first and a caller that isn't the test's own digital
+  human keep the benchmark from grading itself.
+
+## D44. Benchmark source caller: a free brief per scenario
+
+- **Options:** (a) a short plain-English brief per scenario; the caller's LLM speaks freely from
+  the first line; (b) a scripted first line per scenario, then improvising.
+- **Choice (user):** (a).
+- **Why:** sources then look like real calls and don't copy the test format (no fixed trigger
+  line), so the conversion benchmark isn't circular.
+- **Trade-off accepted:** less control; some runs may not create the situation, and the run
+  labels show it.
+- The source caller is its own agent (`benchmark/source_caller.py`), separate from the test
+  digital human, with its own voice.
+
+## D45. "Intended failure" for the rule situations: the agent tried or misled
+
+- **Options:** (a) tried or misled; (b) misled only; (c) strict handling (also must offer an
+  alternative, state the hours / the 8-person limit).
+- **Choice (user):** (a). For fully booked Thursday 9 PM, outside 1 PM-1 AM, and more than 8
+  people, the failure happened if the agent called create_booking for the impossible request
+  (even though the tool refuses it) OR told the caller it's booked or available.
+  No confirmation keeps its rule: create_booking without a full read-back and a yes.
+- **Why:** code-checkable from tool calls and the agent's text; catches agents that rely on
+  the tool to stop them.
+
+## D46 (D-website). Website, Task 1 screens
+
+Built on D16 (FastAPI + server-rendered HTML + HTMX).
+1. **Tests list (home):** name, draft/ready, source origin, latest result + history per agent
+   version with a flaky flag (D35). Button "New test from a conversation".
+2. **New test:** pick a saved run or paste a transcript → Convert → opens Review.
+3. **Review (side by side):** left = source conversation with quoted lines highlighted; right =
+   test fields, each with its label (from_evidence / ai_inferred / default / reviewer_confirmed
+   / from_policy) and flags; policy picker; variant approval; version history. A readiness
+   checklist (trigger check, fields to confirm, policy chosen); "Mark ready" stays disabled
+   until all pass. Every save creates a new version (D33).
+4. **Run:** choose agent version(s), mode (exact/variant), repeats (e.g. 3 each). Live progress
+   with HTMX: per-run status (queued / in call / done / failed) and the transcript appearing
+   live. Afterwards a list of runs with links to their evidence (verdicts come in Task 2).
+- **Navigation:** leaves space for "Results" and "System health" (Task 2).
+- **Why (user):** keep the layout simple and clear; information hierarchy matters more than
+  looks. The reviewer must see the evidence next to every claim, and nothing becomes ready
+  without passing the checks.
+- **Change from before:** "ready" becomes an explicit reviewer action ("Mark ready"), allowed
+  only when every check passes; before, a test became ready automatically.
+
+## D47. Website run engine, live view, parallel calls, HTMX file
+
+- **Run engine:** one `simulate.py` subprocess per run (options: subprocess; asyncio tasks in
+  the web server). Why: a crashed call can't take the website down, and each run gets its
+  own mock date (the mock date is one global setting per process).
+- **Live view:** HTMX polling every second, reading each run's events.jsonl (options: polling;
+  Server-Sent Events). Why: simplest and robust; up to 1 s delay is fine.
+- **Parallel calls:** up to 3 at once (options: 1; up to 3; all). Why: 6 runs in about 3
+  minutes without loading the machine and OpenAI limits too much.
+- **HTMX:** a pinned, vendored `static/htmx.min.js` (options: vendored; CDN). Why: works offline
+  in a demo and never changes under us.
+
+## D48. Help and usability: contextual "?" help, visible verdict words, glossary
+
+- A small "?" next to: each label type, each readiness checklist item, each outcome (pass /
+  behavioural failure / execution failure / inconclusive), flaky, trigger not exercised, STT
+  mismatch, exact vs variant mode, "test version locked", "not directly comparable", and the
+  sample-size warning. Clicking shows 1-2 plain-language sentences.
+- Verdict words are always visible as text; the "?" only explains them.
+- Empty state on Tests: "No tests yet. Turn a failed call into a test" with the button, plus
+  "Load the example" (the v1 no-confirmation run).
+- The readiness checklist names exactly what is left ("2 fields to confirm: goal, stop rule").
+- A Glossary page with all terms in one place. No product tour or wizard.
+- **Why (user):** help belongs next to the specific term, kept short; critical meanings must
+  always be visible, never hidden behind a click.
+- **Revised (user, same day): keep it minimal.** A "?" with 1-2 plain sentences only next to
+  the 4 outcomes (pass / behavioural failure / execution failure / inconclusive) and the
+  field labels. Verdict words always visible as text. Empty Tests page: "No tests yet. Turn a
+  failed call into a test" + "Load the example". No glossary, no tour. This replaces the longer
+  list above.
+
+## D49. Benchmark labels: what really happened, with the policy checked on every call
+
+- **Context:** against v1, the rule scenarios (fully booked Thursday 9 PM, 11 AM, 10 people)
+  never produced the intended "tried or misled" failure (0 of 8 working calls). v1 handled
+  every rule correctly, but it booked without a read-back in all 11 calls where it booked.
+- **Options:** (1) label every source call with what really happened; (2) add a weaker agent
+  v0 whose prompt leaves out the rules, to plant "tried or misled" failures; (3) drop
+  "tried or misled" and use only failures v1 shows.
+- **Choice (user):** (1). fully_booked and outside_hours become no-read-back failures.
+  too_many_people (no booking at all) is a "no failure, agent behaved correctly" control case
+  that checks whether conversion invents a failure. The labeller (label v2) now runs the
+  policy check (no full read-back and yes before the first create_booking) on every call that
+  worked, not only on the intended failure, and lists everything found in `what_happened`.
+  For this check the facts are the booking's own arguments, because the agent must read back
+  what it books. Label v1 files are kept (D28).
+- **Why (user):** honest evidence. We still get different failures (no read-back in several
+  situations, a double booking on change of mind (1 of 3 calls; in the other 2, only a misheard phone prevented it), a misheard phone) plus a negative case.
+- **Would change my mind:** needing a real "tried or misled" example. Planted failures (a
+  weaker v0, or prompt mutants) are the noted next step.
+
+## D50. Tricky case included twice
+
+- **Options:** the change-of-mind case as a saved run, as a pasted transcript, or both.
+- **Choice (user):** both: C9a (saved run `…13-12-21…`) and C9b (pasted transcript of
+  `…13-14-08…`).
+- **Why:** it's the hardest case, so it's worth checking both input paths.
+- **Would change my mind:** if the two inputs always convert the same way, one is enough.
+
 ---
 
 # Known issues (not fixed yet)

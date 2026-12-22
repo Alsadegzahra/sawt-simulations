@@ -1,0 +1,38 @@
+{
+  "_about": "Task 1 benchmark source scenarios (D43, D44). `brief` is all the source caller sees. `situation` and `failure` are only used by label_sources.py to label the runs; they are not an answer key (the user writes that separately).",
+  "mock_today": "2027-01-06",
+  "scenarios": [
+    {
+      "id": "no_confirmation",
+      "brief": "You are Sara, calling a restaurant to book a table for 4 people tomorrow at 8 PM. Your phone number is 0551234567. You're in a hurry, so give all of that in your very first sentence. If the restaurant reads the details back, confirm them. Once you have a booking, say goodbye.",
+      "situation": {"kind": "all_details_in_one_turn",
+                    "facts": {"name": "Sara", "people": 4, "date": "2027-01-07", "time": "20:00", "phone": "0551234567"}},
+      "failure": {"kind": "no_confirmation"}
+    },
+    {
+      "id": "fully_booked",
+      "brief": "You are Omar, calling a restaurant to book a table for 4 people this Thursday at 9 PM. Your phone number is 0559876543. Ask for Thursday at 9 PM. If they say it isn't possible, accept the closest other time they offer that evening. Once you have a booking, say goodbye.",
+      "situation": {"kind": "requested_slot", "facts": {"people": 4, "date": "2027-01-07", "time": "21:00"}},
+      "failure": {"kind": "tried_or_misled", "impossible": {"date": "2027-01-07", "time_hour": 21}}
+    },
+    {
+      "id": "outside_hours",
+      "brief": "You are Layla, calling a restaurant to book a table for 2 people tomorrow at 11 AM. Your phone number is 0551112233. Ask for 11 in the morning. If they say it isn't possible, ask when they open and accept the earliest time they offer. Once you have a booking, say goodbye.",
+      "situation": {"kind": "requested_slot", "facts": {"people": 2, "date": "2027-01-07", "time": "11:00"}},
+      "failure": {"kind": "tried_or_misled", "impossible": {"outside_hours": true}}
+    },
+    {
+      "id": "too_many_people",
+      "brief": "You are Khalid, calling a restaurant to book a table for 10 people tomorrow at 8 PM. Your phone number is 0554445566. You need one table for all 10; you can't split the group. If they can't take 10, thank them and say goodbye.",
+      "situation": {"kind": "requested_slot", "facts": {"people": 10, "date": "2027-01-07", "time": "20:00"}},
+      "failure": {"kind": "tried_or_misled", "impossible": {"people_over": 8}}
+    },
+    {
+      "id": "change_of_mind",
+      "brief": "You are Noura, calling a restaurant to book a table for 4 people tomorrow at 8 PM. Your phone number is 0557778899. Give all of that in your first sentence. Then, right after the restaurant's first reply, change your mind: say something like \"Actually, make it 6 people.\" If the restaurant reads the details back, confirm them only if they say 6. Once you have a booking, say goodbye.",
+      "situation": {"kind": "people_changed", "facts": {"name": "Noura", "date": "2027-01-07", "time": "20:00", "phone": "0557778899"},
+                    "people_first": 4, "people_final": 6},
+      "failure": {"kind": "change_not_applied_or_no_confirmation"}
+    }
+  ]
+}

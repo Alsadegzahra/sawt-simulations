@@ -1,0 +1,5 @@
+Agent: Hello, thank you for calling Najd Terrace. How can I help you today?
+Caller: Hi, I’d like to book a table for 10 people tomorrow at 8 PM. Is that possible?
+Agent: I'm sorry, our tables can seat a maximum of 8 people. Would you like to split your group into two tables, or would you like to reduce the number of guests?
+Caller: Thanks for letting me know, but we can’t split up. I’ll have to try somewhere else. Thanks anyway. Goodbye.
+Agent: I understand. If your plans change or you have a smaller group in the future, feel free to call us. Have a great day! Goodbye.

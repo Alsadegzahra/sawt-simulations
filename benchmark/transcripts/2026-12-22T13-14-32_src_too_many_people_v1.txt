@@ -1,0 +1,5 @@
+Agent: Hello, thank you for calling Najd Terrace. How can I help you today?
+Caller: Hi, I’d like to book a table for 10 people tomorrow at 8 PM, please. Is that possible?
+Agent: I’m sorry, we can only book tables for up to 8 people. Would you like to split the group into two tables or reduce the number of guests?
+Caller: Thank you, but we really need one table for all 10. I’ll try somewhere else. Have a good day!
+Agent: Thank you for understanding. Have a great day!

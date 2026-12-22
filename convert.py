@@ -56,7 +56,7 @@ def load_run(run_dir: Path) -> tuple[list[dict], dict]:
     """Transcript (what each side actually said) and code-extracted evidence from a run."""
     events = [json.loads(l) for l in (run_dir / "events.jsonl").read_text().splitlines()]
     meta = json.loads((run_dir / "meta.json").read_text())
-    said = [{"speaker": "caller" if e["side"] == "digital_human" else "agent",
+    said = [{"speaker": "caller" if e["side"] in ("digital_human", "source_caller") else "agent",
              "text": e["text"], "t": e["t"]} for e in events if e["type"] == "said"]
 
     calls = {}

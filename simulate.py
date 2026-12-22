@@ -102,10 +102,107 @@ def choose_first_line(test: dict, mode: str, variant_id: str | None) -> tuple[st
     return variants[variant_id], variant_id
 
 
-async def simulate(test_path: Path, version: str, mode: str = "exact",
-                   variant_id: str | None = None) -> Path:
+async def run_call(recorder: RunRecorder, version: str, make_caller, caller_side: str,
+                   caller_voice: str, stop_rule: dict) -> str:
+    """One call in a fresh LiveKit room: the agent under test and a caller agent, both connected
+    from this process (D21). `make_caller(log, stop)` builds the caller (the test's digital human,
+    or the benchmark's source caller); it must call `stop(reason)` when it hangs up and expose
+    `logged_call_ids`. Returns why the call ended; the record is saved through `recorder`."""
     load_dotenv(config.ROOT / ".env")
     url = os.environ["LIVEKIT_URL"]
+    room_name = f"sim-{recorder.run_id}"
+    recorder.update_meta(room=room_name)
+    print(f"[sawt] run {recorder.run_id}\n[sawt] room {room_name}")
+
+    loop = asyncio.get_running_loop()
+    stopped: asyncio.Future[str] = loop.create_future()
+
+    def stop(reason: str) -> None:
+        if not stopped.done():
+            stopped.set_result(reason)
+
+    lkapi = api.LiveKitAPI(url, os.environ["LIVEKIT_API_KEY"], os.environ["LIVEKIT_API_SECRET"])
+    agent_room, caller_room = rtc.Room(), rtc.Room()
+    sessions = []
+    reason = "error"
+    try:
+        await lkapi.room.create_room(api.CreateRoomRequest(name=room_name, empty_timeout=60))
+        await agent_room.connect(url, token(AGENT_ID, room_name))
+        await caller_room.connect(url, token(DH_ID, room_name))
+
+        vad_model = silero.VAD.load()
+        agent_log, caller_log = recorder.side("agent"), recorder.side(caller_side)
+
+        # Caller first, so it is listening before the agent greets.
+        dh = make_caller(caller_log, stop)
+        caller_session = voice.make_session(vad_model, caller_voice)
+        voice.attach_recorder(caller_session, caller_log, dh.logged_call_ids)
+
+        agent = BookingAgent(version, agent_log, recorder.bookings_file, greet_on_enter=False)
+        agent_session = voice.make_session(vad_model, config.TTS_VOICE)
+        voice.attach_recorder(agent_session, agent_log, agent.logged_call_ids)
+        sessions = [agent_session, caller_session]
+
+        caller_turns = 0
+
+        def on_item(side: str):
+            def handler(ev) -> None:
+                nonlocal caller_turns
+                if getattr(ev.item, "role", None) != "assistant":
+                    return
+                print(f"  {side:>13}: {ev.item.text_content}")
+                if side == caller_side:
+                    caller_turns += 1
+                    if caller_turns >= stop_rule["max_turns"]:
+                        stop("max_turns")
+            return handler
+
+        agent_session.on("conversation_item_added", on_item("agent"))
+        caller_session.on("conversation_item_added", on_item(caller_side))
+        for side, s in (("agent", agent_session), (caller_side, caller_session)):
+            s.on("close", lambda ev, side=side: stop(
+                f"{side} session closed: {getattr(ev.reason, 'value', ev.reason)}"
+                + (f" ({ev.error})" if ev.error else "")))
+
+        opts = dict(close_on_disconnect=False)
+        await caller_session.start(agent=dh, room=caller_room, record=False,
+                               room_options=RoomOptions(participant_identity=AGENT_ID, **opts))
+        await agent_session.start(agent=agent, room=agent_room, record=False,
+                                  room_options=RoomOptions(participant_identity=DH_ID, **opts))
+
+        caller_listening = await wait_until_subscribed(caller_room, AGENT_ID)
+        recorder.update_meta(caller_listening_before_greeting=caller_listening)
+        agent_session.say(config.GREETING)
+
+        try:
+            reason = await asyncio.wait_for(stopped, timeout=stop_rule["time_limit_s"])
+        except TimeoutError:
+            reason = "time_limit"
+        if "session closed" not in reason:
+            quiet = await wait_until_quiet(agent_session, caller_session)
+            recorder.update_meta(ended_quietly=quiet)
+    except Exception as e:
+        reason = f"error: {type(e).__name__}: {e}"
+        raise
+    finally:
+        for s in sessions:
+            try:
+                await s.aclose()
+            except Exception:
+                pass
+        for r in (agent_room, caller_room):
+            await r.disconnect()
+        try:
+            await lkapi.room.delete_room(api.DeleteRoomRequest(room=room_name))
+        except Exception:
+            pass
+        await lkapi.aclose()
+        recorder.finish(reason)
+    return reason
+
+
+async def simulate(test_path: Path, version: str, mode: str = "exact",
+                   variant_id: str | None = None) -> Path:
     test = json.loads(test_path.read_text())
     stop_rule = test["stop_rule"]
     first_line, variant_id = choose_first_line(test, mode, variant_id)
@@ -134,94 +231,11 @@ async def simulate(test_path: Path, version: str, mode: str = "exact",
         "starting_data_from": "test" if starting else "project config",
     }, seed_bookings=starting["seed_bookings"] if starting else None)
     shutil.copy(test_path, recorder.dir / "test.json")
-    room_name = f"sim-{recorder.run_id}"
-    recorder.update_meta(room=room_name)
-    print(f"[sawt] run {recorder.run_id}\n[sawt] room {room_name}")
 
-    loop = asyncio.get_running_loop()
-    stopped: asyncio.Future[str] = loop.create_future()
-
-    def stop(reason: str) -> None:
-        if not stopped.done():
-            stopped.set_result(reason)
-
-    lkapi = api.LiveKitAPI(url, os.environ["LIVEKIT_API_KEY"], os.environ["LIVEKIT_API_SECRET"])
-    agent_room, dh_room = rtc.Room(), rtc.Room()
-    sessions = []
-    reason = "error"
-    try:
-        await lkapi.room.create_room(api.CreateRoomRequest(name=room_name, empty_timeout=60))
-        await agent_room.connect(url, token(AGENT_ID, room_name))
-        await dh_room.connect(url, token(DH_ID, room_name))
-
-        vad_model = silero.VAD.load()
-        agent_log, dh_log = recorder.side("agent"), recorder.side("digital_human")
-
-        # Digital human first, so it is listening before the agent greets.
-        dh = DigitalHuman(test, dh_log, on_end_call=stop, first_line=first_line)
-        dh_session = voice.make_session(vad_model, config.DH_TTS_VOICE)
-        voice.attach_recorder(dh_session, dh_log, dh.logged_call_ids)
-
-        agent = BookingAgent(version, agent_log, recorder.bookings_file, greet_on_enter=False)
-        agent_session = voice.make_session(vad_model, config.TTS_VOICE)
-        voice.attach_recorder(agent_session, agent_log, agent.logged_call_ids)
-        sessions = [agent_session, dh_session]
-
-        dh_turns = 0
-
-        def on_item(side: str):
-            def handler(ev) -> None:
-                nonlocal dh_turns
-                if getattr(ev.item, "role", None) != "assistant":
-                    return
-                print(f"  {side:>13}: {ev.item.text_content}")
-                if side == "digital_human":
-                    dh_turns += 1
-                    if dh_turns >= stop_rule["max_turns"]:
-                        stop("max_turns")
-            return handler
-
-        agent_session.on("conversation_item_added", on_item("agent"))
-        dh_session.on("conversation_item_added", on_item("digital_human"))
-        for side, s in (("agent", agent_session), ("digital_human", dh_session)):
-            s.on("close", lambda ev, side=side: stop(
-                f"{side} session closed: {getattr(ev.reason, 'value', ev.reason)}"
-                + (f" ({ev.error})" if ev.error else "")))
-
-        opts = dict(close_on_disconnect=False)
-        await dh_session.start(agent=dh, room=dh_room, record=False,
-                               room_options=RoomOptions(participant_identity=AGENT_ID, **opts))
-        await agent_session.start(agent=agent, room=agent_room, record=False,
-                                  room_options=RoomOptions(participant_identity=DH_ID, **opts))
-
-        dh_listening = await wait_until_subscribed(dh_room, AGENT_ID)
-        recorder.update_meta(digital_human_listening_before_greeting=dh_listening)
-        agent_session.say(config.GREETING)
-
-        try:
-            reason = await asyncio.wait_for(stopped, timeout=stop_rule["time_limit_s"])
-        except TimeoutError:
-            reason = "time_limit"
-        if "session closed" not in reason:
-            quiet = await wait_until_quiet(agent_session, dh_session)
-            recorder.update_meta(ended_quietly=quiet)
-    except Exception as e:
-        reason = f"error: {type(e).__name__}: {e}"
-        raise
-    finally:
-        for s in sessions:
-            try:
-                await s.aclose()
-            except Exception:
-                pass
-        for r in (agent_room, dh_room):
-            await r.disconnect()
-        try:
-            await lkapi.room.delete_room(api.DeleteRoomRequest(room=room_name))
-        except Exception:
-            pass
-        await lkapi.aclose()
-        recorder.finish(reason)
+    reason = await run_call(
+        recorder, version,
+        make_caller=lambda log, stop: DigitalHuman(test, log, on_end_call=stop, first_line=first_line),
+        caller_side="digital_human", caller_voice=config.DH_TTS_VOICE, stop_rule=stop_rule)
 
     result = trigger_check.check_and_save(recorder.dir)
     recorder.update_meta(trigger_happened=result["trigger_happened"],

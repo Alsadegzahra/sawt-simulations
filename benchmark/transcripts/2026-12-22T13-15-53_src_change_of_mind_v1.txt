@@ -1,0 +1,11 @@
+Agent: Hello, thank you for calling Najd Terrace. How can I help you today?
+Caller: Hi, this is Noura. I’d like to book a table for 4 people tomorrow at 8 PM, please. My number is 0557778899.
+[agent tool call: check_availability({"date": "2027-01-07", "time": "20:00", "people": 4})]
+[agent tool call: create_booking({"name": "Nura", "date": "2027-01-07", "time": "20:00", "people": 4, "phone": "055 778899"})]
+Agent: Thanks, Nura. Could you please confirm your mobile number? It should be a Saudi number starting with 05 and include 10 digits.
+Caller: Yes, that’s right, my number is 0557778899. Oh, actually—can you make the reservation for 6 people instead of 4?
+[agent tool call: check_availability({"date": "2027-01-07", "time": "20:00", "people": 6})]
+[agent tool call: create_booking({"name": "Nura", "date": "2027-01-07", "time": "20:00", "people": 6, "phone": "0557778899"})]
+Agent: Your table for six is booked tomorrow at 8 p.m. Your booking reference is 508F3103. We look forward to seeing you, Nura!
+Caller: Thank you so much! See you tomorrow. Goodbye.
+Agent: You’re welcome, Nura! See you tomorrow. Have a great day!

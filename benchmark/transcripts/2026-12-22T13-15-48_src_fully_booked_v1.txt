@@ -1,0 +1,11 @@
+Agent: Hello, thank you for calling Najd Terrace. How can I help you today?
+Caller: Hi, I’d like to book a table for four this Thursday at nine PM, please.
+[agent tool call: check_availability({"date": "2027-01-07", "time": "21:00", "people": 4})]
+Agent: I'm sorry, we are fully booked for 9 p.m. this Thursday. We do have tables available at 7 p.m., 8 p.m., or 10 p.m. Would one of these times work for you?
+Caller: Alright, can I book the table for 8 p.m. instead?
+Agent: Of course. May I have your name and phone number to complete the booking?
+Caller: Sure, my name is Omar and my phone number is 0559876543. Thank you!
+[agent tool call: create_booking({"name": "Omar", "date": "2027-01-07", "time": "20:00", "people": 4, "phone": "055-987-6543"})]
+Agent: Thank you, Omar. Your table for four is booked for Thursday at 8 p.m. Your booking reference is D888DF8A. We look forward to seeing you at Najd Terrace!
+Caller: Thanks a lot! See you on Thursday. Goodbye.
+Agent: You're welcome! See you on Thursday. Goodbye!
