@@ -1205,6 +1205,36 @@ copies did), so the Task 1 numbers stand.
 - **What would change it:** a reviewer needing every run (then commit all of `runs/` after the
   same scan), or a run holding personal data the scan's patterns miss.
 
+## D81. Held-out check: evaluator frozen, 12 fresh runs labelled blind (user)
+
+- **Why:** evaluator v9 was tuned on the 41 Task 2 cases (D78), so 41 of 41 is not a
+  held-out score.
+- **Choice (Zahra): option (C).** 6 runs in variant mode on an existing test + 6 runs of one
+  new test, on v1 and v2. Zahra labels them from a blind export before any evaluator result
+  is looked at.
+- **Frozen:** evaluator v9 rules as of commit `ebabe27`. Since then only judge v2 (D79,
+  `f1e4023`) changed: the cache key and a `judge_version` field, with the same model, prompts
+  and rules. The held-out runs are scored with these files exactly (sha256, first 16):
+  `evaluator.py` f6d8078ca154836a, `judge.py` b4c1902b221f5959, `parse_facts.py`
+  e494ff02b9e17c13, `trigger_check.py` 060035af22d9ed36, `convert.py` fb0470c960ae09d4. A
+  change to any of them before scoring makes the result "tuned", not held out.
+- **The new test** (`tests/correction_during_readback.json`, draft, waiting for Zahra): Huda, 3
+  people, tomorrow, asks for 7 PM and corrects it to 7:30 PM during the read-back, then says
+  yes to the corrected read-back. Expected: one booking at 7:30 PM, made only after a yes to a
+  read-back that includes 7:30 PM. Trigger facts: name, people, date, phone (the time changes
+  during the call).
+- **Blind export** (`benchmark/heldout_export.py`): the test, the timeline (the caller's
+  turns as the agent heard them, the agent's lines, the tool calls), the caller's own words,
+  the end reason and the bookings. No evaluator, trigger-check or judge output. The runs are
+  shuffled under blind ids, so the agent version isn't shown. The key is git-ignored until
+  scoring.
+- **Assumed, for Zahra to review:** the 6 variant-mode runs use the main test's only approved
+  variant (`var2`), 3 on v1 and 3 on v2. Approving more variants is a reviewer decision.
+- **Reported as:** x of 12 with a Wilson 95% interval, and every disagreement written up.
+  Even 12 of 12 means at least about 76% (lower bound).
+- **What would change it:** a disagreement caused by the export hiding something a labeller
+  needs (then fix the export, re-export under a new version, and say so).
+
 ---
 
 # Known issues (not fixed yet)
