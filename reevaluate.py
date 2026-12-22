@@ -27,6 +27,8 @@ def main() -> None:
     for run_dir in sorted(config.RUNS_DIR.glob("*")):
         if not (run_dir / "test.json").exists() or not (run_dir / "events.jsonl").exists():
             continue
+        if run_dir.name.startswith("t2_"):
+            continue  # Task 2 benchmark copies: only benchmark/task2_run.py evaluates them
         meta = json.loads((run_dir / "meta.json").read_text())
         if meta.get("end_reason") is None:
             continue

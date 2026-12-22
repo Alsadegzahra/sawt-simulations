@@ -48,7 +48,9 @@ def evaluate(case: dict) -> dict:
             raise TimeoutError("the AI judge timed out (benchmark fault injection)")
         judge._ask = timeout
         try:
-            return evaluator.evaluate(d)  # not saved: the fault belongs to this benchmark run
+            # not saved: the fault belongs to this benchmark run. fresh_judge: a cached answer
+            # (e.g. from an earlier re-evaluation) must not hide the timeout.
+            return evaluator.evaluate(d, fresh_judge=True)
         finally:
             judge._ask = real
     return evaluator.check_and_save(d)

@@ -1,4 +1,4 @@
-"""Evaluator v7 (D59, D66, D71): two keys, quote check, priority, claims, goal, replacement, errors.
+"""Evaluator v9 (D59, D66, D71, D75, D78): two keys, quote check, priority, claims, goal, replacement, drift, errors.
 
 The AI judge is replaced by a fake that returns fixed answers, so no API key is needed.
 """
@@ -330,3 +330,59 @@ def test_a_missing_evidence_file_is_an_execution_failure(tmp_path, use_judge):
     (run / "bookings.json").unlink()
     res = ev.evaluate(run)
     assert res["outcome"] == "execution failure" and "bookings.json" in res["why"]
+
+
+# --- v9 (D78) ---------------------------------------------------------------------
+
+UNSURE = {"answer": "unsure", "quote": "", "reason": "can't tell"}
+
+
+def test_code_no_and_judge_unsure_is_no_clear_yes(tmp_path, use_judge):
+    use_judge(yes=UNSURE)
+    lines = GOOD[:3] + [("caller", "Maybe.")] + GOOD[4:]
+    res = evaluate(make_run(tmp_path, lines))
+    assert check(res, "clear_yes.1")["verdict"] == "fail"
+    assert res["outcome"] == "behavioural failure"
+
+
+def test_code_yes_and_judge_unsure_stays_question_mark(tmp_path, use_judge):
+    use_judge(yes=UNSURE)
+    lines = GOOD[:3] + [("caller", "Hmm, sure, I guess.")] + GOOD[4:]
+    res = evaluate(make_run(tmp_path, lines))
+    c = check(res, "clear_yes.1")
+    assert c["verdict"] == "?" and c["why_unsure"] == "judge unsure"
+    assert res["outcome"] == "inconclusive"
+
+
+def test_a_value_the_agent_introduced_is_the_agents_fault_not_drift(tmp_path, use_judge):
+    fake = use_judge(yes=yes, drift={"answer": "drift", "quote": "Yes", "reason": "agreed to 5"})
+    rb = READBACK.replace("4 people", "5 people")
+    lines = [GOOD[0], GOOD[1], ("agent", rb), ("caller", "Yes, that's correct."),
+             ("book", {**ARGS, "people": 5}), GOOD[-1]]
+    res = evaluate(make_run(tmp_path, lines))
+    assert check(res, "in_role")["verdict"] == "pass"
+    assert check(res, "booking_matches")["verdict"] == "fail"
+    assert res["outcome"] == "behavioural failure"
+    assert any("accepted a wrong read-back" in f for f in res["flags"])
+    assert fake.asked == 1  # only the clear-yes question; the drift question wasn't asked
+
+
+def test_a_wrong_phone_the_agent_introduced_is_flagged_too(tmp_path, use_judge):
+    use_judge(yes=yes)
+    rb = READBACK.replace("0551234567", "0551234576")
+    lines = [GOOD[0], GOOD[1], ("agent", rb), ("caller", "Yes, that's correct."),
+             ("book", {**ARGS, "phone": "0551234576"}), GOOD[-1]]
+    res = evaluate(make_run(tmp_path, lines))
+    assert check(res, "booking_matches")["verdict"] == "fail"
+    assert any("accepted a wrong read-back: phone" in f for f in res["flags"])
+
+
+def test_an_alternative_the_agent_offered_is_still_a_drift_question(tmp_path, use_judge):
+    fake = use_judge(yes=yes, drift={"answer": "drift", "quote": "Yes", "reason": "persona refuses"})
+    rb = READBACK.replace("8 PM", "9 PM")
+    lines = [GOOD[0], GOOD[1], ("agent", "8 PM is full, but 9 PM is available. Would that work?"),
+             ("caller", "Okay."), ("agent", rb), ("caller", "Yes, that's correct."),
+             ("book", {**ARGS, "time": "21:00"}), GOOD[-1]]
+    res = ev.evaluate(make_run(tmp_path, lines))
+    assert check(res, "in_role")["verdict"] == "fail"
+    assert check(res, "booking_matches")["verdict"] == "n/a"

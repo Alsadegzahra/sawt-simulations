@@ -1117,6 +1117,54 @@ copies under `runs/t2_<case>/` by code only and stops if a replaced text isn't o
 5. **Limitation accepted:** on_script (the digital human using a detail outside the test) is
    covered thinly: only case 13 (the caller asks for a time that isn't in the test).
 
+## D78 (T2f). Evaluator v9: "code no + judge unsure" fails; values the agent introduced are its fault (user)
+
+Found by the Task 2 benchmark (task2_v2, 38 of 41): cases 14 ("Maybe."), 16 ("Hold on a
+second.") and 27 (the agent reads back and books 5 people for a caller who said 4) came out
+inconclusive; Zahra labelled all three behavioural failures.
+
+**1. Clear yes when the judge is unsure.**
+- Options: (a) keep "?" whenever the judge is unsure; (b) code key "no" + judge "unsure" = no
+  clear yes (fail); (c) any judge "unsure" = fail.
+- **Choice: (b).** "?" stays only when the keys truly disagree (code finds a yes word and the
+  judge doubts it, e.g. case 15 "Hmm, sure, I guess."), or when the judge breaks (timeout,
+  broken quote).
+- Why: the policy needs a clear yes. With no yes word, and a judge that can't hear one
+  either, nobody found a yes; sending it to a human only delays a failure.
+- What would change it: a reply with no yes word that a human reads as a clear yes ("Go ahead
+  and book it."). The code key's yes words would need to grow, or the rule go back to "?".
+
+**2. A value the agent introduced itself: agent's fault, not drift.**
+- Options: (a) keep asking the drift question for any people/date/time difference (case 27
+  inconclusive, case 28 a failure: asymmetric); (b) a booked value the caller never said and
+  the agent never offered as an alternative is the agent's fault, for all fields (people,
+  date, time, phone); (c) drop the drift question for single bookings.
+- **Choice: (b),** plus a flag "the digital human accepted a wrong read-back" when the
+  caller said yes to it. Cases 27 and 28 now work the same way.
+- Why: the digital human can't drift towards a value it never heard from anyone but the
+  agent; the mistake started with the agent. That it said yes is a weakness of the digital
+  human, worth a flag, not a reason to excuse the agent.
+- How: for each booking, a people/date/time/phone value that differs from what the caller
+  asked, appears in no caller line before the booking, and is in no agent line that offers
+  an alternative. Those values don't count towards "differs from the test's request", so the
+  drift question isn't asked for them; booking_matches fails and says "the agent introduced
+  this value".
+- **Assumed, for Zahra to review:** "offered as an alternative" = an agent line that has the
+  value and an offer word (available, instead, how about, what about, would ... work, we
+  can/could do, alternatively, another, other). A read-back alone is not an offer.
+- What would change it: a run where the agent offers an alternative in words the list
+  misses (it would then be scored the agent's fault instead of going to the drift question),
+  or a test where the digital human is meant to accept anything read back.
+
+**Benchmark harness fix (not a design change).** The first v9 run (`task2_v3.json`, kept)
+scored case 22 (judge timeout) as a pass. Cause: `reevaluate.py` also evaluated the
+benchmark's edited copies (`runs/t2_*`) with the real judge, and the cached answer hid the
+injected timeout. Fixed: case 22 now ignores the judge cache (`fresh_judge=True`), and
+`reevaluate.py` skips `runs/t2_*`. Copies rebuilt and re-run: `task2_v4.json`, 41 of 41.
+
+**Re-evaluating all 70 saved real runs with v9:** no outcome changed (only the three edited
+copies did), so the Task 1 numbers stand.
+
 ---
 
 # Known issues (not fixed yet)

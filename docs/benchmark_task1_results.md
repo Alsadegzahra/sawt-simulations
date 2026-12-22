@@ -150,6 +150,13 @@ What moved (v2 runs):
 Files: `level2_v6.json` (as converted) and `level2_reviewed_v3.json` (after review); the
 v7 files (`level2_v5.json`, `level2_reviewed_v2.json`) are kept.
 
+## Evaluator v9: no change to Task 1
+
+Evaluator v9 (D78) changes two rules: code "no" plus judge "unsure" counts as no clear yes,
+and a booked value the agent introduced itself is the agent's fault, not drift. Re-evaluating
+all 70 saved real runs with v9 changed no outcome, so the v8 numbers above stand. Only three
+Task 2 edited copies moved (see `docs/benchmark_task2_results.md`).
+
 ## Problems found and fixed during the benchmark
 
 | Problem | Fix | Evidence |

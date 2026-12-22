@@ -164,7 +164,7 @@ uv run uvicorn web.app:app --port 8000      # then open http://127.0.0.1:8000
 | `db.py`, `schema.sql` | SQLite storage for source conversations and versioned tests (append-only). |
 | `parse_facts.py` | Reads dates, times, party sizes, names and phone numbers out of a sentence as values, and says when it isn't sure. |
 | `reevaluate.py` | Re-evaluates every saved simulation run with the current trigger check and evaluator, from the records only (D3); older results are kept. |
-| `evaluator.py` | The evaluator (v8, D59/D66/D71/D75): from the saved record, runs every check — run health, trigger, script and role (drift), read-back and clear yes for every create_booking, claims, booking matches, goal met, replacement vs addition — and gives one main outcome plus every problem, each with its evidence. `uv run python evaluator.py runs/<id>`. |
+| `evaluator.py` | The evaluator (v9, D59/D66/D71/D75/D78): from the saved record, runs every check — run health, trigger, script and role (drift), read-back and clear yes for every create_booking, claims, booking matches, goal met, replacement vs addition — and gives one main outcome plus every problem, each with its evidence. `uv run python evaluator.py runs/<id>`. |
 | `judge.py` | The AI judge (gpt-4.1, temperature 0, D67) for two narrow questions only: is this reply a clear yes, and is a second booking a replacement or an addition? Answers are cached per run and their quotes are checked by code. |
 | `policy_check.py` | The earlier evaluator (v1-v4), kept so older results can be read and compared. |
 | `history.py` | A test's results per agent version, with the flaky flag (D35). |

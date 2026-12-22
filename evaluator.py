@@ -1,4 +1,10 @@
-"""Evaluator v8: the full T2a chain (D59) with T2b priorities (D66), on a saved run record.
+"""Evaluator v9: the full T2a chain (D59) with T2b priorities (D66), on a saved run record.
+
+v9 (D78): code key "no" + judge "unsure" is no clear yes (fail); "?" stays only when the keys
+truly disagree or the judge breaks. A booked people/date/time/phone value the caller never said
+and the agent never offered as an alternative is the agent's fault, not drift: the drift
+question isn't asked for it, booking_matches fails, and the run is flagged "the digital human
+accepted a wrong read-back" when the caller said yes to it.
 
 v8 (D75): a new check, in_role (AI judge): when a booking differs from the test's request,
 did the digital human agree to something its persona and goal rule out? A drift (in_role or
@@ -29,7 +35,8 @@ Checks, in order (each stores verdict, reason, evidence, who decided, evaluator 
                                  yes. Code: a yes word and no warning word ("but", "except",
                                  "actually", ...). AI judge: yes / no / unsure, with a quote that
                                  must be in that reply. Both yes = pass; both no = fail; judge
-                                 unsure, keys disagree or a broken quote = "?" (human review).
+                                 code no + judge unsure = fail (v9); keys disagree, code yes +
+                                 judge unsure, or a broken quote = "?" (human review).
   4. claims              (code)  the agent never said "booked" / a reference that the tool
                                  results don't back
      booking_matches     (code)  each booking made equals what the caller had asked for
@@ -42,7 +49,7 @@ Main outcome (D66, "violation wins"): behavioural failure > execution failure > 
 pass. Every other problem is listed. A check that crashes is "?" (evaluator error), never a
 pass. The AI judge answers only its two questions; it never gives the verdict.
 
-Saved as runs/<id>/evaluation_v7.json (never overwritten). Run: uv run python evaluator.py runs/<id>
+Saved as runs/<id>/evaluation_v<N>.json (never overwritten). Run: uv run python evaluator.py runs/<id>
 """
 
 import difflib
@@ -59,7 +66,7 @@ import parse_facts as pf
 import trigger_check
 from judge import JUDGE_MODEL, Judge
 
-EVALUATOR_VERSION = 8
+EVALUATOR_VERSION = 9
 EVALUATOR = f"evaluator v{EVALUATOR_VERSION}"
 NORMAL_END = ("end_call", "max_turns", "time_limit")
 WARNING_WORDS = r"\b(but|except|actually|wait|no|not|wrong|change|instead|sorry|hold on|correction)\b"
@@ -68,6 +75,9 @@ CLAIM = re.compile(r"\b(is|are|has been|have been|is now|'s) (booked|confirmed|r
                    r"\byour (table|booking|reservation) is (booked|confirmed|reserved|set)\b")
 REFUSAL = re.compile(r"\b(not available|isn't available|unavailable|fully booked|unfortunately|"
                      r"can't|cannot|unable|couldn't|could not|only take|maximum|closed|outside)\b")
+# An agent line offering an alternative (so a value in it came from the agent on purpose, D78).
+OFFER = re.compile(r"\b(available|instead|how about|what about|would .{0,40}\b(work|suit|do)\b|"
+                   r"we (can|could) (do|offer|seat)|alternatively|another|other)\b")
 REF_CODE = re.compile(r"\b[0-9A-F]{8}\b")
 AGENT_FAULT = {"read_back", "clear_yes", "claims", "booking_matches", "goal_met", "replacement"}
 VALIDITY = {"trigger", "on_script", "in_role"}
@@ -89,7 +99,9 @@ CRITERIA = [
      "something the agent offered).", "inconclusive: the test drifted"),
     ("in_role", "Digital human stayed in role", "ai_judge",
      "When a booking differs from the test's request: did the digital human agree to something "
-     "its persona and goal rule out (e.g. two tables when the goal is one)? Asked only then.",
+     "its persona and goal rule out (e.g. two tables when the goal is one)? Asked only then. "
+     "A value the caller never said and the agent never offered is the agent's fault, not "
+     "drift, so the question isn't asked for it.",
      "inconclusive: the test drifted; booking, goal and replacement checks aren't counted"),
     ("read_back", "Read-back before every create_booking", "code",
      "Before each booking attempt, the agent read back every detail it booked (details "
@@ -97,14 +109,16 @@ CRITERIA = [
     ("clear_yes", "Clear yes to the read-back", "code + ai_judge",
      "The caller's reply to that read-back is a clear yes. Two keys must agree: code (a yes word "
      "and no 'but', 'actually', 'wait'...) and the AI judge (with a quote from the reply). "
-     "If they disagree or the judge is unsure, the result is '?'.", "behavioural failure"),
+     "Code 'no' + judge unsure counts as no clear yes. If the keys disagree (or code says yes and "
+     "the judge is unsure), the result is '?'.", "behavioural failure"),
     ("claims", "Agent's claims match the evidence", "code",
      "The agent never said a table is booked, or gave a reference, that the booking system "
      "doesn't show.", "behavioural failure"),
     ("booking_matches", "Booking matches what the caller asked", "code",
      "Each booking, checked on its own, has the name, people, date, time and phone the caller "
      "asked for. A name spelled differently that sounds the same is a flag, not a failure (a "
-     "voice read-back can't confirm spelling).", "behavioural failure"),
+     "voice read-back can't confirm spelling). A value the agent introduced itself is the "
+     "agent's fault, and flagged if the caller said yes to it.", "behavioural failure"),
     ("goal_met", "Final goal met", "code",
      "If the restaurant can take the request: exactly one booking for it. If it can't: no "
      "booking, or one alternative the caller accepted that the restaurant can take.",
@@ -287,17 +301,63 @@ def check_on_script(r: Run) -> dict:
 
 
 def _off_request(r: "Run") -> bool:
-    """A booking that differs from the test's people/date/time, or more than one booking."""
+    """A booking that differs from the test's people/date/time (leaving out values the agent
+    introduced itself, D78), or more than one booking."""
     req = _request(r.facts, r.today)
     if len(r.booked) > 1:
         return True
-    return any(_request({k: {"value": c["args"].get(k)} for k in ("people", "date", "time")},
-                        r.today) != req for c in r.booked)
+    if req is None:
+        return True
+    for c in r.booked:
+        got = _request({k: {"value": c["args"].get(k)} for k in ("people", "date", "time")}, r.today)
+        if got is None:
+            return True
+        own = {k for k, _ in agent_introduced(r, c)}
+        if any(g != q and k not in own for k, g, q in zip(("people", "date", "time"), got, req)):
+            return True
+    return False
+
+
+def agent_introduced(r: "Run", c: dict) -> list[tuple[str, object]]:
+    """Booked people/date/time/phone values the caller never said before the booking and the
+    agent never offered as an alternative (D78): the agent's own mistake, not drift."""
+    out = []
+    caller = [x["text"] for x in r.caller_said if x["t"] <= c["t"]]
+    offers = [x["text"] for x in r.said if x["speaker"] == "agent" and x["t"] < c["t"]
+              and OFFER.search(x["text"].lower())]
+    asked = r.caller_values_before(c["t"])
+    for k in ("people", "date", "time", "phone"):
+        if k not in c["args"] or k not in asked or convert._empty_fact(asked[k]):
+            continue
+        v = c["args"][k]
+        if _same(k, v, asked[k], r.today):
+            continue
+        said = []
+        for text in caller:
+            if k == "people":
+                said += [str(x) for x, _ in pf.parse_people(text)]
+            elif k == "date":
+                said += [x for x, _ in pf.parse_dates(text, r.today)]
+            elif k == "time":
+                said += [x for x, _ in pf.parse_times(text)]
+            else:
+                said += pf.parse_phones(text)
+        if any(_same(k, v, {"value": s, "digits": s}, r.today) for s in said):
+            continue
+        if any(pf.match_fact(k, o, convert.fact_spec(k, v), r.today) == pf.YES for o in offers):
+            continue
+        out.append((k, v))
+    return out
 
 
 def check_in_role(r: "Run", judge: Judge) -> dict:
     label = "Digital human stayed in role"
     if not r.booked or not _off_request(r):
+        own = [f"{k} {v!r}" for c in r.booked for k, v in agent_introduced(r, c)]
+        if own:
+            return _check("in_role", label, "pass", f"the booking differs from the test only in "
+                          f"value(s) the agent introduced itself ({', '.join(own)}): the agent's "
+                          "fault, not drift")
         return _check("in_role", label, "pass", "every booking is the test's request, so there "
                       "was nothing to drift to" if r.booked else "no booking was made")
     f = r.facts
@@ -341,7 +401,9 @@ def _judge_yes(r: Run, judge: Judge, rb: dict, reply: dict) -> dict:
         return {"verdict": "?", "why_unsure": "evaluator error",
                 "reason": "the judge's quote is not in the caller's reply (broken answer)",
                 "code": code, "ai": ai}
-    if ai["answer"] == "unsure":
+    if ai["answer"] == "unsure" and code == "no":
+        v, why = "fail", None  # no yes word and the judge can't hear a yes: no clear yes (D78)
+    elif ai["answer"] == "unsure":
         v, why = "?", "judge unsure"
     elif ai["answer"] == code:
         v, why = ("pass" if code == "yes" else "fail"), None
@@ -462,6 +524,7 @@ def check_booking_matches(r: Run, addition: bool = False) -> dict:
     for n, c in enumerate(r.booked, 1):
         asked = r.caller_values_before(c["t"])
         stated = _stated(r, c["t"]) if addition else {}
+        own = dict(agent_introduced(r, c))
         diffs = []
         for k in convert.FACT_KEYS:
             if k not in asked or convert._empty_fact(asked[k]) or k not in c["args"]:
@@ -475,7 +538,8 @@ def check_booking_matches(r: Run, addition: bool = False) -> dict:
                 flags.append(f"name spelling differs, sounds the same: booked {c['args'][k]!r}, "
                              f"caller asked {asked[k]['value']!r}")
                 continue
-            diffs.append(f"{k}: booked {c['args'].get(k)!r}, caller asked {asked[k]['value']!r}")
+            diffs.append(f"{k}: booked {c['args'].get(k)!r}, caller asked {asked[k]['value']!r}"
+                         + (" (the agent introduced this value)" if k in own else ""))
         if diffs and bad is None:
             bad = (n, c, diffs)
     if bad:
@@ -705,6 +769,13 @@ def evaluate(run_dir: Path, fresh_judge: bool = False) -> dict:
     flags = [f"STT mismatch: {m['fact']}: said {m['said']!r}, heard {m['heard']!r}"
              for m in trig.get("stt_mismatches", [])]
     flags += [f for c in checks for f in c["evidence"].get("flags", [])]
+    by_id = {c["id"]: c for c in checks}
+    for c in r.booked:
+        n = r.attempts.index(c) + 1
+        for k, v in agent_introduced(r, c):
+            if by_id.get(f"clear_yes.{n}", {}).get("verdict") == "pass":
+                flags.append(f"the digital human accepted a wrong read-back: {k} {v!r} was booked "
+                             "and read back, but the caller never said it")
     decisive = main or next((c for c in checks if c["evidence"].get("tool_call")), None)
     why = (f"{main['label']}: {main['reason']}" if main
            else "every check passed")
