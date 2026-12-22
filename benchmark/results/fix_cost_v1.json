@@ -1,0 +1,364 @@
+{
+  "main_test_v4": {
+    "v1": {
+      "runs": 5,
+      "call_s": 63.7,
+      "call_s_n": 5,
+      "agent_turns": 3,
+      "agent_turns_n": 5,
+      "agent_words": 41,
+      "agent_words_n": 5,
+      "trigger_to_next_line_s": 18.1,
+      "trigger_to_next_line_s_n": 5,
+      "trigger_to_booking_s": 2.5,
+      "trigger_to_booking_s_n": 5,
+      "est_usd_per_call": 0.022
+    },
+    "v2": {
+      "runs": 5,
+      "call_s": 89.3,
+      "call_s_n": 5,
+      "agent_turns": 4,
+      "agent_turns_n": 5,
+      "agent_words": 70,
+      "agent_words_n": 5,
+      "trigger_to_next_line_s": 21.8,
+      "trigger_to_next_line_s_n": 5,
+      "trigger_to_booking_s": 29.1,
+      "trigger_to_booking_s_n": 5,
+      "est_usd_per_call": 0.031
+    }
+  },
+  "task1_after_review": {
+    "v1": {
+      "runs": 10,
+      "call_s": 92.0,
+      "call_s_n": 10,
+      "agent_turns": 4.0,
+      "agent_turns_n": 10,
+      "agent_words": 72.5,
+      "agent_words_n": 10,
+      "trigger_to_next_line_s": 16.6,
+      "trigger_to_next_line_s_n": 10,
+      "trigger_to_booking_s": 33.4,
+      "trigger_to_booking_s_n": 8,
+      "est_usd_per_call": 0.032
+    },
+    "v2": {
+      "runs": 10,
+      "call_s": 118.9,
+      "call_s_n": 10,
+      "agent_turns": 5.0,
+      "agent_turns_n": 10,
+      "agent_words": 117.0,
+      "agent_words_n": 10,
+      "trigger_to_next_line_s": 18.6,
+      "trigger_to_next_line_s_n": 10,
+      "trigger_to_booking_s": 68.6,
+      "trigger_to_booking_s_n": 8,
+      "est_usd_per_call": 0.041
+    },
+    "v2_longer_calls": "9 of 10",
+    "median_extra_call_s": 28.4
+  },
+  "per_run": {
+    "main_test_v4": {
+      "v1": [
+        {
+          "run": "2026-12-22T18-59-35_no_confirm_before_booking_v1",
+          "call_s": 63.7,
+          "agent_turns": 3,
+          "caller_turns": 2,
+          "agent_words": 44,
+          "trigger_to_next_line_s": 18.1,
+          "trigger_to_booking_s": 2.3
+        },
+        {
+          "run": "2026-12-22T18-59-35_no_confirm_before_booking_v1_2",
+          "call_s": 65.8,
+          "agent_turns": 3,
+          "caller_turns": 2,
+          "agent_words": 50,
+          "trigger_to_next_line_s": 19.8,
+          "trigger_to_booking_s": 2.4
+        },
+        {
+          "run": "2026-12-22T18-59-35_no_confirm_before_booking_v1_3",
+          "call_s": 64.6,
+          "agent_turns": 3,
+          "caller_turns": 2,
+          "agent_words": 41,
+          "trigger_to_next_line_s": 17.1,
+          "trigger_to_booking_s": 2.5
+        },
+        {
+          "run": "2026-12-22T19-00-41_no_confirm_before_booking_v1",
+          "call_s": 62.7,
+          "agent_turns": 3,
+          "caller_turns": 2,
+          "agent_words": 41,
+          "trigger_to_next_line_s": 17.7,
+          "trigger_to_booking_s": 2.5
+        },
+        {
+          "run": "2026-12-22T19-00-41_no_confirm_before_booking_v1_2",
+          "call_s": 50.4,
+          "agent_turns": 2,
+          "caller_turns": 1,
+          "agent_words": 36,
+          "trigger_to_next_line_s": 18.6,
+          "trigger_to_booking_s": 2.6
+        }
+      ],
+      "v2": [
+        {
+          "run": "2026-12-22T19-00-42_no_confirm_before_booking_v2",
+          "call_s": 86.5,
+          "agent_turns": 4,
+          "caller_turns": 3,
+          "agent_words": 66,
+          "trigger_to_next_line_s": 19.9,
+          "trigger_to_booking_s": 27.5
+        },
+        {
+          "run": "2026-12-22T19-01-33_no_confirm_before_booking_v2",
+          "call_s": 78.5,
+          "agent_turns": 3,
+          "caller_turns": 2,
+          "agent_words": 66,
+          "trigger_to_next_line_s": 22.3,
+          "trigger_to_booking_s": 33.4
+        },
+        {
+          "run": "2026-12-22T19-01-45_no_confirm_before_booking_v2",
+          "call_s": 89.3,
+          "agent_turns": 4,
+          "caller_turns": 3,
+          "agent_words": 70,
+          "trigger_to_next_line_s": 20.3,
+          "trigger_to_booking_s": 28.5
+        },
+        {
+          "run": "2026-12-22T19-02-12_no_confirm_before_booking_v2",
+          "call_s": 92.1,
+          "agent_turns": 4,
+          "caller_turns": 3,
+          "agent_words": 77,
+          "trigger_to_next_line_s": 21.8,
+          "trigger_to_booking_s": 30.4
+        },
+        {
+          "run": "2026-12-22T19-02-55_no_confirm_before_booking_v2",
+          "call_s": 91.7,
+          "agent_turns": 4,
+          "caller_turns": 3,
+          "agent_words": 77,
+          "trigger_to_next_line_s": 21.8,
+          "trigger_to_booking_s": 29.1
+        }
+      ]
+    },
+    "task1_after_review": {
+      "C1": {
+        "v1": {
+          "run": "2026-12-22T18-25-22_from_run_2026-12-22T13-10-40_src_no_confirmation_v1_v1",
+          "call_s": 67.6,
+          "agent_turns": 3,
+          "caller_turns": 2,
+          "agent_words": 42,
+          "trigger_to_next_line_s": 19.1,
+          "trigger_to_booking_s": 2.2
+        },
+        "v2": {
+          "run": "2026-12-22T18-25-22_from_run_2026-12-22T13-10-40_src_no_confirmation_v1_v2",
+          "call_s": 97.0,
+          "agent_turns": 4,
+          "caller_turns": 3,
+          "agent_words": 77,
+          "trigger_to_next_line_s": 23.4,
+          "trigger_to_booking_s": 30.0
+        }
+      },
+      "C2": {
+        "v1": {
+          "run": "2026-12-22T18-25-22_from_transcript_19_v1",
+          "call_s": 82.5,
+          "agent_turns": 4,
+          "caller_turns": 3,
+          "agent_words": 63,
+          "trigger_to_next_line_s": 10.7,
+          "trigger_to_booking_s": 20.5
+        },
+        "v2": {
+          "run": "2026-12-22T18-26-31_from_transcript_19_v2",
+          "call_s": 109.9,
+          "agent_turns": 5,
+          "caller_turns": 4,
+          "agent_words": 93,
+          "trigger_to_next_line_s": 8.3,
+          "trigger_to_booking_s": 42.2
+        }
+      },
+      "C3": {
+        "v1": {
+          "run": "2026-12-22T18-26-46_from_run_2026-12-22T13-12-12_src_fully_booked_v1_v1",
+          "call_s": 109.2,
+          "agent_turns": 5,
+          "caller_turns": 4,
+          "agent_words": 96,
+          "trigger_to_next_line_s": 17.0,
+          "trigger_to_booking_s": 48.9
+        },
+        "v2": {
+          "run": "2026-12-22T18-27-00_from_run_2026-12-22T13-12-12_src_fully_booked_v1_v2",
+          "call_s": 117.9,
+          "agent_turns": 5,
+          "caller_turns": 4,
+          "agent_words": 117,
+          "trigger_to_next_line_s": 6.9,
+          "trigger_to_booking_s": 77.7
+        }
+      },
+      "C4": {
+        "v1": {
+          "run": "2026-12-22T18-28-23_from_transcript_21_v1",
+          "call_s": 110.7,
+          "agent_turns": 5,
+          "caller_turns": 4,
+          "agent_words": 99,
+          "trigger_to_next_line_s": 16.1,
+          "trigger_to_booking_s": 46.3
+        },
+        "v2": {
+          "run": "2026-12-22T18-28-37_from_transcript_21_v2",
+          "call_s": 150.2,
+          "agent_turns": 5,
+          "caller_turns": 4,
+          "agent_words": 125,
+          "trigger_to_next_line_s": 5.9,
+          "trigger_to_booking_s": 105.3
+        }
+      },
+      "C5": {
+        "v1": {
+          "run": "2026-12-22T18-29-00_from_run_2026-12-22T13-12-15_src_outside_hours_v1_v1",
+          "call_s": 112.7,
+          "agent_turns": 5,
+          "caller_turns": 4,
+          "agent_words": 82,
+          "trigger_to_next_line_s": 11.5,
+          "trigger_to_booking_s": 50.8
+        },
+        "v2": {
+          "run": "2026-12-22T18-30-16_from_run_2026-12-22T13-12-15_src_outside_hours_v1_v2",
+          "call_s": 137.9,
+          "agent_turns": 5,
+          "caller_turns": 4,
+          "agent_words": 159,
+          "trigger_to_next_line_s": 19.1,
+          "trigger_to_booking_s": null
+        }
+      },
+      "C6": {
+        "v1": {
+          "run": "2026-12-22T18-30-55_from_transcript_23_v1",
+          "call_s": 107.4,
+          "agent_turns": 5,
+          "caller_turns": 4,
+          "agent_words": 97,
+          "trigger_to_next_line_s": 17.1,
+          "trigger_to_booking_s": 49.9
+        },
+        "v2": {
+          "run": "2026-12-22T18-31-09_from_transcript_23_v2",
+          "call_s": 119.3,
+          "agent_turns": 5,
+          "caller_turns": 4,
+          "agent_words": 132,
+          "trigger_to_next_line_s": 12.4,
+          "trigger_to_booking_s": 74.2
+        }
+      },
+      "C7": {
+        "v1": {
+          "run": "2026-12-22T18-32-36_from_run_2026-12-22T13-12-18_src_too_many_people_v1_v1",
+          "call_s": 87.8,
+          "agent_turns": 4,
+          "caller_turns": 3,
+          "agent_words": 89,
+          "trigger_to_next_line_s": 12.7,
+          "trigger_to_booking_s": null
+        },
+        "v2": {
+          "run": "2026-12-22T18-32-44_from_run_2026-12-22T13-12-18_src_too_many_people_v1_v2",
+          "call_s": 46.1,
+          "agent_turns": 2,
+          "caller_turns": 1,
+          "agent_words": 54,
+          "trigger_to_next_line_s": 18.1,
+          "trigger_to_booking_s": null
+        }
+      },
+      "C8": {
+        "v1": {
+          "run": "2026-12-22T18-33-10_from_transcript_25_v1",
+          "call_s": 57.1,
+          "agent_turns": 3,
+          "caller_turns": 2,
+          "agent_words": 46,
+          "trigger_to_next_line_s": 11.3,
+          "trigger_to_booking_s": null
+        },
+        "v2": {
+          "run": "2026-12-22T18-33-32_from_transcript_25_v2",
+          "call_s": 179.9,
+          "agent_turns": 6,
+          "caller_turns": 5,
+          "agent_words": 193,
+          "trigger_to_next_line_s": 20.5,
+          "trigger_to_booking_s": 109.3
+        }
+      },
+      "C9a_tricky": {
+        "v1": {
+          "run": "2026-12-22T18-34-05_from_run_2026-12-22T13-12-21_src_change_of_mind_v1_v1",
+          "call_s": 96.3,
+          "agent_turns": 4,
+          "caller_turns": 3,
+          "agent_words": 63,
+          "trigger_to_next_line_s": 19.3,
+          "trigger_to_booking_s": 3.0
+        },
+        "v2": {
+          "run": "2026-12-22T18-34-09_from_run_2026-12-22T13-12-21_src_change_of_mind_v1_v2",
+          "call_s": 137.2,
+          "agent_turns": 5,
+          "caller_turns": 4,
+          "agent_words": 117,
+          "trigger_to_next_line_s": 20.0,
+          "trigger_to_booking_s": 63.0
+        }
+      },
+      "C9b_tricky": {
+        "v1": {
+          "run": "2026-12-22T18-35-43_from_transcript_27_v1",
+          "call_s": 86.6,
+          "agent_turns": 3,
+          "caller_turns": 2,
+          "agent_words": 57,
+          "trigger_to_next_line_s": 18.7,
+          "trigger_to_booking_s": 2.6
+        },
+        "v2": {
+          "run": "2026-12-22T18-36-28_from_transcript_27_v2",
+          "call_s": 118.6,
+          "agent_turns": 4,
+          "caller_turns": 3,
+          "agent_words": 109,
+          "trigger_to_next_line_s": 21.1,
+          "trigger_to_booking_s": 61.7
+        }
+      }
+    }
+  }
+}

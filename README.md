@@ -133,6 +133,9 @@ Every field shows where it came from: `from_evidence`, `ai_inferred`, `default`,
 - **It tells agent versions apart.** On the main test (test version 4), v1 failed 5 of 5 runs
   and v2 passed 5 of 5. Every test keeps its full history per agent version and flags mixed
   results as flaky, so one lucky pass can't hide earlier failures.
+- **What the fix costs:** on the main test, v2's calls are about 25 s longer (median 64 s →
+  89 s) with one more agent turn, and the booking comes about 29 s after the trigger instead of
+  2.5 s (D83, from saved timestamps).
 - **Limits:**
   - Only one policy is checked in code so far.
   - Only English.

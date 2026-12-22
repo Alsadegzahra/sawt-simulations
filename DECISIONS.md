@@ -1235,12 +1235,46 @@ copies did), so the Task 1 numbers stand.
 - **What would change it:** a disagreement caused by the export hiding something a labeller
   needs (then fix the export, re-export under a new version, and say so).
 
+## D83. What the v2 fix costs the caller, from saved timestamps (user)
+
+- **Choice (Zahra):** measure it from the existing runs only (`benchmark/fix_cost.py`, no new
+  calls). Results: `benchmark/results/fix_cost_v1.json`.
+- **Main test (test version 4, 5 runs per version), medians:**
+
+  | | v1 | v2 |
+  |---|---|---|
+  | call length | 64 s | 89 s |
+  | agent turns | 3 | 4 |
+  | agent words | 41 | 70 |
+  | agent hears the trigger → booking made | 2.5 s | 29 s |
+  | agent hears the trigger → end of its next line | 18 s | 22 s |
+  | estimated cost per call | ~$0.022 | ~$0.031 |
+
+- **Task 1 benchmark after review (10 cases, 1 run per version, paired):** v2's call was
+  longer in 9 of 10 cases, by a median of 28 s (92 s → 119 s).
+- **What it shows:** the fix costs the caller about 25-30 s and one more agent turn per
+  booking. That is the read-back and the wait for a yes. **The "slow read-back (~20 s)" known
+  issue isn't the read-back:** v1 also takes about 18 s from hearing the trigger to the end of
+  its next line. The measure includes the time to speak the line, because `said` is logged
+  when speech ends. So the read-back adds about 4 s to that step. The rest is the agent's
+  normal reply time plus speaking.
+- **Limits:** 5 + 5 runs; no start-of-speech times on these older runs, so reply latency and
+  speaking time can't be separated. Money is an estimate scaled from call length, using the
+  one run with a complete usage record (about $0.045 for 131 s).
+- **Also:** the 4 main-test runs that weren't committed yet were added to
+  `benchmark/evidence_runs.txt`, with the same scan and path rewrite as D80, so all 10 runs
+  behind "v1 0 of 5, v2 5 of 5" are in the repository.
+- **What would change it:** runs with per-turn metrics (logged since D74) showing a different
+  split between reply latency and speaking time.
+
 ---
 
 # Known issues (not fixed yet)
 
 - **Slow read-back (~20 s):** in the first v2 simulation, about 20 s passed between the caller
-  finishing the trigger line and the end of the agent's read-back. Not investigated yet (likely
+  finishing the trigger line and the end of the agent's read-back. Measured in D83: v1 takes
+  about 18 s for the same step, so this is mostly the agent's normal reply time plus speaking,
+  not the read-back. Not investigated further (likely
   LLM + TTS time for a long sentence; note `said` is logged when speech ends).
 - **Digital human missed part of the greeting:** its STT heard the whole greeting in two
   finals, but its LLM received only "How can I help you today?" as the turn. In run

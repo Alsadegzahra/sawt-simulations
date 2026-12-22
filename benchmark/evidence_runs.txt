@@ -67,3 +67,7 @@
 2026-12-22T19-01-33_no_confirm_before_booking_v2
 2026-12-22T19-01-45_no_confirm_before_booking_v2
 2026-12-22T19-22-58_two_separate_tables_v2
+2026-12-22T19-00-41_no_confirm_before_booking_v1
+2026-12-22T19-00-41_no_confirm_before_booking_v1_2
+2026-12-22T19-02-12_no_confirm_before_booking_v2
+2026-12-22T19-02-55_no_confirm_before_booking_v2
