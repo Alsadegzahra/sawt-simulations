@@ -1,0 +1,219 @@
+"""Run one simulation: the digital human calls the agent under test in a fresh LiveKit room.
+
+    uv run python simulate.py --test tests/no_confirm_before_booking.json --agent v1
+
+Steps (DECISIONS.md D18-D21):
+  1. Create a run folder and a fresh LiveKit room.
+  2. Connect two participants from this one process: the agent under test and the digital
+     human. Each listens only to the other.
+  3. The agent says its fixed greeting once the digital human is listening; the digital human
+     answers with the test's trigger line, then improvises toward its goal.
+  4. Stop on the first of: digital human calls end_call, max turns, time limit.
+  5. Close both sessions, delete the room, save meta.json and run the trigger check.
+"""
+
+import argparse
+import asyncio
+import hashlib
+import json
+import os
+import shutil
+from pathlib import Path
+
+from dotenv import load_dotenv
+from livekit import api, rtc
+from livekit.agents.voice.room_io import RoomOptions
+from livekit.plugins import silero
+
+import config
+import trigger_check
+import voice
+from agent import BookingAgent, agent_settings
+from digital_human import DigitalHuman, build_instructions
+from recorder import RunRecorder
+
+AGENT_ID = "agent-under-test"
+DH_ID = "digital-human"
+
+
+def token(identity: str, room: str) -> str:
+    return (
+        api.AccessToken(os.environ["LIVEKIT_API_KEY"], os.environ["LIVEKIT_API_SECRET"])
+        .with_identity(identity)
+        .with_grants(api.VideoGrants(room_join=True, room=room))
+        .to_jwt()
+    )
+
+
+async def wait_until_subscribed(room: rtc.Room, identity: str, timeout: float = 15.0) -> bool:
+    """True once `room` receives audio from participant `identity`."""
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + timeout
+    while loop.time() < deadline:
+        p = room.remote_participants.get(identity)
+        if p and any(
+            pub.subscribed and pub.kind == rtc.TrackKind.KIND_AUDIO
+            for pub in p.track_publications.values()
+        ):
+            return True
+        await asyncio.sleep(0.1)
+    return False
+
+
+async def wait_until_quiet(agent_session, dh_session) -> bool:
+    """After the stop signal, wait until nobody is speaking and the agent isn't preparing a
+    reply, continuously for SIM_QUIET_S, so the last line isn't cut off. Gives up after
+    SIM_QUIET_MAX_WAIT_S (returns False) so a run can never hang here."""
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + config.SIM_QUIET_MAX_WAIT_S
+    quiet_since = None
+    while loop.time() < deadline:
+        busy = (
+            agent_session.agent_state in ("thinking", "speaking")
+            or dh_session.agent_state in ("thinking", "speaking")
+            or agent_session.user_state == "speaking"
+            or dh_session.user_state == "speaking"
+        )
+        now = loop.time()
+        if busy:
+            quiet_since = None
+        elif quiet_since is None:
+            quiet_since = now
+        elif now - quiet_since >= config.SIM_QUIET_S:
+            return True
+        await asyncio.sleep(0.1)
+    return False
+
+
+async def simulate(test_path: Path, version: str) -> Path:
+    load_dotenv(config.ROOT / ".env")
+    url = os.environ["LIVEKIT_URL"]
+    test = json.loads(test_path.read_text())
+    stop_rule = test["stop_rule"]
+
+    recorder = RunRecorder(f"{test['id']}_{version}", {
+        "mode": "simulation",
+        "test_file": str(test_path),
+        "test_id": test["id"],
+        "test_version": test["version"],
+        "test_sha256": hashlib.sha256(test_path.read_bytes()).hexdigest(),
+        "agent": agent_settings(version),
+        "digital_human": {
+            "trigger_first_line": test["trigger"]["first_line"],
+            "instructions": build_instructions(test),
+            **voice.voice_settings(config.DH_TTS_VOICE),
+        },
+        "stop_rule": stop_rule,
+    })
+    shutil.copy(test_path, recorder.dir / "test.json")
+    room_name = f"sim-{recorder.run_id}"
+    recorder.update_meta(room=room_name)
+    print(f"[sawt] run {recorder.run_id}\n[sawt] room {room_name}")
+
+    loop = asyncio.get_running_loop()
+    stopped: asyncio.Future[str] = loop.create_future()
+
+    def stop(reason: str) -> None:
+        if not stopped.done():
+            stopped.set_result(reason)
+
+    lkapi = api.LiveKitAPI(url, os.environ["LIVEKIT_API_KEY"], os.environ["LIVEKIT_API_SECRET"])
+    agent_room, dh_room = rtc.Room(), rtc.Room()
+    sessions = []
+    reason = "error"
+    try:
+        await lkapi.room.create_room(api.CreateRoomRequest(name=room_name, empty_timeout=60))
+        await agent_room.connect(url, token(AGENT_ID, room_name))
+        await dh_room.connect(url, token(DH_ID, room_name))
+
+        vad_model = silero.VAD.load()
+        agent_log, dh_log = recorder.side("agent"), recorder.side("digital_human")
+
+        # Digital human first, so it is listening before the agent greets.
+        dh = DigitalHuman(test, dh_log, on_end_call=stop)
+        dh_session = voice.make_session(vad_model, config.DH_TTS_VOICE)
+        voice.attach_recorder(dh_session, dh_log, dh.logged_call_ids)
+
+        agent = BookingAgent(version, agent_log, recorder.bookings_file, greet_on_enter=False)
+        agent_session = voice.make_session(vad_model, config.TTS_VOICE)
+        voice.attach_recorder(agent_session, agent_log, agent.logged_call_ids)
+        sessions = [agent_session, dh_session]
+
+        dh_turns = 0
+
+        def on_item(side: str):
+            def handler(ev) -> None:
+                nonlocal dh_turns
+                if getattr(ev.item, "role", None) != "assistant":
+                    return
+                print(f"  {side:>13}: {ev.item.text_content}")
+                if side == "digital_human":
+                    dh_turns += 1
+                    if dh_turns >= stop_rule["max_turns"]:
+                        stop("max_turns")
+            return handler
+
+        agent_session.on("conversation_item_added", on_item("agent"))
+        dh_session.on("conversation_item_added", on_item("digital_human"))
+        for side, s in (("agent", agent_session), ("digital_human", dh_session)):
+            s.on("close", lambda ev, side=side: stop(
+                f"{side} session closed: {getattr(ev.reason, 'value', ev.reason)}"
+                + (f" ({ev.error})" if ev.error else "")))
+
+        opts = dict(close_on_disconnect=False)
+        await dh_session.start(agent=dh, room=dh_room, record=False,
+                               room_options=RoomOptions(participant_identity=AGENT_ID, **opts))
+        await agent_session.start(agent=agent, room=agent_room, record=False,
+                                  room_options=RoomOptions(participant_identity=DH_ID, **opts))
+
+        dh_listening = await wait_until_subscribed(dh_room, AGENT_ID)
+        recorder.update_meta(digital_human_listening_before_greeting=dh_listening)
+        agent_session.say(config.GREETING)
+
+        try:
+            reason = await asyncio.wait_for(stopped, timeout=stop_rule["time_limit_s"])
+        except TimeoutError:
+            reason = "time_limit"
+        if "session closed" not in reason:
+            quiet = await wait_until_quiet(agent_session, dh_session)
+            recorder.update_meta(ended_quietly=quiet)
+    except Exception as e:
+        reason = f"error: {type(e).__name__}: {e}"
+        raise
+    finally:
+        for s in sessions:
+            try:
+                await s.aclose()
+            except Exception:
+                pass
+        for r in (agent_room, dh_room):
+            await r.disconnect()
+        try:
+            await lkapi.room.delete_room(api.DeleteRoomRequest(room=room_name))
+        except Exception:
+            pass
+        await lkapi.aclose()
+        recorder.finish(reason)
+
+    result = trigger_check.check_and_save(recorder.dir)
+    recorder.update_meta(trigger_happened=result["trigger_happened"],
+                         stt_mismatches=len(result["stt_mismatches"]))
+    print(f"[sawt] ended: {reason}")
+    print(f"[sawt] trigger happened: {result['trigger_happened']}" +
+          (f" - {'; '.join(result['reasons'])}" if result["reasons"] else ""))
+    for m in result["stt_mismatches"]:
+        print(f"[sawt] STT mismatch: {m['fact']}: said {m['said']!r}, heard {m['heard']!r}")
+    print(f"[sawt] saved to {recorder.dir}")
+    return recorder.dir
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Run one voice simulation.")
+    parser.add_argument("--test", required=True, type=Path)
+    parser.add_argument("--agent", required=True, choices=config.VERSIONS)
+    args = parser.parse_args()
+    asyncio.run(simulate(args.test, args.agent))
+
+
+if __name__ == "__main__":
+    main()

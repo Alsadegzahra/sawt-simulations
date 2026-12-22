@@ -1,0 +1,17 @@
+# Secrets: keys live only in .env, never committed
+.env
+.env.*
+!.env.example
+
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+
+# Generated at runtime
+data/bookings.json
+runs/
+
+# OS / editor
+.DS_Store
+.vscode/
