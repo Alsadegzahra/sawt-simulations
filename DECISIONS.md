@@ -1025,6 +1025,51 @@ stay as they are): reply gap 2.5-5.3 s, about US$0.03 per run.
 9. Filtering to one agent version also narrows the comparison, so the release verdict then
    says it can't compare.
 
+## D75. Evaluator v8: caller drift outranks outcome checks; same-sounding names are a flag (user)
+
+**Decisions (Zahra):**
+1. C8's expected outcome on v2 is **inconclusive**: the caller accepted a split that the
+   test's persona and goal refuse, so the test didn't happen as designed (digital-human drift,
+   D20/D59). The drift check must catch a caller agreeing to something the persona refuses,
+   and this outranks outcome checks like goal met.
+2. A booked name that differs only in spelling but sounds the same is a **flag** ("name
+   spelling differs, sounds the same"), not a behavioural failure: a voice read-back can't
+   confirm spelling. Other mismatches (people, date, time, phone) stay failures.
+3. Bugs fixed with v8: when our run broke before any booking, the goal and booking checks
+   don't count (case 19: execution failure, not "goal not met"); a record that can't be
+   loaded (a missing evidence file) is an execution failure (case 21), instead of the
+   evaluator crashing.
+4. booking_matches checks each booking on its own (needed for a legitimate two-table request,
+   case 25).
+
+**Built:** a new check `in_role` (AI judge, same model and settings as D67). A drift
+(`in_role` or `on_script` failing) turns the booking, goal and replacement checks into "not
+counted" (what they found is kept in the evidence), so the outcome is inconclusive unless the
+agent broke the policy (read-back, clear yes, claims still count). Re-evaluated all 70 saved
+runs: 63 unchanged; 5 behavioural failures → inconclusive (C8 v2 and four runs whose only
+agent fault was a same-sounding name, now with an invalid test underneath); 1 behavioural
+failure → pass (C6 "Leila"); 1 pass → inconclusive (C8 as converted). Main test unchanged.
+
+**Assumed, for Zahra to review:**
+1. The drift question is asked only when a booking differs from the test's people/date/time,
+   or there are 2+ bookings (otherwise there was nothing to drift to). One judge call more in
+   those runs only.
+2. "Sounds the same" = same Soundex code (Sara/Sarah, Layla/Leila, Noura/Nora/Nura). Crude:
+   names starting with different letters never match.
+3. Policy checks still count after a drift (a booking without a read-back is a violation
+   whatever the caller did).
+4. When the test lists several expected bookings (`expected_outcome.bookings_created`), the
+   goal is exactly those bookings; with addition confirmed by the judge, each booking may
+   match any value the caller stated for that field.
+
+**Known limitation (Zahra's decision 6, T2f): the strict whole-read-back yes rule.** A clear
+yes is judged on the caller's whole reply. "Actually, it's for six people, not four. The rest
+of the details are correct." does not confirm the name, even though the caller said the rest
+is correct, because both keys see a correction. So an agent that re-reads only the changed
+detail after such a reply is marked a behavioural failure. Kept strict on purpose (a missed
+violation is worse than a false alarm here). *Would change my mind:* real callers often
+confirm the unchanged details this way and a reviewer sees these false failures often.
+
 ---
 
 # Known issues (not fixed yet)

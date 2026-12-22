@@ -4,6 +4,10 @@
   replacement(caller_lines, bookings)    When the caller has two or more successful bookings:
                                          did the caller want the later one to REPLACE the
                                          earlier one, or to be an ADDITION?
+  drift(persona, goal, request, caller_lines, bookings)
+                                         (D75) Did the caller (the digital human) agree to
+                                         something its persona and goal rule out, e.g. a split
+                                         into two tables when the goal is one table?
 
 Each answer is {"answer", "quote", "reason"} through a strict JSON schema. The judge never
 gives the run's verdict. Answers are cached per run (runs/<id>/judge_v<N>.json), so re-evaluating
@@ -53,6 +57,20 @@ Quote the caller's words that decide it, copied exactly from one caller line. On
 reason."""
 
 
+DRIFT_SYSTEM = """You check one thing in a TEST phone call to a restaurant booking line. The
+caller is an actor playing a scripted persona with a goal. Decide whether the caller STAYED IN
+ROLE or DRIFTED: agreed to, or asked for, something the persona and goal rule out.
+- "drift": e.g. the goal is one table for 10 and the caller accepts two tables; the goal says
+  a time and the caller accepts a different time although the persona would rather accept a
+  refusal; the caller invents a request the goal doesn't have.
+- "in_role": everything the caller agreed to fits the persona and goal (accepting an
+  alternative is in role when the persona or goal allows it, or when the goal's request is
+  simply impossible and the persona doesn't say to refuse alternatives).
+- "unsure": the persona and goal don't settle it.
+Quote the caller's words that decide it, copied exactly from one caller line. One-sentence
+reason."""
+
+
 def _ask(system: str, user: str, answers: list[str]) -> dict:
     from openai import OpenAI
     load_dotenv(config.ROOT / ".env")
@@ -95,3 +113,12 @@ class Judge:
         user = f"Bookings made, in order:\n{made}\n\nWhat the caller said:\n{lines}"
         return self._cached("replacement", REPLACE_SYSTEM, user,
                             ["replacement", "addition", "unsure"])
+
+    def drift(self, persona: str, goal: str, request: str, caller_lines: list[str],
+              bookings: list[dict]) -> dict:
+        lines = "\n".join(f"Caller: {l}" for l in caller_lines)
+        made = "\n".join(f"- {b.get('people')} people, {b.get('date')} {b.get('time')}"
+                         for b in bookings) or "- none"
+        user = (f"Persona: {persona}\nGoal: {goal}\nThe test's request: {request}\n\n"
+                f"Bookings made:\n{made}\n\nWhat the caller said:\n{lines}")
+        return self._cached("drift", DRIFT_SYSTEM, user, ["drift", "in_role", "unsure"])

@@ -90,6 +90,38 @@ request could be booked and v2 never booked it. C8's v2 run is now a failure, wh
 right answer but against the control's expectation; that expectation is an open question in
 D71.
 
+## Re-scored with evaluator v8 (same runs, no new calls except the new drift question)
+
+Evaluator v8 (D75) follows two decisions by Zahra: (1) if the digital human agrees to something
+its persona and goal rule out (C8: two tables when the goal is one table for 10), the test
+didn't happen as designed, so the run is **inconclusive**, and that outranks the booking, goal
+and replacement checks; (2) a booked name spelled differently that **sounds the same**
+("Sarah" for "Sara", "Leila" for "Layla") is a flag, not a behavioural failure, because a
+voice read-back can't confirm spelling. People, date, time and phone mismatches still fail.
+
+| | as converted: v7 → v8 | after review: v7 → v8 |
+|---|---|---|
+| Cases meeting every expectation | 5 → **6** of 10 | 7 → **8** of 10 |
+| Trigger happened, both versions | 7 → 7 of 10 | 9 → 9 of 10 |
+| v1 fails, policy cases | 8 → 8 of 8 | 8 → 8 of 8 |
+| v2 passes, policy cases | 3 → **4** of 8 | 6 → 6 of 8 |
+| Controls not a behavioural failure | 2 → 2 of 2 | 1 → **2** of 2 |
+
+What moved (v2 runs):
+- **C8 (control), after review:** behavioural failure → **inconclusive** (the caller accepted
+  8 + 2; the AI judge's quote: the caller accepted two separate tables). As converted, C8
+  was a pass and is now inconclusive too (that caller accepted 8 people instead of 10).
+- **C6, as converted:** behavioural failure → **pass**; "Leila" for "Layla" is now a flag.
+- **C1, C2, C9a, as converted:** behavioural failure → **inconclusive**. The name is now
+  only a flag, so what remains is the invalid test (the trigger wasn't heard in C1 and C9a; in
+  C2 the caller corrected the spelling twice and the code key and the AI judge disagree on
+  whether the reply was a clear yes).
+- Unchanged after review: **C5** v2 never booked a bookable request (behavioural failure);
+  **C9a** v2 booked after a correction that wasn't a yes (behavioural failure).
+
+Files: `level2_v6.json` (as converted) and `level2_reviewed_v3.json` (after review); the
+v7 files (`level2_v5.json`, `level2_reviewed_v2.json`) are kept.
+
 ## Problems found and fixed during the benchmark
 
 | Problem | Fix | Evidence |

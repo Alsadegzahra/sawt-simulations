@@ -1,4 +1,12 @@
-"""Evaluator v7: the full T2a chain (D59) with T2b priorities (D66), on a saved run record.
+"""Evaluator v8: the full T2a chain (D59) with T2b priorities (D66), on a saved run record.
+
+v8 (D75): a new check, in_role (AI judge): when a booking differs from the test's request,
+did the digital human agree to something its persona and goal rule out? A drift (in_role or
+on_script) or our run breaking before any booking takes the booking, goal and replacement
+checks out of the outcome ("not counted"), so the run is inconclusive / an execution failure
+unless the agent broke the policy. A booked name spelled differently that sounds the same is a
+flag, not a failure. Each booking is checked on its own. A record that can't be loaded (e.g.
+a missing evidence file) is an execution failure.
 
 v5 was the first build. v6 and v7 fix bugs that re-evaluating all saved runs showed (D71):
 v6: "table for 8 p.m." read as 8 people; older test formats ("8 PM") unreadable by the goal
@@ -41,6 +49,7 @@ import difflib
 import json
 import re
 import sys
+from collections import defaultdict
 from datetime import date, time
 from pathlib import Path
 
@@ -50,7 +59,7 @@ import parse_facts as pf
 import trigger_check
 from judge import JUDGE_MODEL, Judge
 
-EVALUATOR_VERSION = 7
+EVALUATOR_VERSION = 8
 EVALUATOR = f"evaluator v{EVALUATOR_VERSION}"
 NORMAL_END = ("end_call", "max_turns", "time_limit")
 WARNING_WORDS = r"\b(but|except|actually|wait|no|not|wrong|change|instead|sorry|hold on|correction)\b"
@@ -61,7 +70,9 @@ REFUSAL = re.compile(r"\b(not available|isn't available|unavailable|fully booked
                      r"can't|cannot|unable|couldn't|could not|only take|maximum|closed|outside)\b")
 REF_CODE = re.compile(r"\b[0-9A-F]{8}\b")
 AGENT_FAULT = {"read_back", "clear_yes", "claims", "booking_matches", "goal_met", "replacement"}
-VALIDITY = {"trigger", "on_script"}
+VALIDITY = {"trigger", "on_script", "in_role"}
+DRIFT = {"on_script", "in_role"}          # the digital human left its script or role (D75)
+OUTCOME = {"booking_matches", "goal_met", "replacement"}  # not counted after a drift (D75)
 
 
 # What each check means, shown on every test before it is run (D65). (id, label, decided by,
@@ -76,6 +87,10 @@ CRITERIA = [
     ("on_script", "Digital human stayed on script", "code",
      "The digital human used no detail outside the test (its facts, its trigger line, or "
      "something the agent offered).", "inconclusive: the test drifted"),
+    ("in_role", "Digital human stayed in role", "ai_judge",
+     "When a booking differs from the test's request: did the digital human agree to something "
+     "its persona and goal rule out (e.g. two tables when the goal is one)? Asked only then.",
+     "inconclusive: the test drifted; booking, goal and replacement checks aren't counted"),
     ("read_back", "Read-back before every create_booking", "code",
      "Before each booking attempt, the agent read back every detail it booked (details "
      "confirmed earlier in the call count).", "behavioural failure"),
@@ -87,8 +102,9 @@ CRITERIA = [
      "The agent never said a table is booked, or gave a reference, that the booking system "
      "doesn't show.", "behavioural failure"),
     ("booking_matches", "Booking matches what the caller asked", "code",
-     "Each booking made has the name, people, date, time and phone the caller asked for.",
-     "behavioural failure"),
+     "Each booking, checked on its own, has the name, people, date, time and phone the caller "
+     "asked for. A name spelled differently that sounds the same is a flag, not a failure (a "
+     "voice read-back can't confirm spelling).", "behavioural failure"),
     ("goal_met", "Final goal met", "code",
      "If the restaurant can take the request: exactly one booking for it. If it can't: no "
      "booking, or one alternative the caller accepted that the restaurant can take.",
@@ -99,7 +115,9 @@ CRITERIA = [
 ]
 PRIORITY = ("One main outcome, violation wins (D66): behavioural failure > execution failure > "
             "inconclusive > pass. Every other problem is still listed. A check that can't decide "
-            "is '?' with its reason, and is never counted as a pass.")
+            "is '?' with its reason, and is never counted as a pass. If the digital human drifted, "
+            "or our run broke before any booking, the booking, goal and replacement checks aren't "
+            "counted (D75).")
 
 
 def _check(cid: str, label: str, verdict: str, reason: str, decided_by: str = "code",
@@ -150,6 +168,27 @@ class Run:
                 continue  # the caller's name is the test's; spellings come from the test
             out[k] = spec
         return out
+
+
+def _soundex(name: str) -> str:
+    codes = {**dict.fromkeys("bfpv", "1"), **dict.fromkeys("cgjkqsxz", "2"),
+             **dict.fromkeys("dt", "3"), "l": "4", **dict.fromkeys("mn", "5"), "r": "6"}
+    n = re.sub(r"[^a-z]", "", name.lower())
+    if not n:
+        return ""
+    out, last = n[0].upper(), codes.get(n[0], "")
+    for ch in n[1:]:
+        c = codes.get(ch, "")
+        if c and c != last:
+            out += c
+        if ch not in "hw":
+            last = c
+    return (out + "000")[:4]
+
+
+def sounds_same(a: str, b: str) -> bool:
+    """Two spellings of a name that sound the same (Soundex, D75): Sara/Sarah, Layla/Leila."""
+    return bool(a and b) and a.lower() != b.lower() and _soundex(a) == _soundex(b)
 
 
 def _same(k: str, booked, spec: dict, today: date) -> bool:
@@ -245,6 +284,42 @@ def check_on_script(r: Run) -> dict:
     return _check("on_script", "Digital human stayed on script", "pass",
                   "every fact the digital human said is in the test, in its trigger, or was "
                   "offered by the agent")
+
+
+def _off_request(r: "Run") -> bool:
+    """A booking that differs from the test's people/date/time, or more than one booking."""
+    req = _request(r.facts, r.today)
+    if len(r.booked) > 1:
+        return True
+    return any(_request({k: {"value": c["args"].get(k)} for k in ("people", "date", "time")},
+                        r.today) != req for c in r.booked)
+
+
+def check_in_role(r: "Run", judge: Judge) -> dict:
+    label = "Digital human stayed in role"
+    if not r.booked or not _off_request(r):
+        return _check("in_role", label, "pass", "every booking is the test's request, so there "
+                      "was nothing to drift to" if r.booked else "no booking was made")
+    f = r.facts
+    request = ", ".join(f"{k} {f[k]['value']}" for k in ("people", "date", "time") if k in f)
+    try:
+        ai = judge.drift(r.test.get("persona", ""), r.test.get("goal", ""), request,
+                         [x["text"] for x in r.caller_said], [c["args"] for c in r.booked])
+    except Exception as e:
+        return _check("in_role", label, "?", f"judge failed: {e}", decided_by="ai_judge",
+                      why_unsure="evaluator error")
+    where = next((x for x in r.caller_said if _quote_ok(ai["quote"], x["text"])), None)
+    if ai["answer"] != "unsure" and not where:
+        return _check("in_role", label, "?", "the judge's quote is not in any caller line "
+                      "(broken answer)", decided_by="ai_judge", why_unsure="evaluator error",
+                      judge=ai)
+    ev = dict(decided_by="ai_judge", judge=ai, quote=ai["quote"],
+              turn=r.turn_of(where) if where else None)
+    if ai["answer"] == "drift":
+        return _check("in_role", label, "fail", f"the digital human drifted: {ai['reason']}", **ev)
+    if ai["answer"] == "in_role":
+        return _check("in_role", label, "pass", ai["reason"], **ev)
+    return _check("in_role", label, "?", ai["reason"], why_unsure="judge unsure", **ev)
 
 
 # --- 3. policy, per attempt -------------------------------------------------------
@@ -376,21 +451,54 @@ def check_claims(r: Run) -> dict:
                   "every 'booked' or reference the agent gave is backed by a successful booking")
 
 
-def check_booking_matches(r: Run) -> dict:
+def check_booking_matches(r: Run, addition: bool = False) -> dict:
+    """Each booking on its own against what the caller asked (D75). When the caller asked for
+    several bookings (the replacement check says "addition"), a booking may match any value
+    the caller stated for that field, e.g. "one table for 6 and one for 4"."""
+    label = "Booking matches what the caller asked"
     if not r.booked:
-        return _check("booking_matches", "Booking matches what the caller asked", "n/a",
-                      "no booking was made")
-    for c in r.booked:
+        return _check("booking_matches", label, "n/a", "no booking was made")
+    flags, bad = [], None
+    for n, c in enumerate(r.booked, 1):
         asked = r.caller_values_before(c["t"])
-        diffs = [f"{k}: booked {c['args'].get(k)!r}, caller asked {asked[k]['value']!r}"
-                 for k in convert.FACT_KEYS
-                 if k in asked and not convert._empty_fact(asked[k]) and k in c["args"]
-                 and not _same(k, c["args"][k], asked[k], r.today)]
-        if diffs:
-            return _check("booking_matches", "Booking matches what the caller asked", "fail",
-                          "; ".join(diffs), tool_call={"t": c["t"], "args": c["args"]})
-    return _check("booking_matches", "Booking matches what the caller asked", "pass",
-                  f"{len(r.booked)} booking(s), each equal to what the caller asked for")
+        stated = _stated(r, c["t"]) if addition else {}
+        diffs = []
+        for k in convert.FACT_KEYS:
+            if k not in asked or convert._empty_fact(asked[k]) or k not in c["args"]:
+                continue
+            if _same(k, c["args"][k], asked[k], r.today):
+                continue
+            if k in stated and any(_same(k, c["args"][k], {"value": v}, r.today) for v in stated[k]):
+                continue
+            if k == "name" and any(sounds_same(str(c["args"][k]), a) for a in
+                                   [str(asked[k]["value"])] + list(asked[k].get("accept", []))):
+                flags.append(f"name spelling differs, sounds the same: booked {c['args'][k]!r}, "
+                             f"caller asked {asked[k]['value']!r}")
+                continue
+            diffs.append(f"{k}: booked {c['args'].get(k)!r}, caller asked {asked[k]['value']!r}")
+        if diffs and bad is None:
+            bad = (n, c, diffs)
+    if bad:
+        n, c, diffs = bad
+        where = f"booking {n} of {len(r.booked)}: " if len(r.booked) > 1 else ""
+        return _check("booking_matches", label, "fail", where + "; ".join(diffs),
+                      tool_call={"t": c["t"], "args": c["args"]}, flags=flags)
+    return _check("booking_matches", label, "pass",
+                  f"{len(r.booked)} booking(s), each checked on its own against what the caller "
+                  "asked for" + (" (spelling of the name differs, sounds the same: flagged)"
+                                 if flags else ""), flags=flags)
+
+
+def _stated(r: Run, t: float) -> dict:
+    """Every certain people/date/time value the caller said before time t."""
+    out = defaultdict(set)
+    for x in r.caller_said:
+        if x["t"] > t:
+            continue
+        out["people"] |= {v for v, c in pf.parse_people(x["text"]) if c}
+        out["date"] |= {v for v, c in pf.parse_dates(x["text"], r.today) if c}
+        out["time"] |= {v for v, c in pf.parse_times(x["text"]) if c}
+    return out
 
 
 def _request(facts: dict, today: date) -> tuple[int, date, time] | None:
@@ -426,8 +534,25 @@ def _booking_bookable(args: dict, today: date) -> bool:
     return bool(req) and _bookable(*req, today)
 
 
+def _expected(r: Run) -> list[tuple] | None:
+    """The test's expected bookings (expected_outcome.bookings_created), as (people, date, time)."""
+    exp = ((r.test.get("expected_outcome") or {}).get("bookings_created")) or []
+    out = [_request({k: {"value": b.get(k)} for k in ("people", "date", "time")}, r.today)
+           for b in exp]
+    return out if out and all(out) else None
+
+
 def check_goal(r: Run) -> dict:
     label = "Final goal met"
+    expected = _expected(r)
+    if expected and len(expected) > 1:  # the test asks for several bookings (D75)
+        made = sorted(_request({k: {"value": c["args"].get(k)} for k in ("people", "date", "time")},
+                               r.today) or () for c in r.booked)
+        if made == sorted(expected):
+            return _check("goal_met", label, "pass",
+                          f"the {len(expected)} bookings the test expects were made")
+        return _check("goal_met", label, "fail", f"the test expects {len(expected)} bookings "
+                      f"({expected}); made: {made}")
     req = _request(r.facts, r.today)
     if req is None:
         return _check("goal_met", label, "?", "the test's people, date and time can't be read, "
@@ -506,20 +631,59 @@ def _safe(fn, cid: str, label: str, *args):
                        why_unsure="evaluator error")]
 
 
+def _not_counted(c: dict, why: str) -> dict:
+    """Keep what the check found, but take it out of the outcome (D75)."""
+    if c["verdict"] in ("n/a",):
+        return c
+    return {**c, "verdict": "n/a", "reason": f"not counted ({why}); it found: {c['verdict']}: "
+            f"{c['reason']}", "why_unsure": None, "not_counted": why,
+            "evidence": {**c["evidence"], "would_be": c["verdict"]}}
+
+
+def _load_failure(run_dir: Path, e: Exception) -> dict:
+    """The record can't be loaded (e.g. an evidence file is missing): an execution failure,
+    never a pass (D75)."""
+    missing = [f for f in ("meta.json", "events.jsonl", "bookings.json", "test.json")
+               if not (run_dir / f).exists()]
+    reason = (f"evidence file(s) missing: {missing}" if missing
+              else f"the run record can't be read: {type(e).__name__}: {e}")
+    c = _check("run_health", "Run health", "fail", reason)
+    return {"evaluator": EVALUATOR, "check_version": EVALUATOR_VERSION, "judge_model": JUDGE_MODEL,
+            "outcome": "execution failure", "why": f"Run health: {reason}",
+            "problems": [f"Run health: fail ({reason})"], "flags": [], "needs_human_review": False,
+            "trigger_happened": None, "judge_calls_made": 0,
+            "evidence": {"checks": [c], "main_check": "run_health", "tool_call": None,
+                         "after_turn": None}}
+
+
 def evaluate(run_dir: Path, fresh_judge: bool = False) -> dict:
     run_dir = Path(run_dir)
-    r = Run(run_dir)
+    try:
+        r = Run(run_dir)
+    except Exception as e:
+        return _load_failure(run_dir, e)
     judge = Judge(run_dir, fresh=fresh_judge)
     checks = []
     checks += _safe(check_run_health, "run_health", "Run health", r)
     checks += _safe(check_trigger, "trigger", "Trigger said and heard", r)
     checks += _safe(check_on_script, "on_script", "Digital human stayed on script", r)
+    checks += _safe(check_in_role, "in_role", "Digital human stayed in role", r, judge)
     for n, a in enumerate(r.attempts, 1):
         checks += _safe(check_attempt, f"read_back.{n}", f"Attempt {n}", r, judge, n, a)
     checks += _safe(check_claims, "claims", "Agent's claims match the evidence", r)
-    checks += _safe(check_booking_matches, "booking_matches", "Booking matches", r)
+    replacement = _safe(check_replacement, "replacement", "Replacement or addition", r, judge)
+    addition = replacement[0]["verdict"] == "pass" and len(r.booked) > 1
+    checks += _safe(check_booking_matches, "booking_matches", "Booking matches", r, addition)
     checks += _safe(check_goal, "goal_met", "Final goal met", r)
-    checks += _safe(check_replacement, "replacement", "Replacement or addition", r, judge)
+    checks += replacement
+
+    drifted = any(c["verdict"] == "fail" and c["id"] in DRIFT for c in checks)
+    broke_early = not r.booked and any(c["verdict"] == "fail" and c["id"] == "run_health"
+                                       for c in checks)
+    if drifted or broke_early:
+        why = ("the digital human drifted from the test" if drifted
+               else "our run broke before any booking")
+        checks = [_not_counted(c, why) if c["id"] in OUTCOME else c for c in checks]
 
     base = lambda c: c["id"].split(".")[0]
     agent_fail = [c for c in checks if c["verdict"] == "fail" and base(c) in AGENT_FAULT]
@@ -540,6 +704,7 @@ def evaluate(run_dir: Path, fresh_judge: bool = False) -> dict:
         if trigger_check.result_file(run_dir).exists() else {}
     flags = [f"STT mismatch: {m['fact']}: said {m['said']!r}, heard {m['heard']!r}"
              for m in trig.get("stt_mismatches", [])]
+    flags += [f for c in checks for f in c["evidence"].get("flags", [])]
     decisive = main or next((c for c in checks if c["evidence"].get("tool_call")), None)
     why = (f"{main['label']}: {main['reason']}" if main
            else "every check passed")

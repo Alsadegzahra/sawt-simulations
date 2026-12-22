@@ -18,9 +18,11 @@ def main() -> None:
     same, differ, n = 0, [], 0
     for f in sorted(config.RUNS_DIR.glob(f"*/judge_v{judge.JUDGE_VERSION}.json")):
         for key, old in json.loads(f.read_text()).items():
-            system = judge.YES_SYSTEM if old["kind"] == "clear_yes" else judge.REPLACE_SYSTEM
-            answers = (["yes", "no", "unsure"] if old["kind"] == "clear_yes"
-                       else ["replacement", "addition", "unsure"])
+            system, answers = {
+                "clear_yes": (judge.YES_SYSTEM, ["yes", "no", "unsure"]),
+                "replacement": (judge.REPLACE_SYSTEM, ["replacement", "addition", "unsure"]),
+                "drift": (judge.DRIFT_SYSTEM, ["drift", "in_role", "unsure"]),
+            }[old["kind"]]
             new = judge._ask(system, old["input"], answers)
             n += 1
             if new["answer"] == old["answer"]:

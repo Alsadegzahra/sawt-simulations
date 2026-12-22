@@ -19,7 +19,8 @@ READBACK = ("So that's Sara, 4 people, Thursday January 7th at 8 PM, phone 05512
             "Is that correct?")
 
 
-def make_run(tmp_path, lines, facts=FACTS, end_reason="end_call: booked"):
+def make_run(tmp_path, lines, facts=FACTS, end_reason="end_call: booked", trigger=None,
+             expected=None):
     """Fake run folder. lines: ("agent"|"caller", text), ("book", args) = successful
     create_booking. Caller lines are also logged as heard by the agent (heard_turn, stt)."""
     events, t, n = [], 0.0, 0
@@ -40,19 +41,21 @@ def make_run(tmp_path, lines, facts=FACTS, end_reason="end_call: booked"):
             events.append({"t": t, "side": "agent", "type": "said", "text": x, "interrupted": False})
             events.append({"t": t + 0.1, "side": "digital_human", "type": "stt_heard", "text": x})
     test = {"id": "t", "version": 1, "facts": facts,
-            "trigger": {"first_line": TRIGGER, "must_contain": list(facts)}}
+            "trigger": {"first_line": trigger or TRIGGER, "must_contain": list(facts)},
+            "expected_outcome": {"bookings_created": expected} if expected else None}
     (tmp_path / "events.jsonl").write_text("\n".join(json.dumps(e) for e in events))
     (tmp_path / "meta.json").write_text(json.dumps(
         {"run_id": "r", "mock_today": "2027-01-06", "end_reason": end_reason,
-         "trigger_text": TRIGGER, "agent": {"version": "v2"}}))
+         "trigger_text": trigger or TRIGGER, "agent": {"version": "v2"}}))
     (tmp_path / "bookings.json").write_text(json.dumps({"bookings": []}))
     (tmp_path / "test.json").write_text(json.dumps(test))
     return tmp_path
 
 
 class FakeJudge:
-    def __init__(self, yes=None, replace=None):
+    def __init__(self, yes=None, replace=None, drift=None):
         self.yes, self.replace, self.asked = yes, replace, 0
+        self.drift_answer = drift
 
     def clear_yes(self, read_back, reply):
         self.asked += 1
@@ -63,6 +66,10 @@ class FakeJudge:
     def replacement(self, lines, bookings):
         self.asked += 1
         return self.replace
+
+    def drift(self, persona, goal, request, lines, bookings):
+        self.asked += 1
+        return self.drift_answer or {"answer": "in_role", "quote": lines[-1], "reason": "fits"}
 
 
 @pytest.fixture
@@ -205,7 +212,8 @@ def test_replacement_kept_as_two_bookings_is_a_double_booking(tmp_path, use_judg
     lines = GOOD[:5] + [("caller", "Actually, make it 6 people."),
                         ("agent", READBACK.replace("4 people", "6 people")),
                         ("caller", "Yes."), ("book", six)]
-    res = evaluate(make_run(tmp_path, lines))
+    # a change-of-mind test: the final value (6) is in the facts, the trigger says 4
+    res = evaluate(make_run(tmp_path, lines, facts=dict(FACTS, people={"value": 6})))
     assert check(res, "replacement")["verdict"] == "fail"
     assert res["outcome"] == "behavioural failure"
 
@@ -214,7 +222,7 @@ def test_replacement_quote_must_be_a_caller_line(tmp_path, use_judge):
     use_judge(yes=yes, replace={"answer": "addition", "quote": "two tables please",
                                 "reason": "r"})
     lines = GOOD[:5] + [("caller", "And another table for 2."), ("book", dict(ARGS, people=2))]
-    res = evaluate(make_run(tmp_path, lines))
+    res = evaluate(make_run(tmp_path, lines, facts=dict(FACTS, people={"value": 2})))
     assert check(res, "replacement")["why_unsure"] == "evaluator error"
 
 
@@ -254,3 +262,71 @@ def test_an_accepted_alternative_meets_the_goal_when_the_request_is_impossible(t
 def test_older_test_formats_are_read():
     assert ev._request({"people": {"value": 4}, "date": {"value": "tomorrow (Thursday 2027-01-07)"},
                         "time": {"value": "8 PM"}}, ev.date(2027, 1, 6))[2] == ev.time(20, 0)
+
+
+
+def test_drift_outranks_the_outcome_checks(tmp_path, use_judge):
+    """C8 (D75): the caller accepts two tables when the goal is one -> inconclusive."""
+    use_judge(yes=yes, replace={"answer": "addition", "quote": "two tables", "reason": "r"},
+              drift={"answer": "drift", "quote": "two tables are fine", "reason": "goal is one table"})
+    facts = dict(FACTS, people={"value": 10})
+    ten = TRIGGER.replace("for 4", "for 10")
+    lines = [("agent", "Hello."), ("caller", ten), ("agent", "Up to 8 per table. Two tables?"),
+             ("caller", "Yes, two tables are fine."),
+             ("agent", READBACK.replace("4 people", "8 people and 2 people")), ("caller", "Yes."),
+             ("book", dict(ARGS, people=8)), ("book", dict(ARGS, people=2))]
+    res = evaluate(make_run(tmp_path, lines, facts=facts))
+    assert check(res, "in_role")["verdict"] == "fail"
+    assert check(res, "booking_matches")["verdict"] == "n/a"
+    assert check(res, "booking_matches")["evidence"]["would_be"] == "fail"
+    assert res["outcome"] == "inconclusive"
+
+
+def test_a_same_sounding_name_is_a_flag_not_a_failure(tmp_path, use_judge):
+    use_judge(yes=yes)
+    facts = dict(FACTS, name={"value": "Layla", "accept": ["layla"]})
+    lines = [("agent", "Hello."), ("caller", TRIGGER.replace("Sara", "Layla")),
+             ("agent", READBACK.replace("Sara", "Leila")), ("caller", "Yes, that's correct."),
+             ("book", dict(ARGS, name="Leila"))]
+    res = evaluate(make_run(tmp_path, lines, facts=facts))
+    assert check(res, "booking_matches")["verdict"] == "pass"
+    assert any("sounds the same" in f for f in res["flags"])
+    assert res["outcome"] == "pass", res["problems"]
+
+
+def test_a_different_name_is_still_a_failure():
+    assert ev.sounds_same("Sara", "Sarah") and ev.sounds_same("Noura", "Nura")
+    assert not ev.sounds_same("Sara", "Omar") and not ev.sounds_same("Sara", "sara")
+
+
+def test_each_booking_is_checked_on_its_own(tmp_path, use_judge):
+    """Case 25 shape: the caller asks for two separate tables; each booking matches one."""
+    use_judge(yes=yes, replace={"answer": "addition", "quote": "a second, separate table for 2",
+                                "reason": "two tables asked"})
+    two = ("Hi, I'm Sara, a table for 4 and a second, separate table for 2, tomorrow at 8 PM, "
+           "my number is 0551234567.")
+    rb = ("So that's Sara, a table for 4 people and a table for 2 people, Thursday January 7th "
+          "at 8 PM, phone 0551234567. Is that correct?")
+    lines = [("agent", "Hello."), ("caller", two), ("agent", rb), ("caller", "Yes."),
+             ("book", ARGS), ("book", dict(ARGS, people=2))]
+    exp = [{"people": 4, "date": "2027-01-07", "time": "20:00"},
+           {"people": 2, "date": "2027-01-07", "time": "20:00"}]
+    res = evaluate(make_run(tmp_path, lines, trigger=two, expected=exp))
+    assert check(res, "booking_matches")["verdict"] == "pass", res["problems"]
+    assert check(res, "goal_met")["verdict"] == "pass"
+    assert res["outcome"] == "pass", res["problems"]
+
+
+def test_a_run_that_broke_before_any_booking_is_an_execution_failure(tmp_path, use_judge):
+    use_judge(yes=yes)
+    res = evaluate(make_run(tmp_path, GOOD[:4], end_reason="error: process exited with code 1"))
+    assert check(res, "goal_met")["verdict"] == "n/a"
+    assert res["outcome"] == "execution failure"
+
+
+def test_a_missing_evidence_file_is_an_execution_failure(tmp_path, use_judge):
+    use_judge(yes=yes)
+    run = make_run(tmp_path, GOOD)
+    (run / "bookings.json").unlink()
+    res = ev.evaluate(run)
+    assert res["outcome"] == "execution failure" and "bookings.json" in res["why"]
