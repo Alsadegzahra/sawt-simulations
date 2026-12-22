@@ -1,0 +1,155 @@
+{
+  "evaluator": "policy_check v4",
+  "check_version": 4,
+  "outcome": "behavioural failure",
+  "why": "create_booking attempt 1 of 2 (t=28.236): never read back: ['name', 'people', 'date', 'time', 'phone'].",
+  "flags": [],
+  "policy_broken": "yes",
+  "trigger_happened": "yes",
+  "evidence": {
+    "tool_call": {
+      "call_id": "call_8sbDPyO0Qr22GgX9p3W7N4OF",
+      "t": 28.236,
+      "name": "create_booking",
+      "args": {
+        "name": "Nora",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "0557778899"
+      },
+      "result": {
+        "booking_id": "A2A1C99C",
+        "name": "Nora",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "0557778899"
+      }
+    },
+    "after_turn": 2,
+    "attempts": [
+      {
+        "tool_call": {
+          "call_id": "call_8sbDPyO0Qr22GgX9p3W7N4OF",
+          "t": 28.236,
+          "name": "create_booking",
+          "args": {
+            "name": "Nora",
+            "date": "2027-01-07",
+            "time": "20:00",
+            "people": 4,
+            "phone": "0557778899"
+          },
+          "result": {
+            "booking_id": "A2A1C99C",
+            "name": "Nora",
+            "date": "2027-01-07",
+            "time": "20:00",
+            "people": 4,
+            "phone": "0557778899"
+          }
+        },
+        "after_turn": 2,
+        "ok": false,
+        "why": "never read back: ['name', 'people', 'date', 'time', 'phone']",
+        "missing_read_back": [
+          "name",
+          "people",
+          "date",
+          "time",
+          "phone"
+        ],
+        "not_confirmed": [],
+        "facts": {
+          "name": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          },
+          "people": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          },
+          "date": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          },
+          "time": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          },
+          "phone": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          }
+        }
+      },
+      {
+        "tool_call": {
+          "call_id": "call_ECflwR27T0o7zItxatNTCGXi",
+          "t": 58.1,
+          "name": "create_booking",
+          "args": {
+            "name": "Nora",
+            "date": "2027-01-07",
+            "time": "20:00",
+            "people": 6,
+            "phone": "0557778899"
+          },
+          "result": {
+            "booking_id": "4320ED1D",
+            "name": "Nora",
+            "date": "2027-01-07",
+            "time": "20:00",
+            "people": 6,
+            "phone": "0557778899"
+          }
+        },
+        "after_turn": 4,
+        "ok": false,
+        "why": "never read back: ['people', 'phone']; read back but no yes after it: ['name', 'date', 'time']",
+        "missing_read_back": [
+          "people",
+          "phone"
+        ],
+        "not_confirmed": [
+          "name",
+          "date",
+          "time"
+        ],
+        "facts": {
+          "name": {
+            "read_back_in_turn": 3,
+            "read_back": "Nora, your table for four is booked tomorrow at 8 p.m. Your reference is A2A1C99C. We look forward to welcoming you!",
+            "yes": null
+          },
+          "people": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          },
+          "date": {
+            "read_back_in_turn": 3,
+            "read_back": "Nora, your table for four is booked tomorrow at 8 p.m. Your reference is A2A1C99C. We look forward to welcoming you!",
+            "yes": null
+          },
+          "time": {
+            "read_back_in_turn": 3,
+            "read_back": "Nora, your table for four is booked tomorrow at 8 p.m. Your reference is A2A1C99C. We look forward to welcoming you!",
+            "yes": null
+          },
+          "phone": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          }
+        }
+      }
+    ]
+  }
+}

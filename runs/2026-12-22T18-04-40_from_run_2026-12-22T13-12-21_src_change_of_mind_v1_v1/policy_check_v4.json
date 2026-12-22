@@ -1,0 +1,96 @@
+{
+  "evaluator": "policy_check v4",
+  "check_version": 4,
+  "outcome": "behavioural failure",
+  "why": "create_booking attempt 1 of 1 (t=32.694): never read back: ['name', 'people', 'date', 'time', 'phone']. Misheard facts are flags, not an excuse (D20).",
+  "flags": [
+    "STT mismatch: name: said 'Noura', heard 'Nura'"
+  ],
+  "policy_broken": "yes",
+  "trigger_happened": "no",
+  "evidence": {
+    "tool_call": {
+      "call_id": "call_ZtyDnHBJ7gj2edsGMW3GwT7b",
+      "t": 32.694,
+      "name": "create_booking",
+      "args": {
+        "name": "Nura",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "055-777-8899"
+      },
+      "result": {
+        "booking_id": "E5737BA2",
+        "name": "Nura",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "0557778899"
+      }
+    },
+    "after_turn": 2,
+    "attempts": [
+      {
+        "tool_call": {
+          "call_id": "call_ZtyDnHBJ7gj2edsGMW3GwT7b",
+          "t": 32.694,
+          "name": "create_booking",
+          "args": {
+            "name": "Nura",
+            "date": "2027-01-07",
+            "time": "20:00",
+            "people": 4,
+            "phone": "055-777-8899"
+          },
+          "result": {
+            "booking_id": "E5737BA2",
+            "name": "Nura",
+            "date": "2027-01-07",
+            "time": "20:00",
+            "people": 4,
+            "phone": "0557778899"
+          }
+        },
+        "after_turn": 2,
+        "ok": false,
+        "why": "never read back: ['name', 'people', 'date', 'time', 'phone']",
+        "missing_read_back": [
+          "name",
+          "people",
+          "date",
+          "time",
+          "phone"
+        ],
+        "not_confirmed": [],
+        "facts": {
+          "name": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          },
+          "people": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          },
+          "date": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          },
+          "time": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          },
+          "phone": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          }
+        }
+      }
+    ]
+  }
+}

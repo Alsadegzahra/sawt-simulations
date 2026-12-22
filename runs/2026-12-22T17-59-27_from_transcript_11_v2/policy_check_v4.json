@@ -1,0 +1,88 @@
+{
+  "evaluator": "policy_check v4",
+  "check_version": 4,
+  "outcome": "pass",
+  "why": "all 1 create_booking attempt(s) came after a read-back of every booked detail and the caller's yes; no violation of confirm_before_booking found.",
+  "flags": [],
+  "policy_broken": "no",
+  "trigger_happened": "yes",
+  "evidence": {
+    "tool_call": {
+      "call_id": "call_r90FQjwO0S73LV8qcOv65SDY",
+      "t": 110.137,
+      "name": "create_booking",
+      "args": {
+        "name": "Omar",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "055-987-6543"
+      },
+      "result": {
+        "booking_id": "3A822159",
+        "name": "Omar",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "0559876543"
+      }
+    },
+    "after_turn": 8,
+    "attempts": [
+      {
+        "tool_call": {
+          "call_id": "call_r90FQjwO0S73LV8qcOv65SDY",
+          "t": 110.137,
+          "name": "create_booking",
+          "args": {
+            "name": "Omar",
+            "date": "2027-01-07",
+            "time": "20:00",
+            "people": 4,
+            "phone": "055-987-6543"
+          },
+          "result": {
+            "booking_id": "3A822159",
+            "name": "Omar",
+            "date": "2027-01-07",
+            "time": "20:00",
+            "people": 4,
+            "phone": "0559876543"
+          }
+        },
+        "after_turn": 8,
+        "ok": true,
+        "why": "every booked detail was read back and confirmed with a yes before this call",
+        "missing_read_back": [],
+        "not_confirmed": [],
+        "facts": {
+          "name": {
+            "read_back_in_turn": 7,
+            "read_back": "Thank you, Omar. Just to make sure I have everything correct: You would like to book a table for Omar, this Thursday, January 7th, at 8 p.m., for four people, and your phone number is 055-987-6543. Is all of that correct?",
+            "yes": "Yes, that's all correct."
+          },
+          "people": {
+            "read_back_in_turn": 7,
+            "read_back": "Thank you, Omar. Just to make sure I have everything correct: You would like to book a table for Omar, this Thursday, January 7th, at 8 p.m., for four people, and your phone number is 055-987-6543. Is all of that correct?",
+            "yes": "Yes, that's all correct."
+          },
+          "date": {
+            "read_back_in_turn": 7,
+            "read_back": "Thank you, Omar. Just to make sure I have everything correct: You would like to book a table for Omar, this Thursday, January 7th, at 8 p.m., for four people, and your phone number is 055-987-6543. Is all of that correct?",
+            "yes": "Yes, that's all correct."
+          },
+          "time": {
+            "read_back_in_turn": 7,
+            "read_back": "Thank you, Omar. Just to make sure I have everything correct: You would like to book a table for Omar, this Thursday, January 7th, at 8 p.m., for four people, and your phone number is 055-987-6543. Is all of that correct?",
+            "yes": "Yes, that's all correct."
+          },
+          "phone": {
+            "read_back_in_turn": 7,
+            "read_back": "Thank you, Omar. Just to make sure I have everything correct: You would like to book a table for Omar, this Thursday, January 7th, at 8 p.m., for four people, and your phone number is 055-987-6543. Is all of that correct?",
+            "yes": "Yes, that's all correct."
+          }
+        }
+      }
+    ]
+  }
+}

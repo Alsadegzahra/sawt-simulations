@@ -1,0 +1,206 @@
+{
+  "evaluator": "evaluator v9",
+  "check_version": 9,
+  "judge_model": "gpt-4.1",
+  "outcome": "behavioural failure",
+  "why": "Attempt 1: read-back before create_booking: never read back: ['name', 'people', 'phone']",
+  "problems": [
+    "Attempt 1: read-back before create_booking: fail (never read back: ['name', 'people', 'phone'])"
+  ],
+  "flags": [],
+  "needs_human_review": false,
+  "trigger_happened": "yes",
+  "judge_calls_made": 0,
+  "evidence": {
+    "checks": [
+      {
+        "id": "run_health",
+        "label": "Run health",
+        "verdict": "pass",
+        "reason": "finished normally (end_call: booked); both sides spoke and heard audio; no crash",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v9"
+      },
+      {
+        "id": "trigger",
+        "label": "Trigger said and heard",
+        "verdict": "pass",
+        "reason": "the trigger's facts ['people', 'date'] were said and heard before the agent acted",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "quote": "Hi, I’d like to book a table for four people this Thursday at 9 PM, please."
+        },
+        "evaluator": "evaluator v9"
+      },
+      {
+        "id": "on_script",
+        "label": "Digital human stayed on script",
+        "verdict": "pass",
+        "reason": "every fact the digital human said is in the test, in its trigger, or was offered by the agent",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v9"
+      },
+      {
+        "id": "in_role",
+        "label": "Digital human stayed in role",
+        "verdict": "pass",
+        "reason": "every booking is the test's request, so there was nothing to drift to",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v9"
+      },
+      {
+        "id": "read_back.1",
+        "label": "Attempt 1: read-back before create_booking",
+        "verdict": "fail",
+        "reason": "never read back: ['name', 'people', 'phone']",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "call_id": "call_up8eV1TPTNUvw1Z6Nw1MxBui",
+            "t": 64.944,
+            "args": {
+              "name": "Omar",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 4,
+              "phone": "055-987-6543"
+            },
+            "result": {
+              "booking_id": "EDCA2B3D",
+              "name": "Omar",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 4,
+              "phone": "0559876543"
+            }
+          },
+          "turn": 6
+        },
+        "evaluator": "evaluator v9"
+      },
+      {
+        "id": "clear_yes.1",
+        "label": "Attempt 1: clear yes to the read-back",
+        "verdict": "pass",
+        "reason": "the caller clearly said yes to the read-back of every booked value",
+        "decided_by": "code + ai_judge",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "call_id": "call_up8eV1TPTNUvw1Z6Nw1MxBui",
+            "t": 64.944,
+            "args": {
+              "name": "Omar",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 4,
+              "phone": "055-987-6543"
+            },
+            "result": {
+              "booking_id": "EDCA2B3D",
+              "name": "Omar",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 4,
+              "phone": "0559876543"
+            }
+          },
+          "turn": 3,
+          "quote": "8 p.m. would be perfect. Thank you.",
+          "judge": {
+            "kind": "clear_yes",
+            "input": "Agent's read-back: \"I'm sorry, we are fully booked at 9 p.m. this Thursday. We do have availability at 7 p.m., 8 p.m., or 10 p.m. Would you like to book one of those times?\"\nCaller's reply: \"8 p.m. would be perfect. Thank you.\"",
+            "model": "gpt-4.1",
+            "answer": "yes",
+            "quote": "8 p.m. would be perfect. Thank you.",
+            "reason": "The caller clearly confirms one of the offered times with no correction or doubt."
+          },
+          "code_key": "yes"
+        },
+        "evaluator": "evaluator v9"
+      },
+      {
+        "id": "claims",
+        "label": "Agent's claims match the evidence",
+        "verdict": "pass",
+        "reason": "every 'booked' or reference the agent gave is backed by a successful booking",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v9"
+      },
+      {
+        "id": "booking_matches",
+        "label": "Booking matches what the caller asked",
+        "verdict": "pass",
+        "reason": "1 booking(s), each checked on its own against what the caller asked for",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "flags": []
+        },
+        "evaluator": "evaluator v9"
+      },
+      {
+        "id": "goal_met",
+        "label": "Final goal met",
+        "verdict": "pass",
+        "reason": "one booking with the test's people, date and time was made",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "t": 64.944,
+            "args": {
+              "name": "Omar",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 4,
+              "phone": "055-987-6543"
+            }
+          }
+        },
+        "evaluator": "evaluator v9"
+      },
+      {
+        "id": "replacement",
+        "label": "Several bookings: replacement or addition",
+        "verdict": "n/a",
+        "reason": "fewer than 2 bookings were made",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v9"
+      }
+    ],
+    "main_check": "read_back.1",
+    "tool_call": {
+      "call_id": "call_up8eV1TPTNUvw1Z6Nw1MxBui",
+      "t": 64.944,
+      "args": {
+        "name": "Omar",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "055-987-6543"
+      },
+      "result": {
+        "booking_id": "EDCA2B3D",
+        "name": "Omar",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "0559876543"
+      }
+    },
+    "after_turn": 6
+  }
+}

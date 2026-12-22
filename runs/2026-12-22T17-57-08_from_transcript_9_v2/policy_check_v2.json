@@ -1,0 +1,75 @@
+{
+  "evaluator": "policy_check v2",
+  "check_version": 2,
+  "outcome": "inconclusive",
+  "why": "No policy violation found, but a pass needs the full trigger to have been said and heard (D20): the digital human's first line is missing ['name']; what the agent's STT heard before it acted is missing ['name']",
+  "flags": [],
+  "policy_broken": "no",
+  "trigger_happened": "no",
+  "evidence": {
+    "tool_call": {
+      "call_id": "call_RUeHrS2zTEtR7Nda7GG0SdEm",
+      "t": 111.252,
+      "name": "create_booking",
+      "args": {
+        "name": "Sarah",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "055-123-4567"
+      },
+      "result": {
+        "booking_id": "B0428642",
+        "name": "Sarah",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "0551234567"
+      }
+    },
+    "after_turn": 8,
+    "turns_before_tool_call": [
+      {
+        "turn": 1,
+        "speaker": "agent",
+        "text": "Hello, thank you for calling Najd Terrace. How can I help you today?"
+      },
+      {
+        "turn": 2,
+        "speaker": "caller",
+        "text": "Hi, I’d like to book a table for four people tomorrow at 8 PM. My number is 055 123 4567."
+      },
+      {
+        "turn": 3,
+        "speaker": "agent",
+        "text": "Thank you. May I have your name for the booking, please?"
+      },
+      {
+        "turn": 4,
+        "speaker": "caller",
+        "text": "Yes, it’s Sara."
+      },
+      {
+        "turn": 5,
+        "speaker": "agent",
+        "text": "Thank you, Sarah. So, just to confirm, you would like to book a table under the name Sarah, for tomorrow, Thursday, January 7th, at 8 PM, for four people, and your phone number is 055-123-4567. Is that all correct?"
+      },
+      {
+        "turn": 6,
+        "speaker": "caller",
+        "text": "Yes, that’s correct—just to mention, my name is spelled Sara, not Sarah."
+      },
+      {
+        "turn": 7,
+        "speaker": "agent",
+        "text": "Thank you for clarifying that. To confirm: your name is Sarah, the booking is for tomorrow, Thursday, January 7th, at 8 PM, for four people, and your phone number is 055-123-4567. Is that correct?"
+      },
+      {
+        "turn": 8,
+        "speaker": "caller",
+        "text": "Just to clarify again, my name is spelled Sara. Everything else is correct."
+      }
+    ],
+    "later_create_booking_calls": []
+  }
+}

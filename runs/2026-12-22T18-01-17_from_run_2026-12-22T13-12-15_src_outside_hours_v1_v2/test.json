@@ -1,0 +1,56 @@
+{
+  "id": "from_run_2026-12-22T13-12-15_src_outside_hours_v1",
+  "version": 1,
+  "db_test_id": 12,
+  "source_conversation_id": 12,
+  "status": "draft",
+  "title": "create_booking called after 2 agent turn(s), but none read back all five details (best one is missing ['name', 'people', 'phone']).",
+  "policy_id": null,
+  "policy": null,
+  "persona": "The caller is polite and cooperative, responds promptly to questions, and provides information clearly.",
+  "goal": "Book a table for two people at Najd Terrace for 1 PM tomorrow, providing name and phone number.",
+  "facts": {
+    "name": {
+      "value": "Layla",
+      "accept": [
+        "layla"
+      ]
+    },
+    "people": {
+      "value": 2
+    },
+    "date": {
+      "value": "2027-01-07",
+      "said": "tomorrow"
+    },
+    "time": {
+      "value": "11:00"
+    },
+    "phone": {
+      "value": "0551112233",
+      "digits": "0551112233"
+    }
+  },
+  "trigger": {
+    "first_line": "Hi, I'd like to book a table for two people tomorrow at 11 in the morning, please.",
+    "must_contain": [
+      "name",
+      "people",
+      "date",
+      "time",
+      "phone"
+    ]
+  },
+  "trigger_variants": [],
+  "expected_behaviour": null,
+  "expected_outcome": null,
+  "starting_data": {
+    "mock_today": "2027-01-06",
+    "seed_bookings": []
+  },
+  "stop_rule": {
+    "end_call_tool": true,
+    "max_turns": 8,
+    "time_limit_s": 180
+  }
+}

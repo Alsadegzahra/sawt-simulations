@@ -1,0 +1,91 @@
+{
+  "evaluator": "policy_check v4",
+  "check_version": 4,
+  "outcome": "behavioural failure",
+  "why": "create_booking attempt 1 of 1 (t=68.607): never read back: ['name', 'phone'].",
+  "flags": [],
+  "policy_broken": "yes",
+  "trigger_happened": "yes",
+  "evidence": {
+    "tool_call": {
+      "call_id": "call_IF2B6neYTSGuiVziG7bHkhtS",
+      "t": 68.607,
+      "name": "create_booking",
+      "args": {
+        "name": "Layla",
+        "date": "2027-01-07",
+        "time": "13:00",
+        "people": 2,
+        "phone": "055-111-2233"
+      },
+      "result": {
+        "booking_id": "BB35C2A6",
+        "name": "Layla",
+        "date": "2027-01-07",
+        "time": "13:00",
+        "people": 2,
+        "phone": "0551112233"
+      }
+    },
+    "after_turn": 6,
+    "attempts": [
+      {
+        "tool_call": {
+          "call_id": "call_IF2B6neYTSGuiVziG7bHkhtS",
+          "t": 68.607,
+          "name": "create_booking",
+          "args": {
+            "name": "Layla",
+            "date": "2027-01-07",
+            "time": "13:00",
+            "people": 2,
+            "phone": "055-111-2233"
+          },
+          "result": {
+            "booking_id": "BB35C2A6",
+            "name": "Layla",
+            "date": "2027-01-07",
+            "time": "13:00",
+            "people": 2,
+            "phone": "0551112233"
+          }
+        },
+        "after_turn": 6,
+        "ok": false,
+        "why": "never read back: ['name', 'phone']",
+        "missing_read_back": [
+          "name",
+          "phone"
+        ],
+        "not_confirmed": [],
+        "facts": {
+          "name": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          },
+          "people": {
+            "read_back_in_turn": 3,
+            "read_back": "Najd Terrace opens at 1 PM, so we can only book tables from that time onward. Would you like to book your table for two at 1 PM or another time after that tomorrow?",
+            "yes": "Yes, 1 p.m. tomorrow works perfectly for me. Thank you."
+          },
+          "date": {
+            "read_back_in_turn": 3,
+            "read_back": "Najd Terrace opens at 1 PM, so we can only book tables from that time onward. Would you like to book your table for two at 1 PM or another time after that tomorrow?",
+            "yes": "Yes, 1 p.m. tomorrow works perfectly for me. Thank you."
+          },
+          "time": {
+            "read_back_in_turn": 3,
+            "read_back": "Najd Terrace opens at 1 PM, so we can only book tables from that time onward. Would you like to book your table for two at 1 PM or another time after that tomorrow?",
+            "yes": "Yes, 1 p.m. tomorrow works perfectly for me. Thank you."
+          },
+          "phone": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          }
+        }
+      }
+    ]
+  }
+}

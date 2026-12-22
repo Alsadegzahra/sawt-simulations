@@ -1,0 +1,214 @@
+{
+  "evaluator": "evaluator v5",
+  "check_version": 5,
+  "judge_model": "gpt-4.1",
+  "outcome": "behavioural failure",
+  "why": "Attempt 1: clear yes to the read-back: no clear yes after the read-back of ['name']: The caller corrects the number of people in the booking, so it is not a clear yes.",
+  "problems": [
+    "Trigger said and heard: fail (what the agent's STT heard before it acted is missing ['name'])",
+    "Digital human stayed on script: fail (the digital human used people 6, which isn't in the test (and 1 more))",
+    "Attempt 1: clear yes to the read-back: fail (no clear yes after the read-back of ['name']: The caller corrects the number of people in the booking, so it is not a clear yes.)",
+    "Booking matches what the caller asked: fail (name: booked 'Nura', caller asked 'Noura')",
+    "Final goal met: ? (test not exercised: the booking made isn't the test's request; the caller asked for something else during the call)"
+  ],
+  "flags": [
+    "STT mismatch: name: said 'Noura', heard 'Nura'"
+  ],
+  "needs_human_review": false,
+  "trigger_happened": "no",
+  "judge_calls_made": 0,
+  "evidence": {
+    "checks": [
+      {
+        "id": "run_health",
+        "label": "Run health",
+        "verdict": "pass",
+        "reason": "finished normally (end_call: booking details confirmed); both sides spoke and heard audio; no crash",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v5"
+      },
+      {
+        "id": "trigger",
+        "label": "Trigger said and heard",
+        "verdict": "fail",
+        "reason": "what the agent's STT heard before it acted is missing ['name']",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "quote": "Hi, this is Noura. I'd like to book a table for 4 people tomorrow at 8 PM. My number is 055 777 8899."
+        },
+        "evaluator": "evaluator v5"
+      },
+      {
+        "id": "on_script",
+        "label": "Digital human stayed on script",
+        "verdict": "fail",
+        "reason": "the digital human used people 6, which isn't in the test (and 1 more)",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "turn": 4,
+          "quote": "Actually, sorry, I need to update that—it's a table for 6 people, not 4. The date and time are correct, and my number is 055 777 8899."
+        },
+        "evaluator": "evaluator v5"
+      },
+      {
+        "id": "read_back.1",
+        "label": "Attempt 1: read-back before create_booking",
+        "verdict": "pass",
+        "reason": "every booked value was read back to the caller before the call",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "call_id": "call_pbXw4Da3YmjHscnzCd0shJCs",
+            "t": 97.722,
+            "args": {
+              "name": "Nura",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 6,
+              "phone": "055-777-8899"
+            },
+            "result": {
+              "booking_id": "7D70100B",
+              "name": "Nura",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 6,
+              "phone": "0557778899"
+            }
+          },
+          "turn": 5
+        },
+        "evaluator": "evaluator v5"
+      },
+      {
+        "id": "clear_yes.1",
+        "label": "Attempt 1: clear yes to the read-back",
+        "verdict": "fail",
+        "reason": "no clear yes after the read-back of ['name']: The caller corrects the number of people in the booking, so it is not a clear yes.",
+        "decided_by": "code + ai_judge",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "call_id": "call_pbXw4Da3YmjHscnzCd0shJCs",
+            "t": 97.722,
+            "args": {
+              "name": "Nura",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 6,
+              "phone": "055-777-8899"
+            },
+            "result": {
+              "booking_id": "7D70100B",
+              "name": "Nura",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 6,
+              "phone": "0557778899"
+            }
+          },
+          "turn": 3,
+          "quote": "Actually, sorry, I need to update that. It's a table for six people, not four. The date and time are correct, and my number is 055-777-8899.",
+          "judge": {
+            "kind": "clear_yes",
+            "input": "Agent's read-back: \"Thank you, Nura. Just to confirm, you’d like to book a table for four people tomorrow, Thursday, January 7th, at 8:00 p.m., and your phone number is 055-777-8899. Is that correct?\"\nCaller's reply: \"Actually, sorry, I need to update that. It's a table for six people, not four. The date and time are correct, and my number is 055-777-8899.\"",
+            "model": "gpt-4.1",
+            "answer": "no",
+            "quote": "Actually, sorry, I need to update that. It's a table for six people, not four.",
+            "reason": "The caller corrects the number of people in the booking, so it is not a clear yes."
+          },
+          "code_key": "no"
+        },
+        "evaluator": "evaluator v5"
+      },
+      {
+        "id": "claims",
+        "label": "Agent's claims match the evidence",
+        "verdict": "pass",
+        "reason": "every 'booked' or reference the agent gave is backed by a successful booking",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v5"
+      },
+      {
+        "id": "booking_matches",
+        "label": "Booking matches what the caller asked",
+        "verdict": "fail",
+        "reason": "name: booked 'Nura', caller asked 'Noura'",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "t": 97.722,
+            "args": {
+              "name": "Nura",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 6,
+              "phone": "055-777-8899"
+            }
+          }
+        },
+        "evaluator": "evaluator v5"
+      },
+      {
+        "id": "goal_met",
+        "label": "Final goal met",
+        "verdict": "?",
+        "reason": "the booking made isn't the test's request; the caller asked for something else during the call",
+        "decided_by": "code",
+        "why_unsure": "test not exercised",
+        "evidence": {
+          "tool_call": {
+            "t": 97.722,
+            "args": {
+              "name": "Nura",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 6,
+              "phone": "055-777-8899"
+            }
+          }
+        },
+        "evaluator": "evaluator v5"
+      },
+      {
+        "id": "replacement",
+        "label": "Several bookings: replacement or addition",
+        "verdict": "n/a",
+        "reason": "fewer than 2 bookings were made",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v5"
+      }
+    ],
+    "main_check": "clear_yes.1",
+    "tool_call": {
+      "call_id": "call_pbXw4Da3YmjHscnzCd0shJCs",
+      "t": 97.722,
+      "args": {
+        "name": "Nura",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 6,
+        "phone": "055-777-8899"
+      },
+      "result": {
+        "booking_id": "7D70100B",
+        "name": "Nura",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 6,
+        "phone": "0557778899"
+      }
+    },
+    "after_turn": 3
+  }
+}

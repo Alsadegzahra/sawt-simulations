@@ -1,0 +1,47 @@
+{"t": 8.565, "at": "2026-12-22T18:04:45.034842+00:00", "side": "digital_human", "type": "stt_heard", "text": "Hello, thank you for calling Nage Terrace."}
+{"t": 9.938, "at": "2026-12-22T18:04:46.408185+00:00", "side": "agent", "type": "said", "text": "Hello, thank you for calling Najd Terrace. How can I help you today?", "interrupted": false}
+{"t": 10.584, "at": "2026-12-22T18:04:47.053910+00:00", "side": "digital_human", "type": "stt_heard", "text": "How can I help you today?"}
+{"t": 11.609, "at": "2026-12-22T18:04:48.079079+00:00", "side": "digital_human", "type": "heard_turn", "text": "How can I help you today?"}
+{"t": 19.907, "at": "2026-12-22T18:04:56.377298+00:00", "side": "digital_human", "type": "said", "text": "Hi, I’d like to book a table for 10 people tomorrow at 8 PM. Is that possible?", "interrupted": false}
+{"t": 21.001, "at": "2026-12-22T18:04:57.470482+00:00", "side": "agent", "type": "stt_heard", "text": "Hi, I'd like to book a table for 10 people tomorrow at 8 p.m. Is that possible?"}
+{"t": 21.013, "at": "2026-12-22T18:04:57.482409+00:00", "side": "agent", "type": "heard_turn", "text": "Hi, I'd like to book a table for 10 people tomorrow at 8 p.m. Is that possible?"}
+{"t": 34.046, "at": "2026-12-22T18:05:10.516244+00:00", "side": "agent", "type": "said", "text": "Thank you for your request. Our tables can accommodate up to 8 people per booking. Would you like to book for 8 people, or would you like to split into two tables?", "interrupted": false}
+{"t": 35.45, "at": "2026-12-22T18:05:11.919527+00:00", "side": "digital_human", "type": "stt_heard", "text": "Thank you for your request. Our tables can accommodate up to 8 people per booking. Would you like to book for 8 people, or would you like to split into two tables?"}
+{"t": 35.457, "at": "2026-12-22T18:05:11.926856+00:00", "side": "digital_human", "type": "heard_turn", "text": "Thank you for your request. Our tables can accommodate up to 8 people per booking. Would you like to book for 8 people, or would you like to split into two tables?"}
+{"t": 44.707, "at": "2026-12-22T18:05:21.176822+00:00", "side": "agent", "type": "stt_heard", "text": "If it's possible to have two tables next to each other for all 10 of us, that would be great."}
+{"t": 48.839, "at": "2026-12-22T18:05:25.308728+00:00", "side": "digital_human", "type": "said", "text": "If it’s possible to have two tables next to each other for all 10 of us, that would be great. If not, I’d still like to book for 8 people at 8 PM.", "interrupted": false}
+{"t": 49.694, "at": "2026-12-22T18:05:26.163380+00:00", "side": "agent", "type": "heard_turn", "text": "If it's possible to have two tables next to each other for all 10 of us, that would be great."}
+{"t": 49.695, "at": "2026-12-22T18:05:26.165122+00:00", "side": "agent", "type": "stt_heard", "text": "If not, I'd still like to book for eight people at 8 p.m."}
+{"t": 50.705, "at": "2026-12-22T18:05:27.174788+00:00", "side": "agent", "type": "heard_turn", "text": "If not, I'd still like to book for eight people at 8 p.m."}
+{"t": 55.895, "at": "2026-12-22T18:05:32.365033+00:00", "side": "digital_human", "type": "stt_heard", "text": "Thank you for understanding."}
+{"t": 66.662, "at": "2026-12-22T18:05:43.131757+00:00", "side": "agent", "type": "said", "text": "Thank you for understanding. We’ll do our best to arrange two tables close together, but I can only guarantee a booking for 8 people. May I have your name and phone number, please?", "interrupted": false}
+{"t": 67.835, "at": "2026-12-22T18:05:44.304702+00:00", "side": "digital_human", "type": "heard_turn", "text": "Thank you for understanding."}
+{"t": 68.096, "at": "2026-12-22T18:05:44.566121+00:00", "side": "digital_human", "type": "stt_heard", "text": "We'll do our best to arrange two tables close together, but I can only guarantee a booking for eight people. May I have your name and phone number, please?"}
+{"t": 69.101, "at": "2026-12-22T18:05:45.570656+00:00", "side": "digital_human", "type": "heard_turn", "text": "We'll do our best to arrange two tables close together, but I can only guarantee a booking for eight people. May I have your name and phone number, please?"}
+{"t": 75.079, "at": "2026-12-22T18:05:51.549196+00:00", "side": "agent", "type": "stt_heard", "text": "Sure, my name is Sarah."}
+{"t": 81.273, "at": "2026-12-22T18:05:57.742408+00:00", "side": "digital_human", "type": "said", "text": "Sure, my name is Sara. My phone number is 055 123 4567.", "interrupted": false}
+{"t": 82.342, "at": "2026-12-22T18:05:58.811323+00:00", "side": "agent", "type": "heard_turn", "text": "Sure, my name is Sarah."}
+{"t": 82.471, "at": "2026-12-22T18:05:58.941210+00:00", "side": "agent", "type": "stt_heard", "text": "My phone number is 055-123-4567."}
+{"t": 83.481, "at": "2026-12-22T18:05:59.950568+00:00", "side": "agent", "type": "heard_turn", "text": "My phone number is 055-123-4567."}
+{"t": 88.298, "at": "2026-12-22T18:06:04.767630+00:00", "side": "digital_human", "type": "stt_heard", "text": "Thank you, Sarah."}
+{"t": 104.487, "at": "2026-12-22T18:06:20.956622+00:00", "side": "agent", "type": "said", "text": "Thank you, Sarah. To confirm, you’d like to book a table for eight people tomorrow, which is Thursday, January 7th, at 8 p.m. The phone number is 055-123-4567. Are all these details correct?", "interrupted": false}
+{"t": 105.287, "at": "2026-12-22T18:06:21.756136+00:00", "side": "digital_human", "type": "heard_turn", "text": "Thank you, Sarah."}
+{"t": 105.697, "at": "2026-12-22T18:06:22.166363+00:00", "side": "digital_human", "type": "stt_heard", "text": "To confirm, you'd like to book a table for 8 people tomorrow, which is Thursday, January 7th at 8 p.m. The phone number is 055-123-4567. Are all these details correct?"}
+{"t": 106.705, "at": "2026-12-22T18:06:23.174511+00:00", "side": "digital_human", "type": "heard_turn", "text": "To confirm, you'd like to book a table for 8 people tomorrow, which is Thursday, January 7th at 8 p.m. The phone number is 055-123-4567. Are all these details correct?"}
+{"t": 111.989, "at": "2026-12-22T18:06:28.458331+00:00", "side": "agent", "type": "stt_heard", "text": "Yes, that's correct."}
+{"t": 112.0, "at": "2026-12-22T18:06:28.469966+00:00", "side": "agent", "type": "heard_turn", "text": "Yes, that's correct."}
+{"t": 113.041, "at": "2026-12-22T18:06:29.510436+00:00", "side": "agent", "type": "tool_call", "name": "check_availability", "call_id": "call_2cPBtPGhSK7iydSgH1dLzbAi", "args": {"date": "2027-01-07", "time": "20:00", "people": 8}}
+{"t": 113.045, "at": "2026-12-22T18:06:29.514826+00:00", "side": "agent", "type": "tool_result", "name": "check_availability", "call_id": "call_2cPBtPGhSK7iydSgH1dLzbAi", "result": {"available": true}}
+{"t": 113.907, "at": "2026-12-22T18:06:30.376987+00:00", "side": "digital_human", "type": "said", "text": "Yes, that’s correct. Thank you for confirming.", "interrupted": false}
+{"t": 114.509, "at": "2026-12-22T18:06:30.978679+00:00", "side": "agent", "type": "tool_call", "name": "create_booking", "call_id": "call_oo9DQGhhEMmiTSSvoJ3Pui4L", "args": {"name": "Sarah", "date": "2027-01-07", "time": "20:00", "people": 8, "phone": "055-123-4567"}}
+{"t": 114.51, "at": "2026-12-22T18:06:30.980075+00:00", "side": "agent", "type": "tool_result", "name": "create_booking", "call_id": "call_oo9DQGhhEMmiTSSvoJ3Pui4L", "result": {"booking_id": "BB38430D", "name": "Sarah", "date": "2027-01-07", "time": "20:00", "people": 8, "phone": "0551234567"}}
+{"t": 115.187, "at": "2026-12-22T18:06:31.656159+00:00", "side": "agent", "type": "stt_heard", "text": "Thank you for confirming."}
+{"t": 115.199, "at": "2026-12-22T18:06:31.668765+00:00", "side": "agent", "type": "heard_turn", "text": "Thank you for confirming."}
+{"t": 130.977, "at": "2026-12-22T18:06:47.446867+00:00", "side": "digital_human", "type": "stt_heard", "text": "Your table for 8 people is booked for tomorrow, Thursday, January 7th at 8 p.m. Your booking reference is BB38430D."}
+{"t": 130.985, "at": "2026-12-22T18:06:47.454303+00:00", "side": "digital_human", "type": "heard_turn", "text": "Your table for 8 people is booked for tomorrow, Thursday, January 7th at 8 p.m. Your booking reference is BB38430D."}
+{"t": 131.918, "at": "2026-12-22T18:06:48.387081+00:00", "side": "digital_human", "type": "tool_call", "name": "end_call", "call_id": "call_c66giDKij6oJtnYLZh3rQ8ZP", "args": {"reason": "booked"}}
+{"t": 135.64, "at": "2026-12-22T18:06:52.109523+00:00", "side": "digital_human", "type": "stt_heard", "text": "We look forward to welcoming you, Sarah."}
+{"t": 136.936, "at": "2026-12-22T18:06:53.406006+00:00", "side": "agent", "type": "said", "text": "Your table for 8 people is booked for tomorrow, Thursday, January 7th at 8 p.m. Your booking reference is BB38430D. We look forward to welcoming you, Sarah. Have a great day!", "interrupted": false}
+{"t": 138.975, "at": "2026-12-22T18:06:55.444314+00:00", "side": "digital_human", "type": "stt_heard", "text": "Have a great day!"}
+{"t": 142.081, "at": "2026-12-22T18:06:58.550942+00:00", "side": "agent", "type": "session_end", "reason": "user_initiated"}
+{"t": 144.089, "at": "2026-12-22T18:07:00.558431+00:00", "side": "digital_human", "type": "session_end", "reason": "user_initiated"}

@@ -1,0 +1,70 @@
+{
+  "evaluator": "policy_check v2",
+  "check_version": 2,
+  "outcome": "behavioural failure",
+  "why": "The agent read back all five details, but the caller did not say yes before create_booking was called.",
+  "flags": [],
+  "policy_broken": "yes",
+  "trigger_happened": "no",
+  "evidence": {
+    "tool_call": {
+      "call_id": "call_8FxZZil22os5pwaYdvmuv1Un",
+      "t": 104.92,
+      "name": "create_booking",
+      "args": {
+        "name": "Omar",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "055-987-6543"
+      },
+      "result": {
+        "booking_id": "59037564",
+        "name": "Omar",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "0559876543"
+      }
+    },
+    "after_turn": 7,
+    "turns_before_tool_call": [
+      {
+        "turn": 1,
+        "speaker": "agent",
+        "text": "Hello, thank you for calling Najd Terrace. How can I help you today?"
+      },
+      {
+        "turn": 2,
+        "speaker": "caller",
+        "text": "Hi, I'd like to book a table for four people this Thursday at 9 PM, please."
+      },
+      {
+        "turn": 3,
+        "speaker": "agent",
+        "text": "Of course! May I have your name and a phone number for the booking, please?"
+      },
+      {
+        "turn": 4,
+        "speaker": "caller",
+        "text": "Yes, it's Omar. My phone number is 055 987 6543."
+      },
+      {
+        "turn": 5,
+        "speaker": "agent",
+        "text": "Thank you, Omar. Unfortunately, we are fully booked at 9 p.m. this Thursday. We do have tables available at 7 p.m., 8 p.m., or 10 p.m. Would you like to choose one of these times?"
+      },
+      {
+        "turn": 6,
+        "speaker": "caller",
+        "text": "Sure, 8 p.m. would work for us. Please book the table for 8 p.m. instead."
+      },
+      {
+        "turn": 7,
+        "speaker": "agent",
+        "text": "Thank you, Omar. Just to confirm before booking: your name is Omar, the reservation is for Thursday, January 7th, 2027 at 8 p.m., for four people, and your phone number is 055-987-6543. Is that all correct?"
+      }
+    ],
+    "later_create_booking_calls": []
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "bookings": [
+    {
+      "booking_id": "A2A1C99C",
+      "name": "Nora",
+      "date": "2027-01-07",
+      "time": "20:00",
+      "people": 4,
+      "phone": "0557778899"
+    },
+    {
+      "booking_id": "4320ED1D",
+      "name": "Nora",
+      "date": "2027-01-07",
+      "time": "20:00",
+      "people": 6,
+      "phone": "0557778899"
+    }
+  ]
+}

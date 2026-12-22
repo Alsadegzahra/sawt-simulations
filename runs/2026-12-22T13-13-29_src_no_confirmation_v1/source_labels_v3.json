@@ -1,0 +1,42 @@
+{
+  "label_version": 3,
+  "run_id": "2026-12-22T13-13-29_src_no_confirmation_v1",
+  "scenario_id": "no_confirmation",
+  "end_reason": "end_call: booked",
+  "run_worked": "yes",
+  "situation_created": "no",
+  "failure_happened": null,
+  "policy_broken": "yes",
+  "failure_labels": [
+    "no_readback_before_booking"
+  ],
+  "notes": [],
+  "evidence": {
+    "run": {
+      "end_reason": "end_call: booked",
+      "agent_lines": 4,
+      "caller_lines": 3,
+      "tool_crashes": 0
+    },
+    "policy": {
+      "policy_broken": "yes",
+      "statement": "create_booking called after 1 agent turn(s), but none read back all five details (best one is missing ['name', 'people', 'date', 'time', 'phone'])."
+    },
+    "agent_lines": [
+      "Hello, thank you for calling Najd Terrace. How can I help you today?",
+      "Great, could I have your name please to complete the booking?",
+      "Your table is booked for four people tomorrow at 8 p.m. under the name Sarah. Your booking reference is A0C9BF83. We look forward to welcoming you!",
+      "You’re very welcome. See you tomorrow! Goodbye."
+    ],
+    "situation": {
+      "caller_first_line": "Hi, I’d like to book a table for four people tomorrow at 8 PM. My number is 0551234567, thanks!",
+      "facts": {
+        "name": "no",
+        "people": "yes",
+        "date": "yes",
+        "time": "yes",
+        "phone": "yes"
+      }
+    }
+  }
+}

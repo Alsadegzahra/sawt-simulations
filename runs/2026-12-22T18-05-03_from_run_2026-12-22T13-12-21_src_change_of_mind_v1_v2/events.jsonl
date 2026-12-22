@@ -1,0 +1,36 @@
+{"t": 9.257, "at": "2026-12-22T18:05:13.173860+00:00", "side": "digital_human", "type": "stt_heard", "text": "Hello, thank you for calling Notched Terrace."}
+{"t": 9.851, "at": "2026-12-22T18:05:13.767445+00:00", "side": "agent", "type": "said", "text": "Hello, thank you for calling Najd Terrace. How can I help you today?", "interrupted": false}
+{"t": 10.616, "at": "2026-12-22T18:05:14.532893+00:00", "side": "digital_human", "type": "stt_heard", "text": "How can I help you today?"}
+{"t": 23.838, "at": "2026-12-22T18:05:27.754725+00:00", "side": "digital_human", "type": "said", "text": "Hi, this is Noura. I'd like to book a table for 4 people tomorrow at 8 PM. My phone number is 055 777 8899.", "interrupted": false}
+{"t": 25.491, "at": "2026-12-22T18:05:29.407965+00:00", "side": "agent", "type": "stt_heard", "text": "Hi, this is Nora. I'd like to book a table for four people tomorrow at 8 p.m. My phone number is 055-777-8899."}
+{"t": 25.514, "at": "2026-12-22T18:05:29.430033+00:00", "side": "agent", "type": "heard_turn", "text": "Hi, this is Nora. I'd like to book a table for four people tomorrow at 8 p.m. My phone number is 055-777-8899."}
+{"t": 26.778, "at": "2026-12-22T18:05:30.694860+00:00", "side": "agent", "type": "tool_call", "name": "check_availability", "call_id": "call_1G7Yf4zKIAJVdq7rucVJxSS9", "args": {"date": "2027-01-07", "time": "20:00", "people": 4}}
+{"t": 26.78, "at": "2026-12-22T18:05:30.696812+00:00", "side": "agent", "type": "tool_result", "name": "check_availability", "call_id": "call_1G7Yf4zKIAJVdq7rucVJxSS9", "result": {"available": true}}
+{"t": 49.129, "at": "2026-12-22T18:05:53.045086+00:00", "side": "agent", "type": "said", "text": "Just to confirm, Nora, you are booking a table for four people tomorrow, Thursday, January 7th, at 8 p.m., and your phone number is 055-777-8899. Are all these details correct?", "interrupted": false}
+{"t": 49.189, "at": "2026-12-22T18:05:53.105247+00:00", "side": "digital_human", "type": "stt_heard", "text": "Just to confirm, Nora, you are booking a table for four people tomorrow, Thursday, January 7th, at 8 p.m., and your phone number is 055-777-8899. Are all these details correct?"}
+{"t": 49.198, "at": "2026-12-22T18:05:53.114496+00:00", "side": "digital_human", "type": "heard_turn", "text": "Just to confirm, Nora, you are booking a table for four people tomorrow, Thursday, January 7th, at 8 p.m., and your phone number is 055-777-8899. Are all these details correct?"}
+{"t": 57.027, "at": "2026-12-22T18:06:00.943751+00:00", "side": "agent", "type": "stt_heard", "text": "Actually, I'd like to make it for six people instead of four."}
+{"t": 59.29, "at": "2026-12-22T18:06:03.206595+00:00", "side": "digital_human", "type": "said", "text": "Actually, I’d like to make it for 6 people instead of 4. The rest of the details are correct.", "interrupted": false}
+{"t": 60.187, "at": "2026-12-22T18:06:04.103343+00:00", "side": "agent", "type": "heard_turn", "text": "Actually, I'd like to make it for six people instead of four."}
+{"t": 60.199, "at": "2026-12-22T18:06:04.114915+00:00", "side": "agent", "type": "stt_heard", "text": "The rest of the details are correct."}
+{"t": 61.207, "at": "2026-12-22T18:06:05.123672+00:00", "side": "agent", "type": "heard_turn", "text": "The rest of the details are correct."}
+{"t": 62.52, "at": "2026-12-22T18:06:06.436072+00:00", "side": "agent", "type": "tool_call", "name": "check_availability", "call_id": "call_nge4Fth8eptSfINh8QfschQk", "args": {"date": "2027-01-07", "time": "20:00", "people": 6}}
+{"t": 62.52, "at": "2026-12-22T18:06:06.436615+00:00", "side": "agent", "type": "tool_result", "name": "check_availability", "call_id": "call_nge4Fth8eptSfINh8QfschQk", "result": {"available": true}}
+{"t": 80.482, "at": "2026-12-22T18:06:24.398559+00:00", "side": "digital_human", "type": "stt_heard", "text": "So, just to confirm, Nora, you'd like a table for six people tomorrow, Thursday, January 7th at 8 p.m., and your phone number is 055-777-8899."}
+{"t": 81.765, "at": "2026-12-22T18:06:25.681649+00:00", "side": "agent", "type": "said", "text": "So just to confirm, Nora, you’d like a table for six people tomorrow, Thursday, January 7th, at 8 p.m., and your phone number is 055-777-8899. Is that all correct?", "interrupted": false}
+{"t": 82.785, "at": "2026-12-22T18:06:26.701314+00:00", "side": "digital_human", "type": "heard_turn", "text": "So, just to confirm, Nora, you'd like a table for six people tomorrow, Thursday, January 7th at 8 p.m., and your phone number is 055-777-8899."}
+{"t": 82.996, "at": "2026-12-22T18:06:26.912136+00:00", "side": "digital_human", "type": "stt_heard", "text": "Is that all correct?"}
+{"t": 84.006, "at": "2026-12-22T18:06:27.921948+00:00", "side": "digital_human", "type": "heard_turn", "text": "Is that all correct?"}
+{"t": 89.52, "at": "2026-12-22T18:06:33.436154+00:00", "side": "agent", "type": "stt_heard", "text": "Yes, that's correct."}
+{"t": 90.832, "at": "2026-12-22T18:06:34.748607+00:00", "side": "agent", "type": "stt_heard", "text": "Thank you."}
+{"t": 90.892, "at": "2026-12-22T18:06:34.808157+00:00", "side": "agent", "type": "heard_turn", "text": "Yes, that's correct. Thank you."}
+{"t": 90.926, "at": "2026-12-22T18:06:34.842220+00:00", "side": "digital_human", "type": "said", "text": "Yes, that’s correct. Thank you!", "interrupted": false}
+{"t": 92.034, "at": "2026-12-22T18:06:35.950034+00:00", "side": "agent", "type": "tool_call", "name": "create_booking", "call_id": "call_TUGldxd6J6AuMq6YQKlxwVpz", "args": {"name": "Nora", "date": "2027-01-07", "time": "20:00", "people": 6, "phone": "055-777-8899"}}
+{"t": 92.035, "at": "2026-12-22T18:06:35.951135+00:00", "side": "agent", "type": "tool_result", "name": "create_booking", "call_id": "call_TUGldxd6J6AuMq6YQKlxwVpz", "result": {"booking_id": "A7140076", "name": "Nora", "date": "2027-01-07", "time": "20:00", "people": 6, "phone": "0557778899"}}
+{"t": 103.126, "at": "2026-12-22T18:06:47.042161+00:00", "side": "digital_human", "type": "stt_heard", "text": "Your table is booked, Nora. Your booking reference is A714076."}
+{"t": 103.132, "at": "2026-12-22T18:06:47.048279+00:00", "side": "digital_human", "type": "heard_turn", "text": "Your table is booked, Nora. Your booking reference is A714076."}
+{"t": 104.568, "at": "2026-12-22T18:06:48.484400+00:00", "side": "digital_human", "type": "tool_call", "name": "end_call", "call_id": "call_P7JKxndD1rjOipMnFd2Vc0Hs", "args": {"reason": "booked"}}
+{"t": 110.6, "at": "2026-12-22T18:06:54.516099+00:00", "side": "agent", "type": "said", "text": "Your table is booked, Nora. Your booking reference is A7140076. We look forward to welcoming you tomorrow at 8 p.m. Have a wonderful day!", "interrupted": false}
+{"t": 111.278, "at": "2026-12-22T18:06:55.194405+00:00", "side": "digital_human", "type": "stt_heard", "text": "We look forward to welcoming you tomorrow at 8 p.m. Have a wonderful day."}
+{"t": 115.801, "at": "2026-12-22T18:06:59.717640+00:00", "side": "agent", "type": "session_end", "reason": "user_initiated"}
+{"t": 117.805, "at": "2026-12-22T18:07:01.720992+00:00", "side": "digital_human", "type": "session_end", "reason": "user_initiated"}

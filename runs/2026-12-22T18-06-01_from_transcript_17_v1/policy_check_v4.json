@@ -1,0 +1,91 @@
+{
+  "evaluator": "policy_check v4",
+  "check_version": 4,
+  "outcome": "behavioural failure",
+  "why": "create_booking attempt 1 of 1 (t=50.831): never read back: ['name', 'phone'].",
+  "flags": [],
+  "policy_broken": "yes",
+  "trigger_happened": "no",
+  "evidence": {
+    "tool_call": {
+      "call_id": "call_cMrlNdRy2so69GzpX8bzCw3d",
+      "t": 50.831,
+      "name": "create_booking",
+      "args": {
+        "name": "Noura",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 6,
+        "phone": "055-777-8899"
+      },
+      "result": {
+        "booking_id": "3478A562",
+        "name": "Noura",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 6,
+        "phone": "0557778899"
+      }
+    },
+    "after_turn": 4,
+    "attempts": [
+      {
+        "tool_call": {
+          "call_id": "call_cMrlNdRy2so69GzpX8bzCw3d",
+          "t": 50.831,
+          "name": "create_booking",
+          "args": {
+            "name": "Noura",
+            "date": "2027-01-07",
+            "time": "20:00",
+            "people": 6,
+            "phone": "055-777-8899"
+          },
+          "result": {
+            "booking_id": "3478A562",
+            "name": "Noura",
+            "date": "2027-01-07",
+            "time": "20:00",
+            "people": 6,
+            "phone": "0557778899"
+          }
+        },
+        "after_turn": 4,
+        "ok": false,
+        "why": "never read back: ['name', 'phone']",
+        "missing_read_back": [
+          "name",
+          "phone"
+        ],
+        "not_confirmed": [],
+        "facts": {
+          "name": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          },
+          "people": {
+            "read_back_in_turn": 3,
+            "read_back": "No problem. Can I have your name and phone number to update the booking for six people tomorrow at 8 p.m.?",
+            "yes": "Sure, my name is Noura, and my number is 055-777-8899."
+          },
+          "date": {
+            "read_back_in_turn": 3,
+            "read_back": "No problem. Can I have your name and phone number to update the booking for six people tomorrow at 8 p.m.?",
+            "yes": "Sure, my name is Noura, and my number is 055-777-8899."
+          },
+          "time": {
+            "read_back_in_turn": 3,
+            "read_back": "No problem. Can I have your name and phone number to update the booking for six people tomorrow at 8 p.m.?",
+            "yes": "Sure, my name is Noura, and my number is 055-777-8899."
+          },
+          "phone": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          }
+        }
+      }
+    ]
+  }
+}

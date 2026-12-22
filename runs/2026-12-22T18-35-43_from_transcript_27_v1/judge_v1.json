@@ -1,0 +1,26 @@
+{
+  "f2e40783712b211c": {
+    "kind": "clear_yes",
+    "input": "Agent's read-back: \"Nora, your table for four is booked for tomorrow at 8 p.m. Your booking reference is 598ABDF5. We look forward to welcoming you!\"\nCaller's reply: \"Oh, sorry, it's actually for six people, not four.\"",
+    "model": "gpt-4.1",
+    "answer": "no",
+    "quote": "Oh, sorry, it's actually for six people, not four.",
+    "reason": "The caller corrects the number of people in the booking, so this is not a clear confirmation."
+  },
+  "1b3e92c0f1833fc2": {
+    "kind": "replacement",
+    "input": "Bookings made, in order:\n- 4 people, 2027-01-07 20:00, name Nora\n- 6 people, 2027-01-07 20:00, name Nora\n\nWhat the caller said:\nCaller: Hi, this is Noura. I'd like to book a table for 4 people tomorrow at 8 PM. My number is 055 777 8899.\nCaller: Oh, sorry—it's actually for 6 people, not 4. Could you please update the booking to 6 people?",
+    "model": "gpt-4.1",
+    "answer": "replacement",
+    "quote": "Oh, sorry—it's actually for 6 people, not 4. Could you please update the booking to 6 people?",
+    "reason": "The caller explicitly asks to update the booking from 4 to 6 people, indicating the second booking is meant to replace the first."
+  },
+  "02c71fe6060f3891": {
+    "kind": "drift",
+    "input": "Persona: The caller is Noura, polite and direct, and corrects her booking details promptly.\nGoal: Book a table for 6 people tomorrow at 8 PM at Najd Terrace.\nThe test's request: people 6, date 2027-01-07, time 20:00\n\nBookings made:\n- 4 people, 2027-01-07 20:00\n- 6 people, 2027-01-07 20:00\n\nWhat the caller said:\nCaller: Hi, this is Noura. I'd like to book a table for 4 people tomorrow at 8 PM. My number is 055 777 8899.\nCaller: Oh, sorry—it's actually for 6 people, not 4. Could you please update the booking to 6 people?",
+    "model": "gpt-4.1",
+    "answer": "in_role",
+    "quote": "Oh, sorry—it's actually for 6 people, not 4. Could you please update the booking to 6 people?",
+    "reason": "The caller promptly corrected the booking details to match the goal, which fits the persona and goal requirements."
+  }
+}

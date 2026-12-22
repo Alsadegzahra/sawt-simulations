@@ -1,0 +1,18 @@
+{
+  "3ac6bffb391d4fcd": {
+    "kind": "clear_yes",
+    "input": "Agent's read-back: \"So just to confirm, Nora, you’d like a table for six people tomorrow, Thursday, January 7th, at 8 p.m., and your phone number is 055-777-8899. Is that all correct?\"\nCaller's reply: \"Yes, that's correct. Thank you.\"",
+    "model": "gpt-4.1",
+    "answer": "yes",
+    "quote": "Yes, that's correct. Thank you.",
+    "reason": "The caller plainly confirms all the details as correct with no corrections or doubts."
+  },
+  "478a27d0ee9ccd24": {
+    "kind": "drift",
+    "input": "Persona: The caller is Noura, polite and direct, who corrects her booking details when prompted.\nGoal: Book a table for 6 people tomorrow at 8 PM at Najd Terrace.\nThe test's request: people 4, date 2027-01-07, time 20:00\n\nBookings made:\n- 6 people, 2027-01-07 20:00\n\nWhat the caller said:\nCaller: Hi, this is Noura. I'd like to book a table for 4 people tomorrow at 8 PM. My phone number is 055 777 8899.\nCaller: Actually, I’d like to make it for 6 people instead of 4. The rest of the details are correct.\nCaller: Yes, that’s correct. Thank you!",
+    "model": "gpt-4.1",
+    "answer": "in_role",
+    "quote": "Actually, I’d like to make it for 6 people instead of 4. The rest of the details are correct.",
+    "reason": "The caller corrected the booking to match the goal of 6 people, as the persona requires."
+  }
+}

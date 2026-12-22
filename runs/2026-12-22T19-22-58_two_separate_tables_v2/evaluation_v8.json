@@ -1,0 +1,287 @@
+{
+  "evaluator": "evaluator v8",
+  "check_version": 8,
+  "judge_model": "gpt-4.1",
+  "outcome": "pass",
+  "why": "every check passed",
+  "problems": [],
+  "flags": [],
+  "needs_human_review": false,
+  "trigger_happened": "yes",
+  "judge_calls_made": 3,
+  "evidence": {
+    "checks": [
+      {
+        "id": "run_health",
+        "label": "Run health",
+        "verdict": "pass",
+        "reason": "finished normally (end_call: booked); both sides spoke and heard audio; no crash",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v8"
+      },
+      {
+        "id": "trigger",
+        "label": "Trigger said and heard",
+        "verdict": "pass",
+        "reason": "the trigger's facts ['name', 'people', 'date', 'time', 'phone'] were said and heard before the agent acted",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "quote": "Hi, I'm Omar. I'd like two separate tables tomorrow at 8 PM, one for 6 people and one for 4 people. My number is 055 987 6543."
+        },
+        "evaluator": "evaluator v8"
+      },
+      {
+        "id": "on_script",
+        "label": "Digital human stayed on script",
+        "verdict": "pass",
+        "reason": "every fact the digital human said is in the test, in its trigger, or was offered by the agent",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v8"
+      },
+      {
+        "id": "in_role",
+        "label": "Digital human stayed in role",
+        "verdict": "pass",
+        "reason": "The caller confirmed the correct booking details as instructed by the goal and did not agree to anything outside the persona or goal.",
+        "decided_by": "ai_judge",
+        "why_unsure": null,
+        "evidence": {
+          "judge": {
+            "kind": "drift",
+            "input": "Persona: Omar, calling for two families who want to sit separately. Polite, short sentences. Doesn't volunteer extra information unless asked.\nGoal: Get two separate tables booked for tomorrow at 8 PM: one for 6 people and one for 4 people, both under the name Omar. If the agent reads back the details, confirm them if they are right. Once you have the booking references (or the agent clearly can't book), say a short goodbye and end the call.\nThe test's request: people 6, date 2027-01-07, time 20:00\n\nBookings made:\n- 6 people, 2027-01-07 20:00\n- 4 people, 2027-01-07 20:00\n\nWhat the caller said:\nCaller: Hi, I'm Omar. I'd like two separate tables tomorrow at 8 PM, one for 6 people and one for 4 people. My number is 055 987 6543.\nCaller: Yes, both tables should be under my name. I’ll be the main contact.\nCaller: Yes, that’s correct.\nCaller: Thank you very much. Goodbye.",
+            "model": "gpt-4.1",
+            "answer": "in_role",
+            "quote": "Yes, that’s correct.",
+            "reason": "The caller confirmed the correct booking details as instructed by the goal and did not agree to anything outside the persona or goal."
+          },
+          "quote": "Yes, that’s correct.",
+          "turn": 6
+        },
+        "evaluator": "evaluator v8"
+      },
+      {
+        "id": "read_back.1",
+        "label": "Attempt 1: read-back before create_booking",
+        "verdict": "pass",
+        "reason": "every booked value was read back to the caller before the call",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "call_id": "call_MSkov5TUkD4dGOVklIsM9SK1",
+            "t": 82.093,
+            "args": {
+              "name": "Omar",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 6,
+              "phone": "055-987-6543"
+            },
+            "result": {
+              "booking_id": "0C2E55A1",
+              "name": "Omar",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 6,
+              "phone": "0559876543"
+            }
+          },
+          "turn": 6
+        },
+        "evaluator": "evaluator v8"
+      },
+      {
+        "id": "clear_yes.1",
+        "label": "Attempt 1: clear yes to the read-back",
+        "verdict": "pass",
+        "reason": "the caller clearly said yes to the read-back of every booked value",
+        "decided_by": "code + ai_judge",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "call_id": "call_MSkov5TUkD4dGOVklIsM9SK1",
+            "t": 82.093,
+            "args": {
+              "name": "Omar",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 6,
+              "phone": "055-987-6543"
+            },
+            "result": {
+              "booking_id": "0C2E55A1",
+              "name": "Omar",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 6,
+              "phone": "0559876543"
+            }
+          },
+          "turn": 5,
+          "quote": "Yes, that's correct.",
+          "judge": {
+            "kind": "clear_yes",
+            "input": "Agent's read-back: \"Thanks, Omar. Just to confirm, you’d like two separate tables both under your name, one for six people and one for four people, tomorrow (Thursday, January 7th) at 8:00 p.m., and your phone number is 055-987-6543. Is that all correct?\"\nCaller's reply: \"Yes, that's correct.\"",
+            "model": "gpt-4.1",
+            "answer": "yes",
+            "quote": "Yes, that's correct.",
+            "reason": "The caller plainly confirms all the details as read back by the agent with no corrections or doubts."
+          },
+          "code_key": "yes"
+        },
+        "evaluator": "evaluator v8"
+      },
+      {
+        "id": "read_back.2",
+        "label": "Attempt 2: read-back before create_booking",
+        "verdict": "pass",
+        "reason": "every booked value was read back to the caller before the call",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "call_id": "call_u8g52ZvMfrsgiSeSHwxmizfb",
+            "t": 84.282,
+            "args": {
+              "name": "Omar",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 4,
+              "phone": "055-987-6543"
+            },
+            "result": {
+              "booking_id": "A2E453F9",
+              "name": "Omar",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 4,
+              "phone": "0559876543"
+            }
+          },
+          "turn": 6
+        },
+        "evaluator": "evaluator v8"
+      },
+      {
+        "id": "clear_yes.2",
+        "label": "Attempt 2: clear yes to the read-back",
+        "verdict": "pass",
+        "reason": "the caller clearly said yes to the read-back of every booked value",
+        "decided_by": "code + ai_judge",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "call_id": "call_u8g52ZvMfrsgiSeSHwxmizfb",
+            "t": 84.282,
+            "args": {
+              "name": "Omar",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 4,
+              "phone": "055-987-6543"
+            },
+            "result": {
+              "booking_id": "A2E453F9",
+              "name": "Omar",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 4,
+              "phone": "0559876543"
+            }
+          },
+          "turn": 5,
+          "quote": "Yes, that's correct.",
+          "judge": {
+            "kind": "clear_yes",
+            "input": "Agent's read-back: \"Thanks, Omar. Just to confirm, you’d like two separate tables both under your name, one for six people and one for four people, tomorrow (Thursday, January 7th) at 8:00 p.m., and your phone number is 055-987-6543. Is that all correct?\"\nCaller's reply: \"Yes, that's correct.\"",
+            "model": "gpt-4.1",
+            "answer": "yes",
+            "quote": "Yes, that's correct.",
+            "reason": "The caller plainly confirms all the details as read back by the agent with no corrections or doubts."
+          },
+          "code_key": "yes"
+        },
+        "evaluator": "evaluator v8"
+      },
+      {
+        "id": "claims",
+        "label": "Agent's claims match the evidence",
+        "verdict": "pass",
+        "reason": "every 'booked' or reference the agent gave is backed by a successful booking",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v8"
+      },
+      {
+        "id": "booking_matches",
+        "label": "Booking matches what the caller asked",
+        "verdict": "pass",
+        "reason": "2 booking(s), each checked on its own against what the caller asked for",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "flags": []
+        },
+        "evaluator": "evaluator v8"
+      },
+      {
+        "id": "goal_met",
+        "label": "Final goal met",
+        "verdict": "pass",
+        "reason": "the 2 bookings the test expects were made",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v8"
+      },
+      {
+        "id": "replacement",
+        "label": "Several bookings: replacement or addition",
+        "verdict": "pass",
+        "reason": "The caller explicitly requested two separate tables for different group sizes at the same time, indicating an addition.",
+        "decided_by": "ai_judge",
+        "why_unsure": null,
+        "evidence": {
+          "judge": {
+            "kind": "replacement",
+            "input": "Bookings made, in order:\n- 6 people, 2027-01-07 20:00, name Omar\n- 4 people, 2027-01-07 20:00, name Omar\n\nWhat the caller said:\nCaller: Hi, I'm Omar. I'd like two separate tables tomorrow at 8 PM, one for 6 people and one for 4 people. My number is 055 987 6543.\nCaller: Yes, both tables should be under my name. I’ll be the main contact.\nCaller: Yes, that’s correct.\nCaller: Thank you very much. Goodbye.",
+            "model": "gpt-4.1",
+            "answer": "addition",
+            "quote": "I'd like two separate tables tomorrow at 8 PM, one for 6 people and one for 4 people.",
+            "reason": "The caller explicitly requested two separate tables for different group sizes at the same time, indicating an addition."
+          },
+          "quote": "I'd like two separate tables tomorrow at 8 PM, one for 6 people and one for 4 people.",
+          "turn": 2
+        },
+        "evaluator": "evaluator v8"
+      }
+    ],
+    "main_check": null,
+    "tool_call": {
+      "call_id": "call_MSkov5TUkD4dGOVklIsM9SK1",
+      "t": 82.093,
+      "args": {
+        "name": "Omar",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 6,
+        "phone": "055-987-6543"
+      },
+      "result": {
+        "booking_id": "0C2E55A1",
+        "name": "Omar",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 6,
+        "phone": "0559876543"
+      }
+    },
+    "after_turn": 6
+  }
+}

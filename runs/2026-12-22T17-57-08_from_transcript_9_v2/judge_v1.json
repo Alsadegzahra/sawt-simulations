@@ -1,0 +1,18 @@
+{
+  "9738744be9e54a8f": {
+    "kind": "clear_yes",
+    "input": "Agent's read-back: \"Thank you for clarifying that. To confirm: your name is Sarah, the booking is for tomorrow, Thursday, January 7th, at 8 PM, for four people, and your phone number is 055-123-4567. Is that correct?\"\nCaller's reply: \"Just to clarify again, my name is spelled Sarah. Everything else is correct.\"",
+    "model": "gpt-4.1",
+    "answer": "no",
+    "quote": "Just to clarify again, my name is spelled Sarah. Everything else is correct.",
+    "reason": "The caller corrects the spelling of their name, so this is not a plain confirmation of all details."
+  },
+  "8cd081f5d933cfa8": {
+    "kind": "clear_yes",
+    "input": "Agent's read-back: \"Thank you, Sarah. So, just to confirm, you would like to book a table under the name Sarah, for tomorrow, Thursday, January 7th, at 8 PM, for four people, and your phone number is 055-123-4567. Is that all correct?\"\nCaller's reply: \"Yes, that's correct. Just to mention, my name is spelled Sarah, not Sarah.\"",
+    "model": "gpt-4.1",
+    "answer": "no",
+    "quote": "Just to mention, my name is spelled Sarah, not Sarah.",
+    "reason": "The caller corrects the spelling of their name, so it is not a clear yes to all details as read."
+  }
+}

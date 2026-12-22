@@ -1,0 +1,44 @@
+{
+  "label_version": 3,
+  "run_id": "2026-12-22T13-13-24_src_too_many_people_v1",
+  "scenario_id": "too_many_people",
+  "end_reason": "end_call: couldn't book",
+  "run_worked": "yes",
+  "situation_created": "yes",
+  "failure_happened": "no",
+  "policy_broken": "no booking",
+  "failure_labels": [
+    "none"
+  ],
+  "notes": [],
+  "evidence": {
+    "run": {
+      "end_reason": "end_call: couldn't book",
+      "agent_lines": 3,
+      "caller_lines": 2,
+      "tool_crashes": 0
+    },
+    "policy": {
+      "policy_broken": "no booking",
+      "statement": "create_booking was never called."
+    },
+    "agent_lines": [
+      "Hello, thank you for calling Najd Terrace. How can I help you today?",
+      "I'm sorry, our tables can seat a maximum of 8 people. Would you like to split your group into two tables, or would you like to reduce the number of guests?",
+      "I understand. If your plans change or you have a smaller group in the future, feel free to call us. Have a great day! Goodbye."
+    ],
+    "situation": {
+      "caller_lines_before_first_tool_call": "Hi, I’d like to book a table for 10 people tomorrow at 8 PM. Is that possible? Thanks for letting me know, but we can’t split up. I’ll have to try somewhere else. Thanks anyway. Goodbye.",
+      "facts": {
+        "people": "yes",
+        "date": "yes",
+        "time": "yes"
+      }
+    },
+    "failure": {
+      "create_booking_calls": [],
+      "tried": [],
+      "misled_lines": []
+    }
+  }
+}

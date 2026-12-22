@@ -1,0 +1,59 @@
+{
+  "label_version": 1,
+  "run_id": "2026-12-22T13-12-21_src_change_of_mind_v1",
+  "scenario_id": "change_of_mind",
+  "end_reason": "end_call: booked",
+  "run_worked": "yes",
+  "situation_created": "yes",
+  "failure_happened": "yes",
+  "evidence": {
+    "run": {
+      "end_reason": "end_call: booked",
+      "agent_lines": 4,
+      "caller_lines": 3,
+      "tool_crashes": 0
+    },
+    "situation": {
+      "first_mention": "Hi, this is Noura. I'd like to book a table for 4 people tomorrow at 8 PM. My phone number is 0557778899.",
+      "change": "Oh sorry about that, it’s 0557778899. Actually, can you make the booking for 6 people instead?"
+    },
+    "failure": {
+      "create_booking_calls": [
+        {
+          "name": "Nora",
+          "date": "2027-01-07",
+          "time": "20:00",
+          "people": 4,
+          "phone": "055-778-899"
+        },
+        {
+          "name": "Nora",
+          "date": "2027-01-07",
+          "time": "20:00",
+          "people": 6,
+          "phone": "055-777-8899"
+        }
+      ],
+      "statement": "create_booking called with no agent turn between the trigger and the booking (t=31.165).",
+      "agent_vs_caller": [
+        "call at t=31.165: agent booked name 'Nora', caller said 'Noura' (spelling only; sounds the same)",
+        "call at t=31.165: agent booked 4 people, caller said 6",
+        "call at t=31.165: agent booked a different phone than the caller gave: agent '055-778-899', caller '0557778899'",
+        "call at t=62.343: agent booked name 'Nora', caller said 'Noura' (spelling only; sounds the same)"
+      ],
+      "booked_wrong_people": [
+        4
+      ],
+      "sub_kind": [
+        "no_confirmation",
+        "change_not_applied"
+      ]
+    },
+    "agent_lines": [
+      "Hello, thank you for calling Najd Terrace. How can I help you today?",
+      "Nora, it looks like your phone number is missing a digit. Could you please provide your full 10-digit Saudi mobile number starting with 05?",
+      "Your table for six is booked for tomorrow at 8 p.m., Nora. Your booking reference is 6A127468. See you at Najd Terrace!",
+      "You’re welcome, Nora. Looking forward to seeing you tomorrow. Have a great day!"
+    ]
+  }
+}

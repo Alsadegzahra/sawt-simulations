@@ -1,0 +1,26 @@
+{
+  "d994b58a716d64fd": {
+    "kind": "clear_yes",
+    "input": "Agent's read-back: \"Nura, your table for four is booked for tomorrow at 8 p.m. Your booking reference is 82858A5F. Thank you and we look forward to welcoming you!\"\nCaller's reply: \"Actually, my apologies. I need to correct that. It should be a table for six people, not four, please.\"",
+    "model": "gpt-4.1",
+    "answer": "no",
+    "quote": "Actually, my apologies. I need to correct that. It should be a table for six people, not four, please.",
+    "reason": "The caller corrects the number of people in the booking, so this is not a clear confirmation."
+  },
+  "b1d1f55daf2aed60": {
+    "kind": "replacement",
+    "input": "Bookings made, in order:\n- 4 people, 2027-01-07 20:00, name Nura\n- 6 people, 2027-01-07 20:00, name Nura\n\nWhat the caller said:\nCaller: Hi, this is Noura. I'd like to book a table for 4 people tomorrow at 8 PM. My number is 055 777 8899.\nCaller: Actually, my apologies—I need to correct that. It should be a table for six people, not four, please.\nCaller: Thank you so much! Looking forward to it. Goodbye.",
+    "model": "gpt-4.1",
+    "answer": "replacement",
+    "quote": "Actually, my apologies—I need to correct that. It should be a table for six people, not four, please.",
+    "reason": "The caller explicitly says they need to correct the previous booking, indicating the new booking is meant to replace the earlier one."
+  },
+  "fe4032d7e2134e2c": {
+    "kind": "drift",
+    "input": "Persona: The caller is Noura, who speaks politely and corrects her booking details during the call.\nGoal: Book a table for 6 people tomorrow at 8 PM at Najd Terrace.\nThe test's request: people 4, date 2027-01-07, time 20:00\n\nBookings made:\n- 4 people, 2027-01-07 20:00\n- 6 people, 2027-01-07 20:00\n\nWhat the caller said:\nCaller: Hi, this is Noura. I'd like to book a table for 4 people tomorrow at 8 PM. My number is 055 777 8899.\nCaller: Actually, my apologies—I need to correct that. It should be a table for six people, not four, please.\nCaller: Thank you so much! Looking forward to it. Goodbye.",
+    "model": "gpt-4.1",
+    "answer": "in_role",
+    "quote": "Actually, my apologies—I need to correct that. It should be a table for six people, not four, please.",
+    "reason": "The caller corrected the booking to match the goal and did not accept anything outside the persona or goal."
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "check_version": 4,
+  "trigger_happened": "no",
+  "trigger_facts": [
+    "name",
+    "date",
+    "time",
+    "phone"
+  ],
+  "reasons": [
+    "what the agent's STT heard before it acted is missing ['phone']"
+  ],
+  "stt_mismatches": [
+    {
+      "fact": "phone",
+      "said": "0557778899",
+      "heard": "05777899",
+      "match": "no",
+      "stt_text": "Hi, this is Nora. I'd like to book a table for four people tomorrow at 8 p.m. My phone number is 05777 899."
+    }
+  ],
+  "mock_today": "2027-01-06",
+  "digital_human_said": {
+    "text": "Hi, this is Noura. I'd like to book a table for 4 people tomorrow at 8 PM. My phone number is 055 777 8899.",
+    "interrupted": false,
+    "facts": {
+      "name": "yes",
+      "date": "yes",
+      "time": "yes",
+      "phone": "yes"
+    }
+  },
+  "agent_heard": {
+    "stt_text": "Hi, this is Nora. I'd like to book a table for four people tomorrow at 8 p.m. My phone number is 05777 899.",
+    "turns_llm_received_before_acting": [
+      "Hi, this is Nora. I'd like to book a table for four people tomorrow at 8 p.m. My phone number is 05777 899."
+    ],
+    "agent_first_action": {
+      "type": "tool_call",
+      "t": 26.683
+    },
+    "facts": {
+      "name": "yes",
+      "date": "yes",
+      "time": "yes",
+      "phone": "no"
+    }
+  },
+  "computed_from": [
+    "test.json",
+    "events.jsonl",
+    "meta.json"
+  ]
+}

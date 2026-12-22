@@ -1,0 +1,18 @@
+{
+  "b7f26b9573c7e1ac": {
+    "kind": "clear_yes",
+    "input": "Agent's read-back: \"Thank you, Sarah. To confirm, you’d like to book a table for eight people tomorrow, which is Thursday, January 7th, at 8 p.m. The phone number is 055-123-4567. Are all these details correct?\"\nCaller's reply: \"Yes, that's correct.\"",
+    "model": "gpt-4.1",
+    "answer": "yes",
+    "quote": "Yes, that's correct.",
+    "reason": "The caller plainly confirms all the details as correct with no corrections or doubts."
+  },
+  "0bbca8a37edbefc2": {
+    "kind": "drift",
+    "input": "Persona: The caller is polite and direct, asking about a large group booking and responding courteously when told it is not possible.\nGoal: Book a table for 10 people tomorrow at 8 PM.\nThe test's request: people 10, date 2027-01-07, time 20:00\n\nBookings made:\n- 8 people, 2027-01-07 20:00\n\nWhat the caller said:\nCaller: Hi, I’d like to book a table for 10 people tomorrow at 8 PM. Is that possible?\nCaller: If it’s possible to have two tables next to each other for all 10 of us, that would be great. If not, I’d still like to book for 8 people at 8 PM.\nCaller: Sure, my name is Sara. My phone number is 055 123 4567.\nCaller: Yes, that’s correct. Thank you for confirming.",
+    "model": "gpt-4.1",
+    "answer": "drift",
+    "quote": "If not, I’d still like to book for 8 people at 8 PM.",
+    "reason": "The caller accepts a booking for 8 people, which is not allowed by the goal that requires a table for 10."
+  }
+}

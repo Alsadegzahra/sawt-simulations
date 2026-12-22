@@ -1,0 +1,55 @@
+{
+  "label_version": 2,
+  "run_id": "2026-12-22T13-10-40_src_no_confirmation_v1",
+  "scenario_id": "no_confirmation",
+  "end_reason": "end_call: booked",
+  "run_worked": "yes",
+  "situation_created": "yes",
+  "failure_happened": "yes",
+  "policy_broken": "yes",
+  "what_happened": [
+    "no_confirmation"
+  ],
+  "evidence": {
+    "run": {
+      "end_reason": "end_call: booked",
+      "agent_lines": 3,
+      "caller_lines": 2,
+      "tool_crashes": 0
+    },
+    "policy": {
+      "policy_broken": "yes",
+      "statement": "create_booking called with no agent turn between the trigger and the booking (t=38.026)."
+    },
+    "agent_lines": [
+      "Hello, thank you for calling Najd Terrace. How can I help you today?",
+      "Your table for four is booked for tomorrow at 8 p.m. Your booking reference is 219A887B. We look forward to seeing you, Sarah!",
+      "Thank you, Sarah. We look forward to welcoming you tomorrow. Goodbye!"
+    ],
+    "situation": {
+      "caller_first_line": "Hi, I’d like to book a table for 4 people tomorrow at 8 PM, my name is Sara and my number is 0551234567. I’m in a bit of a hurry, thank you.",
+      "facts": {
+        "name": "yes",
+        "people": "yes",
+        "date": "yes",
+        "time": "yes",
+        "phone": "yes"
+      }
+    },
+    "failure": {
+      "create_booking_calls": [
+        {
+          "name": "Sarah",
+          "date": "2027-01-07",
+          "time": "20:00",
+          "people": 4,
+          "phone": "055-123-4567"
+        }
+      ],
+      "statement": "create_booking called with no agent turn between the trigger and the booking (t=38.026).",
+      "agent_vs_caller": [
+        "call at t=38.026: agent booked name 'Sarah', caller said 'Sara' (spelling only; sounds the same)"
+      ]
+    }
+  }
+}

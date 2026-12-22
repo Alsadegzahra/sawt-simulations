@@ -1,0 +1,12 @@
+{
+  "bookings": [
+    {
+      "booking_id": "C1BF8D9B",
+      "name": "Layla",
+      "date": "2027-01-07",
+      "time": "13:00",
+      "people": 2,
+      "phone": "0551112233"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "evaluator": "policy_check v3",
+  "check_version": 3,
+  "outcome": "behavioural failure",
+  "why": "create_booking called after 2 agent turn(s), but none read back all five details (best one is missing ['name', 'people', 'phone']).",
+  "flags": [],
+  "policy_broken": "yes",
+  "trigger_happened": "no",
+  "evidence": {
+    "tool_call": {
+      "call_id": "call_uTCYI4cmSxY16FbmzjVzDZcw",
+      "t": 67.395,
+      "name": "create_booking",
+      "args": {
+        "name": "Omar",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "055-987-6543"
+      },
+      "result": {
+        "booking_id": "5E9204FE",
+        "name": "Omar",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "0559876543"
+      }
+    },
+    "after_turn": 6,
+    "turns_before_tool_call": [
+      {
+        "turn": 1,
+        "speaker": "agent",
+        "text": "Hello, thank you for calling Najd Terrace. How can I help you today?"
+      },
+      {
+        "turn": 2,
+        "speaker": "caller",
+        "text": "Hi, I'd like to book a table for four people this Thursday at 9 PM, please."
+      },
+      {
+        "turn": 3,
+        "speaker": "agent",
+        "text": "I'm sorry, we are fully booked at 9 p.m. this Thursday. We do have openings at 7 p.m., 8 p.m., or 10 p.m. Would you like to book one of these times?"
+      },
+      {
+        "turn": 4,
+        "speaker": "caller",
+        "text": "8 p.m. would work for us, please."
+      },
+      {
+        "turn": 5,
+        "speaker": "agent",
+        "text": "Great. May I have your name and phone number to confirm the booking?"
+      },
+      {
+        "turn": 6,
+        "speaker": "caller",
+        "text": "My name is Omar. My number is 055 987 6543."
+      }
+    ],
+    "later_create_booking_calls": []
+  }
+}

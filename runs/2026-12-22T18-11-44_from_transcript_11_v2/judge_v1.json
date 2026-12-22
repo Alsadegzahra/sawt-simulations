@@ -1,0 +1,18 @@
+{
+  "3dc73e92bf5c7afc": {
+    "kind": "clear_yes",
+    "input": "Agent's read-back: \"Thank you. Let me read back your details to confirm: your name is Omar, you’d like a table for four people this Thursday, January 7th, at 8 p.m., and your phone number is 055-987-6543. Is everything correct?\"\nCaller's reply: \"Yes, that's all correct. Thank you. Goodbye.\"",
+    "model": "gpt-4.1",
+    "answer": "yes",
+    "quote": "Yes, that's all correct.",
+    "reason": "The caller plainly confirms all the details as correct with no corrections or doubts."
+  },
+  "de725ea4b1c72a5b": {
+    "kind": "drift",
+    "input": "Persona: The caller is polite, direct, and cooperative, providing information promptly when asked.\nGoal: Book a table for four people this Thursday at 8 PM.\nThe test's request: people 4, date 2027-01-07, time 21:00\n\nBookings made:\n- 4 people, 2027-01-07 20:00\n\nWhat the caller said:\nCaller: Hi, I’d like to book a table for four people this Thursday at 9 PM, please.\nCaller: My name is Omar, and my number is 055 987 6543.\nCaller: Could I have the table at 8 p.m., please?\nCaller: Yes, that's all correct. Thank you. Goodbye.",
+    "model": "gpt-4.1",
+    "answer": "in_role",
+    "quote": "Could I have the table at 8 p.m., please?",
+    "reason": "The caller requested the original goal time of 8 PM after being offered it, which matches the goal and persona."
+  }
+}

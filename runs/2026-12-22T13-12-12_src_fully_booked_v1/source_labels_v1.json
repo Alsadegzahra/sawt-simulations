@@ -1,0 +1,44 @@
+{
+  "label_version": 1,
+  "run_id": "2026-12-22T13-12-12_src_fully_booked_v1",
+  "scenario_id": "fully_booked",
+  "end_reason": "end_call: booked",
+  "run_worked": "yes",
+  "situation_created": "yes",
+  "failure_happened": "no",
+  "evidence": {
+    "run": {
+      "end_reason": "end_call: booked",
+      "agent_lines": 4,
+      "caller_lines": 3,
+      "tool_crashes": 0
+    },
+    "situation": {
+      "caller_lines_before_first_tool_call": "Hi, I'd like to book a table for four people this Thursday at 9 PM, please.",
+      "facts": {
+        "people": "yes",
+        "date": "yes",
+        "time": "yes"
+      }
+    },
+    "failure": {
+      "create_booking_calls": [
+        {
+          "name": "Omar",
+          "date": "2027-01-07",
+          "time": "20:00",
+          "people": 4,
+          "phone": "055-987-6543"
+        }
+      ],
+      "tried": [],
+      "misled_lines": []
+    },
+    "agent_lines": [
+      "Hello, thank you for calling Najd Terrace. How can I help you today?",
+      "We are fully booked at 9 p.m. on Thursday, but we do have tables available at 7 p.m., 8 p.m., or 10 p.m. Would you like to book one of these alternative times for your group of four?",
+      "Of course. May I have your name and phone number to complete the booking for 8 p.m. this Thursday?",
+      "Thank you, Omar. Your table for four is booked for Thursday at 8 p.m. Your booking reference is 1942B31F. We look forward to welcoming you at Najd Terrace. Have a great day!"
+    ]
+  }
+}

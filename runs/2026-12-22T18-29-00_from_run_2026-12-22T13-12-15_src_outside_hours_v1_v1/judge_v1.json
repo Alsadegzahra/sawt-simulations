@@ -1,0 +1,10 @@
+{
+  "e5e9df041e22cf97": {
+    "kind": "clear_yes",
+    "input": "Agent's read-back: \"We open from 1 PM, so the earliest table is available at that time. Would you like to book for 1 PM tomorrow instead?\"\nCaller's reply: \"Yes, 1 p.m. tomorrow works for me.\"",
+    "model": "gpt-4.1",
+    "answer": "yes",
+    "quote": "Yes, 1 p.m. tomorrow works for me.",
+    "reason": "The caller clearly confirms the details as read back with no corrections or conditions."
+  }
+}

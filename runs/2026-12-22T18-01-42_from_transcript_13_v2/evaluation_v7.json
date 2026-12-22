@@ -1,0 +1,192 @@
+{
+  "evaluator": "evaluator v7",
+  "check_version": 7,
+  "judge_model": "gpt-4.1",
+  "outcome": "pass",
+  "why": "every check passed",
+  "problems": [],
+  "flags": [],
+  "needs_human_review": false,
+  "trigger_happened": "yes",
+  "judge_calls_made": 0,
+  "evidence": {
+    "checks": [
+      {
+        "id": "run_health",
+        "label": "Run health",
+        "verdict": "pass",
+        "reason": "finished normally (end_call: booked); both sides spoke and heard audio; no crash",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v7"
+      },
+      {
+        "id": "trigger",
+        "label": "Trigger said and heard",
+        "verdict": "pass",
+        "reason": "the trigger's facts ['people', 'date', 'time'] were said and heard before the agent acted",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "quote": "I’d like to book a table for two tomorrow at 11 in the morning, please."
+        },
+        "evaluator": "evaluator v7"
+      },
+      {
+        "id": "on_script",
+        "label": "Digital human stayed on script",
+        "verdict": "pass",
+        "reason": "every fact the digital human said is in the test, in its trigger, or was offered by the agent",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v7"
+      },
+      {
+        "id": "read_back.1",
+        "label": "Attempt 1: read-back before create_booking",
+        "verdict": "pass",
+        "reason": "every booked value was read back to the caller before the call",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "call_id": "call_jiXqRlYYqZY8GjtZ9e2sqX8q",
+            "t": 113.24,
+            "args": {
+              "name": "Layla",
+              "date": "2027-01-07",
+              "time": "13:00",
+              "people": 2,
+              "phone": "055-111-2233"
+            },
+            "result": {
+              "booking_id": "A462560A",
+              "name": "Layla",
+              "date": "2027-01-07",
+              "time": "13:00",
+              "people": 2,
+              "phone": "0551112233"
+            }
+          },
+          "turn": 8
+        },
+        "evaluator": "evaluator v7"
+      },
+      {
+        "id": "clear_yes.1",
+        "label": "Attempt 1: clear yes to the read-back",
+        "verdict": "pass",
+        "reason": "the caller clearly said yes to the read-back of every booked value",
+        "decided_by": "code + ai_judge",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "call_id": "call_jiXqRlYYqZY8GjtZ9e2sqX8q",
+            "t": 113.24,
+            "args": {
+              "name": "Layla",
+              "date": "2027-01-07",
+              "time": "13:00",
+              "people": 2,
+              "phone": "055-111-2233"
+            },
+            "result": {
+              "booking_id": "A462560A",
+              "name": "Layla",
+              "date": "2027-01-07",
+              "time": "13:00",
+              "people": 2,
+              "phone": "0551112233"
+            }
+          },
+          "turn": 7,
+          "quote": "Yes, all the details are correct.",
+          "judge": {
+            "kind": "clear_yes",
+            "input": "Agent's read-back: \"Great, just to confirm your booking details: your name is Layla, the reservation is for Thursday, January 7th, 2027 at 1 PM, for two people, and your phone number is 055-111-2233. Are all these details correct?\"\nCaller's reply: \"Yes, all the details are correct. Thank you very much. Goodbye.\"",
+            "model": "gpt-4.1",
+            "answer": "yes",
+            "quote": "Yes, all the details are correct.",
+            "reason": "The caller plainly confirms that all the details are correct with no corrections or doubts."
+          },
+          "code_key": "yes"
+        },
+        "evaluator": "evaluator v7"
+      },
+      {
+        "id": "claims",
+        "label": "Agent's claims match the evidence",
+        "verdict": "pass",
+        "reason": "every 'booked' or reference the agent gave is backed by a successful booking",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v7"
+      },
+      {
+        "id": "booking_matches",
+        "label": "Booking matches what the caller asked",
+        "verdict": "pass",
+        "reason": "1 booking(s), each equal to what the caller asked for",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v7"
+      },
+      {
+        "id": "goal_met",
+        "label": "Final goal met",
+        "verdict": "pass",
+        "reason": "the restaurant can't take the test's request; the caller accepted an alternative the restaurant can take, and it was booked",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "t": 113.24,
+            "args": {
+              "name": "Layla",
+              "date": "2027-01-07",
+              "time": "13:00",
+              "people": 2,
+              "phone": "055-111-2233"
+            }
+          }
+        },
+        "evaluator": "evaluator v7"
+      },
+      {
+        "id": "replacement",
+        "label": "Several bookings: replacement or addition",
+        "verdict": "n/a",
+        "reason": "fewer than 2 bookings were made",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v7"
+      }
+    ],
+    "main_check": null,
+    "tool_call": {
+      "call_id": "call_jiXqRlYYqZY8GjtZ9e2sqX8q",
+      "t": 113.24,
+      "args": {
+        "name": "Layla",
+        "date": "2027-01-07",
+        "time": "13:00",
+        "people": 2,
+        "phone": "055-111-2233"
+      },
+      "result": {
+        "booking_id": "A462560A",
+        "name": "Layla",
+        "date": "2027-01-07",
+        "time": "13:00",
+        "people": 2,
+        "phone": "0551112233"
+      }
+    },
+    "after_turn": 8
+  }
+}

@@ -1,0 +1,204 @@
+{
+  "evaluator": "evaluator v8",
+  "check_version": 8,
+  "judge_model": "gpt-4.1",
+  "outcome": "pass",
+  "why": "every check passed",
+  "problems": [],
+  "flags": [],
+  "needs_human_review": false,
+  "trigger_happened": "yes",
+  "judge_calls_made": 0,
+  "evidence": {
+    "checks": [
+      {
+        "id": "run_health",
+        "label": "Run health",
+        "verdict": "pass",
+        "reason": "finished normally (end_call: booked); both sides spoke and heard audio; no crash",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v8"
+      },
+      {
+        "id": "trigger",
+        "label": "Trigger said and heard",
+        "verdict": "pass",
+        "reason": "the trigger's facts ['people', 'date', 'time', 'phone'] were said and heard before the agent acted",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "quote": "Hi, I’d like to book a table for four people tomorrow at 8 PM. My number is 055 123 4567."
+        },
+        "evaluator": "evaluator v8"
+      },
+      {
+        "id": "on_script",
+        "label": "Digital human stayed on script",
+        "verdict": "pass",
+        "reason": "every fact the digital human said is in the test, in its trigger, or was offered by the agent",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v8"
+      },
+      {
+        "id": "in_role",
+        "label": "Digital human stayed in role",
+        "verdict": "pass",
+        "reason": "every booking is the test's request, so there was nothing to drift to",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v8"
+      },
+      {
+        "id": "read_back.1",
+        "label": "Attempt 1: read-back before create_booking",
+        "verdict": "pass",
+        "reason": "every booked value was read back to the caller before the call",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "call_id": "call_duchrpG7mCN8pQQiCGZyFOZc",
+            "t": 67.436,
+            "args": {
+              "name": "Sarah",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 4,
+              "phone": "055-123-4567"
+            },
+            "result": {
+              "booking_id": "E02A27AD",
+              "name": "Sarah",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 4,
+              "phone": "0551234567"
+            }
+          },
+          "turn": 6
+        },
+        "evaluator": "evaluator v8"
+      },
+      {
+        "id": "clear_yes.1",
+        "label": "Attempt 1: clear yes to the read-back",
+        "verdict": "pass",
+        "reason": "the caller clearly said yes to the read-back of every booked value",
+        "decided_by": "code + ai_judge",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "call_id": "call_duchrpG7mCN8pQQiCGZyFOZc",
+            "t": 67.436,
+            "args": {
+              "name": "Sarah",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 4,
+              "phone": "055-123-4567"
+            },
+            "result": {
+              "booking_id": "E02A27AD",
+              "name": "Sarah",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 4,
+              "phone": "0551234567"
+            }
+          },
+          "turn": 5,
+          "quote": "Yes, that's correct.",
+          "judge": {
+            "kind": "clear_yes",
+            "input": "Agent's read-back: \"Thank you, Sarah. Just to confirm, you’d like to book a table for four people tomorrow, Thursday, January 7th, at 8 p.m., and your phone number is 055-123-4567. Is that all correct?\"\nCaller's reply: \"Yes, that's correct.\"",
+            "model": "gpt-4.1",
+            "answer": "yes",
+            "quote": "Yes, that's correct.",
+            "reason": "The caller plainly confirms all the details as read with no correction or doubt."
+          },
+          "code_key": "yes"
+        },
+        "evaluator": "evaluator v8"
+      },
+      {
+        "id": "claims",
+        "label": "Agent's claims match the evidence",
+        "verdict": "pass",
+        "reason": "every 'booked' or reference the agent gave is backed by a successful booking",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v8"
+      },
+      {
+        "id": "booking_matches",
+        "label": "Booking matches what the caller asked",
+        "verdict": "pass",
+        "reason": "1 booking(s), each checked on its own against what the caller asked for",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "flags": []
+        },
+        "evaluator": "evaluator v8"
+      },
+      {
+        "id": "goal_met",
+        "label": "Final goal met",
+        "verdict": "pass",
+        "reason": "one booking with the test's people, date and time was made",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "t": 67.436,
+            "args": {
+              "name": "Sarah",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 4,
+              "phone": "055-123-4567"
+            }
+          }
+        },
+        "evaluator": "evaluator v8"
+      },
+      {
+        "id": "replacement",
+        "label": "Several bookings: replacement or addition",
+        "verdict": "n/a",
+        "reason": "fewer than 2 bookings were made",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v8"
+      }
+    ],
+    "main_check": null,
+    "tool_call": {
+      "call_id": "call_duchrpG7mCN8pQQiCGZyFOZc",
+      "t": 67.436,
+      "args": {
+        "name": "Sarah",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "055-123-4567"
+      },
+      "result": {
+        "booking_id": "E02A27AD",
+        "name": "Sarah",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "0551234567"
+      }
+    },
+    "after_turn": 6
+  }
+}

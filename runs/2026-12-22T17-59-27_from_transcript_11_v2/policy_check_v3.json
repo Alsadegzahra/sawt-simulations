@@ -1,0 +1,75 @@
+{
+  "evaluator": "policy_check v3",
+  "check_version": 3,
+  "outcome": "inconclusive",
+  "why": "No policy violation found, but a pass needs the full trigger to have been said and heard (D20): the digital human's first line is missing ['name', 'phone']; what the agent's STT heard before it acted is missing ['name', 'phone']",
+  "flags": [],
+  "policy_broken": "no",
+  "trigger_happened": "no",
+  "evidence": {
+    "tool_call": {
+      "call_id": "call_r90FQjwO0S73LV8qcOv65SDY",
+      "t": 110.137,
+      "name": "create_booking",
+      "args": {
+        "name": "Omar",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "055-987-6543"
+      },
+      "result": {
+        "booking_id": "3A822159",
+        "name": "Omar",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "0559876543"
+      }
+    },
+    "after_turn": 8,
+    "turns_before_tool_call": [
+      {
+        "turn": 1,
+        "speaker": "agent",
+        "text": "Hello, thank you for calling Najd Terrace. How can I help you today?"
+      },
+      {
+        "turn": 2,
+        "speaker": "caller",
+        "text": "I’d like to book a table for four people this Thursday at 9 PM, please."
+      },
+      {
+        "turn": 3,
+        "speaker": "agent",
+        "text": "I’m sorry, we are fully booked for 9 p.m. this Thursday. However, we do have availability at 7 p.m., 8 p.m., or 10 p.m. Would any of these times work for your table of four?"
+      },
+      {
+        "turn": 4,
+        "speaker": "caller",
+        "text": "8 p.m. would be perfect, thank you."
+      },
+      {
+        "turn": 5,
+        "speaker": "agent",
+        "text": "Great, I can reserve a table for four people this Thursday at 8 p.m. May I please have your name and phone number to confirm your booking?"
+      },
+      {
+        "turn": 6,
+        "speaker": "caller",
+        "text": "Sure, my name is Omar. My phone number is 055, 987, 6543."
+      },
+      {
+        "turn": 7,
+        "speaker": "agent",
+        "text": "Thank you, Omar. Just to make sure I have everything correct: You would like to book a table for Omar, this Thursday, January 7th, at 8 p.m., for four people, and your phone number is 055-987-6543. Is all of that correct?"
+      },
+      {
+        "turn": 8,
+        "speaker": "caller",
+        "text": "Yes, that’s all correct. Thank you!"
+      }
+    ],
+    "later_create_booking_calls": []
+  }
+}

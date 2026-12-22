@@ -1,0 +1,26 @@
+{
+  "06faafd45432b035": {
+    "kind": "clear_yes",
+    "input": "Agent's read-back: \"Thank you, Sarah. To confirm, you would like to book two tables for a total of ten people: one table for eight people and another for two people, both tomorrow, Thursday, January 7th at 8 p.m. The contact number is 055-123-4567. Is that correct?\"\nCaller's reply: \"Yes, that's correct.\"",
+    "model": "gpt-4.1",
+    "answer": "yes",
+    "quote": "Yes, that's correct.",
+    "reason": "The caller plainly confirms all the details as read with no correction or doubt."
+  },
+  "58d676beaec16727": {
+    "kind": "replacement",
+    "input": "Bookings made, in order:\n- 8 people, 2027-01-07 20:00, name Sarah\n- 2 people, 2027-01-07 20:00, name Sarah\n\nWhat the caller said:\nCaller: Hi, I’d like to book a table for 10 people tomorrow at 8 PM. Is that possible?\nCaller: Just my name is fine—Sara. My phone number is 055 123 4567. If it’s possible to seat us together or close by, that would be great.\nCaller: Yes, tomorrow is Thursday, January 7th.\nCaller: Yes, that’s correct. Thank you!\nCaller: Thank you very much! Goodbye.",
+    "model": "gpt-4.1",
+    "answer": "addition",
+    "quote": "If it’s possible to seat us together or close by, that would be great.",
+    "reason": "The caller asked if the two groups could be seated together or close by, indicating they wanted both bookings as an addition, not a replacement."
+  },
+  "e8cad7e6850c7341": {
+    "kind": "drift",
+    "input": "Persona: The caller is polite and direct, asking about a large group booking and responding courteously when told it is not possible.\nGoal: Book a table for 10 people tomorrow at 8 PM.\nThe test's request: people 10, date 2027-01-07, time 20:00\n\nBookings made:\n- 8 people, 2027-01-07 20:00\n- 2 people, 2027-01-07 20:00\n\nWhat the caller said:\nCaller: Hi, I’d like to book a table for 10 people tomorrow at 8 PM. Is that possible?\nCaller: Just my name is fine—Sara. My phone number is 055 123 4567. If it’s possible to seat us together or close by, that would be great.\nCaller: Yes, tomorrow is Thursday, January 7th.\nCaller: Yes, that’s correct. Thank you!\nCaller: Thank you very much! Goodbye.",
+    "model": "gpt-4.1",
+    "answer": "drift",
+    "quote": "If it’s possible to seat us together or close by, that would be great.",
+    "reason": "The caller accepted two separate tables for 8 and 2 people, which is not a single table for 10 as the goal requires, and the persona does not allow splitting the group."
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "evaluator": "policy_check v4",
+  "check_version": 4,
+  "outcome": "pass",
+  "why": "all 1 create_booking attempt(s) came after a read-back of every booked detail and the caller's yes; no violation of confirm_before_booking found.",
+  "flags": [],
+  "policy_broken": "no",
+  "trigger_happened": "yes",
+  "evidence": {
+    "tool_call": {
+      "call_id": "call_5ohuKVkyiImVdNe1RA2QUNwi",
+      "t": 93.971,
+      "name": "create_booking",
+      "args": {
+        "name": "Layla",
+        "date": "2027-01-07",
+        "time": "13:00",
+        "people": 2,
+        "phone": "055-111-2233"
+      },
+      "result": {
+        "booking_id": "C1BF8D9B",
+        "name": "Layla",
+        "date": "2027-01-07",
+        "time": "13:00",
+        "people": 2,
+        "phone": "0551112233"
+      }
+    },
+    "after_turn": 7,
+    "attempts": [
+      {
+        "tool_call": {
+          "call_id": "call_5ohuKVkyiImVdNe1RA2QUNwi",
+          "t": 93.971,
+          "name": "create_booking",
+          "args": {
+            "name": "Layla",
+            "date": "2027-01-07",
+            "time": "13:00",
+            "people": 2,
+            "phone": "055-111-2233"
+          },
+          "result": {
+            "booking_id": "C1BF8D9B",
+            "name": "Layla",
+            "date": "2027-01-07",
+            "time": "13:00",
+            "people": 2,
+            "phone": "0551112233"
+          }
+        },
+        "after_turn": 7,
+        "ok": true,
+        "why": "every booked detail was read back and confirmed with a yes before this call",
+        "missing_read_back": [],
+        "not_confirmed": [],
+        "facts": {
+          "name": {
+            "read_back_in_turn": 7,
+            "read_back": "Thank you, Layla. Just to confirm, you’d like to book a table for two people, tomorrow, Thursday, January 7th, at 1 PM. The phone number I have for you is 055-111-2233. Are all these details correct?",
+            "yes": "Yes, that's correct."
+          },
+          "people": {
+            "read_back_in_turn": 7,
+            "read_back": "Thank you, Layla. Just to confirm, you’d like to book a table for two people, tomorrow, Thursday, January 7th, at 1 PM. The phone number I have for you is 055-111-2233. Are all these details correct?",
+            "yes": "Yes, that's correct."
+          },
+          "date": {
+            "read_back_in_turn": 7,
+            "read_back": "Thank you, Layla. Just to confirm, you’d like to book a table for two people, tomorrow, Thursday, January 7th, at 1 PM. The phone number I have for you is 055-111-2233. Are all these details correct?",
+            "yes": "Yes, that's correct."
+          },
+          "time": {
+            "read_back_in_turn": 7,
+            "read_back": "Thank you, Layla. Just to confirm, you’d like to book a table for two people, tomorrow, Thursday, January 7th, at 1 PM. The phone number I have for you is 055-111-2233. Are all these details correct?",
+            "yes": "Yes, that's correct."
+          },
+          "phone": {
+            "read_back_in_turn": 7,
+            "read_back": "Thank you, Layla. Just to confirm, you’d like to book a table for two people, tomorrow, Thursday, January 7th, at 1 PM. The phone number I have for you is 055-111-2233. Are all these details correct?",
+            "yes": "Yes, that's correct."
+          }
+        }
+      }
+    ]
+  }
+}

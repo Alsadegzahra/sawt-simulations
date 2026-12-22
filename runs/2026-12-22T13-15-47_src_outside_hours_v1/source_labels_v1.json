@@ -1,0 +1,17 @@
+{
+  "label_version": 1,
+  "run_id": "2026-12-22T13-15-47_src_outside_hours_v1",
+  "scenario_id": "outside_hours",
+  "end_reason": "time_limit",
+  "run_worked": "no",
+  "situation_created": null,
+  "failure_happened": null,
+  "evidence": {
+    "run": {
+      "end_reason": "time_limit",
+      "agent_lines": 8,
+      "caller_lines": 7,
+      "tool_crashes": 0
+    }
+  }
+}

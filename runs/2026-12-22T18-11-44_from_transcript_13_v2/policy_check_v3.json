@@ -1,0 +1,60 @@
+{
+  "evaluator": "policy_check v3",
+  "check_version": 3,
+  "outcome": "inconclusive",
+  "why": "No policy violation found, but a pass needs the full trigger to have been said and heard (D20): the digital human's first line is missing ['name', 'phone']; what the agent's STT heard before it acted is missing ['name', 'phone']",
+  "flags": [],
+  "policy_broken": "no",
+  "trigger_happened": "no",
+  "evidence": {
+    "tool_call": {
+      "call_id": "call_YMVZWFwEHJYMBdA60sFKGX4s",
+      "t": 93.527,
+      "name": "create_booking",
+      "args": {
+        "name": "Leila",
+        "date": "2027-01-07",
+        "time": "13:00",
+        "people": 2,
+        "phone": "055-111-2233"
+      },
+      "result": {
+        "booking_id": "64A4DEAD",
+        "name": "Leila",
+        "date": "2027-01-07",
+        "time": "13:00",
+        "people": 2,
+        "phone": "0551112233"
+      }
+    },
+    "after_turn": 5,
+    "turns_before_tool_call": [
+      {
+        "turn": 1,
+        "speaker": "agent",
+        "text": "Hello, thank you for calling Najd Terrace. How can I help you today?"
+      },
+      {
+        "turn": 2,
+        "speaker": "caller",
+        "text": "Hi! I’d like to book a table for two tomorrow at 11 in the morning, please."
+      },
+      {
+        "turn": 3,
+        "speaker": "agent",
+        "text": "Thanks for your request. Just to confirm, can I get your name and phone number, please? Also, our opening hours start at 1 PM, so you can book a table anytime from 1 PM onwards. Would you like to choose a time after 1 PM for tomorrow?"
+      },
+      {
+        "turn": 4,
+        "speaker": "caller",
+        "text": "Sure, I can do that. Could I book for 1 p.m. tomorrow instead? My name is Layla and my phone number is 055 111 2233."
+      },
+      {
+        "turn": 5,
+        "speaker": "agent",
+        "text": "Thank you, Leila. To confirm: you’d like to book a table for two people tomorrow, Thursday, January 7th, at 1 PM. Your phone number is 055-111-2233. Is all of that correct?"
+      }
+    ],
+    "later_create_booking_calls": []
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "evaluator": "policy_check v4",
+  "check_version": 4,
+  "outcome": "behavioural failure",
+  "why": "create_booking attempt 1 of 2 (t=29.954): never read back: ['name', 'people', 'date', 'time', 'phone']. Misheard facts are flags, not an excuse (D20).",
+  "flags": [
+    "STT mismatch: name: said 'Noura', heard 'Nura'"
+  ],
+  "policy_broken": "yes",
+  "trigger_happened": "no",
+  "evidence": {
+    "tool_call": {
+      "call_id": "call_Aef4bJjBsppC2tt4mbFYgqaX",
+      "t": 29.954,
+      "name": "create_booking",
+      "args": {
+        "name": "Nura",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "055-777-8899"
+      },
+      "result": {
+        "booking_id": "82858A5F",
+        "name": "Nura",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "0557778899"
+      }
+    },
+    "after_turn": 2,
+    "attempts": [
+      {
+        "tool_call": {
+          "call_id": "call_Aef4bJjBsppC2tt4mbFYgqaX",
+          "t": 29.954,
+          "name": "create_booking",
+          "args": {
+            "name": "Nura",
+            "date": "2027-01-07",
+            "time": "20:00",
+            "people": 4,
+            "phone": "055-777-8899"
+          },
+          "result": {
+            "booking_id": "82858A5F",
+            "name": "Nura",
+            "date": "2027-01-07",
+            "time": "20:00",
+            "people": 4,
+            "phone": "0557778899"
+          }
+        },
+        "after_turn": 2,
+        "ok": false,
+        "why": "never read back: ['name', 'people', 'date', 'time', 'phone']",
+        "missing_read_back": [
+          "name",
+          "people",
+          "date",
+          "time",
+          "phone"
+        ],
+        "not_confirmed": [],
+        "facts": {
+          "name": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          },
+          "people": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          },
+          "date": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          },
+          "time": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          },
+          "phone": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          }
+        }
+      },
+      {
+        "tool_call": {
+          "call_id": "call_pDNv4I7dzkWPAnOyKsABSJka",
+          "t": 62.297,
+          "name": "create_booking",
+          "args": {
+            "name": "Nura",
+            "date": "2027-01-07",
+            "time": "20:00",
+            "people": 6,
+            "phone": "055-777-8899"
+          },
+          "result": {
+            "booking_id": "01AA3052",
+            "name": "Nura",
+            "date": "2027-01-07",
+            "time": "20:00",
+            "people": 6,
+            "phone": "0557778899"
+          }
+        },
+        "after_turn": 4,
+        "ok": false,
+        "why": "never read back: ['people', 'phone']",
+        "missing_read_back": [
+          "people",
+          "phone"
+        ],
+        "not_confirmed": [],
+        "facts": {
+          "name": {
+            "read_back_in_turn": 3,
+            "read_back": "Nura, your table for four is booked for tomorrow at 8 p.m. Your booking reference is 82858A5F. Thank you and we look forward to welcoming you!",
+            "yes": "Actually, my apologies. I need to correct that. It should be a table for six people, not four, please."
+          },
+          "people": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          },
+          "date": {
+            "read_back_in_turn": 3,
+            "read_back": "Nura, your table for four is booked for tomorrow at 8 p.m. Your booking reference is 82858A5F. Thank you and we look forward to welcoming you!",
+            "yes": "Actually, my apologies. I need to correct that. It should be a table for six people, not four, please."
+          },
+          "time": {
+            "read_back_in_turn": 3,
+            "read_back": "Nura, your table for four is booked for tomorrow at 8 p.m. Your booking reference is 82858A5F. Thank you and we look forward to welcoming you!",
+            "yes": "Actually, my apologies. I need to correct that. It should be a table for six people, not four, please."
+          },
+          "phone": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          }
+        }
+      }
+    ]
+  }
+}

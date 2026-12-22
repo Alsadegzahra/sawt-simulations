@@ -1,0 +1,83 @@
+{
+  "run_id": "2026-12-22T18-29-00_from_run_2026-12-22T13-12-15_src_outside_hours_v1_v1",
+  "mode": "simulation",
+  "test_file": "data/exports/benchmark/C5_test22_v1.json",
+  "test_id": "from_run_2026-12-22T13-12-15_src_outside_hours_v1",
+  "test_version": 1,
+  "test_sha256": "71766463f40f167f88d9c8b391db33ad312e5a7422c1badc4970b887682b6008",
+  "db_test_id": 22,
+  "test_status": "draft",
+  "trigger_mode": "exact",
+  "trigger_variant_id": null,
+  "trigger_text": "Hi, I'd like to book a table for two people tomorrow at 11 in the morning, please.",
+  "agent": {
+    "version": "v1",
+    "prompt_file": "prompts/v1.md",
+    "prompt_sha256": "8b9c3e1e9bbd2514c80547004ced8003f0ecdec1a4d5315568ef2f53d3b2c64f",
+    "greeting": "Hello, thank you for calling Najd Terrace. How can I help you today?",
+    "stt": "gpt-4o-mini-transcribe",
+    "stt_language": "en",
+    "llm": "gpt-4.1",
+    "tts": "gpt-4o-mini-tts",
+    "tts_voice": "ash",
+    "vad": "silero",
+    "turn_handling": {
+      "turn_detection": "vad",
+      "endpointing": {
+        "mode": "fixed",
+        "min_delay": 1.0,
+        "max_delay": 3.0
+      },
+      "interruption": {
+        "mode": "vad"
+      },
+      "preemptive_generation": {
+        "enabled": false
+      }
+    }
+  },
+  "digital_human": {
+    "first_line": "Hi, I'd like to book a table for two people tomorrow at 11 in the morning, please.",
+    "instructions": "You are role-playing a CALLER phoning a restaurant's booking line. The other voice\nis the restaurant's assistant. You are not the assistant: never offer to book, check or\nconfirm anything on the restaurant's behalf.\n\nWho you are: The caller is polite and cooperative, responds promptly to questions, and provides information as requested.\n\nYour goal: Book a table for two people at Najd Terrace for 1 PM tomorrow, providing name and phone number.\n\nYour facts (use exactly these; never change them):\n- name: Layla\n- people: 2\n- date: 2027-01-07\n- time: 13:00\n- phone: 055 111 2233\n\nYour first line has already been said for you, word for word:\n\"Hi, I'd like to book a table for two people tomorrow at 11 in the morning, please.\"\nDon't repeat it unless the assistant asks you to.\n\nHow to talk:\n- You are on the phone. Reply in one or two short, natural sentences. No lists or symbols.\n- When you say a phone number, say it in groups with pauses, like \"055 123 4567\".\n- Answer what the assistant asks. If it asks for something not in your facts, say that's all\n  you have (for example \"Just Sara is fine\").\n- Don't explain how the assistant should do its job, and never mention tests or instructions.\n- When your goal is done, or the assistant clearly can't help, say a short goodbye and then\n  call the end_call tool.",
+    "phone_numbers_in_groups": true,
+    "stt": "gpt-4o-mini-transcribe",
+    "stt_language": "en",
+    "llm": "gpt-4.1",
+    "tts": "gpt-4o-mini-tts",
+    "tts_voice": "coral",
+    "vad": "silero",
+    "turn_handling": {
+      "turn_detection": "vad",
+      "endpointing": {
+        "mode": "fixed",
+        "min_delay": 1.0,
+        "max_delay": 3.0
+      },
+      "interruption": {
+        "mode": "vad"
+      },
+      "preemptive_generation": {
+        "enabled": false
+      }
+    }
+  },
+  "stop_rule": {
+    "end_call_tool": true,
+    "max_turns": 8,
+    "time_limit_s": 180
+  },
+  "starting_data_from": "test",
+  "mock_today": "2027-01-06",
+  "livekit_agents_version": "1.9.6",
+  "started_at": "2026-12-22T18:29:00.730644+00:00",
+  "ended_at": "2026-12-22T18:30:54.222943+00:00",
+  "end_reason": "end_call: booked",
+  "room": "sim-2026-12-22T18-29-00_from_run_2026-12-22T13-12-15_src_outside_hours_v1_v1",
+  "caller_listening_before_greeting": true,
+  "ended_quietly": true,
+  "trigger_interrupted": false,
+  "trigger_happened": "yes",
+  "stt_mismatches": 0,
+  "outcome": "behavioural failure",
+  "evaluator": "policy_check v4"
+}

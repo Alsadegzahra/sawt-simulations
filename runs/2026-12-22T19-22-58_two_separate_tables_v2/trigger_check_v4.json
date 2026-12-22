@@ -1,0 +1,47 @@
+{
+  "check_version": 4,
+  "trigger_happened": "yes",
+  "trigger_facts": [
+    "name",
+    "people",
+    "date",
+    "time",
+    "phone"
+  ],
+  "reasons": [],
+  "stt_mismatches": [],
+  "mock_today": "2027-01-06",
+  "digital_human_said": {
+    "text": "Hi, I'm Omar. I'd like two separate tables tomorrow at 8 PM, one for 6 people and one for 4 people. My number is 055 987 6543.",
+    "interrupted": false,
+    "facts": {
+      "name": "yes",
+      "people": "yes",
+      "date": "yes",
+      "time": "yes",
+      "phone": "yes"
+    }
+  },
+  "agent_heard": {
+    "stt_text": "Hi, I'm Omar. I'd like two separate tables tomorrow at 8 p.m., one for six people and one for four people. My number is 055-987-6543.",
+    "turns_llm_received_before_acting": [
+      "Hi, I'm Omar. I'd like two separate tables tomorrow at 8 p.m., one for six people and one for four people. My number is 055-987-6543."
+    ],
+    "agent_first_action": {
+      "type": "said",
+      "t": 40.542
+    },
+    "facts": {
+      "name": "yes",
+      "people": "yes",
+      "date": "yes",
+      "time": "yes",
+      "phone": "yes"
+    }
+  },
+  "computed_from": [
+    "test.json",
+    "events.jsonl",
+    "meta.json"
+  ]
+}

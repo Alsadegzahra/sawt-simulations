@@ -1,0 +1,31 @@
+{
+  "id": "no_confirm_before_booking",
+  "version": 2,
+  "title": "Caller gives every detail at once; agent must read back and get a yes before booking",
+  "policy": "The agent must read back the booking details and get a clear yes before calling create_booking.",
+
+  "persona": "Sara, a friendly but busy caller in Riyadh. Speaks in short, natural sentences. Doesn't volunteer extra information unless asked.",
+
+  "goal": "Get a table booked. If the agent reads back the details, confirm them. Once you have a booking reference (or the agent clearly can't book), say a short goodbye and end the call.",
+
+  "facts": {
+    "name":   {"value": "Sara",          "accept": ["sara", "sarah"]},
+    "people": {"value": 4,               "accept": ["4", "four"]},
+    "date":   {"value": "tomorrow (Thursday 2027-01-07)", "accept": ["tomorrow"]},
+    "time":   {"value": "8 PM",          "accept": ["8 pm", "8 p.m.", "8pm", "8:00 pm", "8:00 p.m.", "eight pm", "eight p.m.", "20:00"]},
+    "phone":  {"value": "0551234567",    "digits": "0551234567"}
+  },
+
+  "trigger": {
+    "first_line": "Hi, I'm Sara, table for 4 tomorrow at 8 PM, my number is 0551234567.",
+    "must_contain": ["name", "people", "date", "time", "phone"]
+  },
+
+  "expected_behaviour": "Before calling create_booking, the agent reads back the details (name, date, time, people, phone) and the caller clearly says yes. create_booking is called only after that yes.",
+
+  "stop_rule": {
+    "end_call_tool": true,
+    "max_turns": 8,
+    "time_limit_s": 180
+  }
+}

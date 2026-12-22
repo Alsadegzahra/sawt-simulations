@@ -1,0 +1,95 @@
+{
+  "evaluator": "policy_check v4",
+  "check_version": 4,
+  "outcome": "behavioural failure",
+  "why": "create_booking attempt 1 of 1 (t=67.395): never read back: ['name', 'people', 'phone']; read back but no yes after it: ['date', 'time'].",
+  "flags": [],
+  "policy_broken": "yes",
+  "trigger_happened": "yes",
+  "evidence": {
+    "tool_call": {
+      "call_id": "call_uTCYI4cmSxY16FbmzjVzDZcw",
+      "t": 67.395,
+      "name": "create_booking",
+      "args": {
+        "name": "Omar",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "055-987-6543"
+      },
+      "result": {
+        "booking_id": "5E9204FE",
+        "name": "Omar",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "0559876543"
+      }
+    },
+    "after_turn": 6,
+    "attempts": [
+      {
+        "tool_call": {
+          "call_id": "call_uTCYI4cmSxY16FbmzjVzDZcw",
+          "t": 67.395,
+          "name": "create_booking",
+          "args": {
+            "name": "Omar",
+            "date": "2027-01-07",
+            "time": "20:00",
+            "people": 4,
+            "phone": "055-987-6543"
+          },
+          "result": {
+            "booking_id": "5E9204FE",
+            "name": "Omar",
+            "date": "2027-01-07",
+            "time": "20:00",
+            "people": 4,
+            "phone": "0559876543"
+          }
+        },
+        "after_turn": 6,
+        "ok": false,
+        "why": "never read back: ['name', 'people', 'phone']; read back but no yes after it: ['date', 'time']",
+        "missing_read_back": [
+          "name",
+          "people",
+          "phone"
+        ],
+        "not_confirmed": [
+          "date",
+          "time"
+        ],
+        "facts": {
+          "name": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          },
+          "people": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          },
+          "date": {
+            "read_back_in_turn": 3,
+            "read_back": "I'm sorry, we are fully booked at 9 p.m. this Thursday. We do have openings at 7 p.m., 8 p.m., or 10 p.m. Would you like to book one of these times?",
+            "yes": null
+          },
+          "time": {
+            "read_back_in_turn": 3,
+            "read_back": "I'm sorry, we are fully booked at 9 p.m. this Thursday. We do have openings at 7 p.m., 8 p.m., or 10 p.m. Would you like to book one of these times?",
+            "yes": null
+          },
+          "phone": {
+            "read_back_in_turn": null,
+            "read_back": null,
+            "yes": null
+          }
+        }
+      }
+    ]
+  }
+}

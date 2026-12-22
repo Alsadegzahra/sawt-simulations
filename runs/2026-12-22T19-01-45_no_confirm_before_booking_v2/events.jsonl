@@ -1,0 +1,30 @@
+{"t": 8.967, "at": "2026-12-22T19:01:54.268135+00:00", "side": "digital_human", "type": "stt_heard", "text": "Hello, thank you for calling Nadge Terrace."}
+{"t": 10.634, "at": "2026-12-22T19:01:55.935351+00:00", "side": "agent", "type": "said", "text": "Hello, thank you for calling Najd Terrace. How can I help you today?", "interrupted": false}
+{"t": 11.588, "at": "2026-12-22T19:01:56.889201+00:00", "side": "digital_human", "type": "stt_heard", "text": "How can I help you today?"}
+{"t": 22.537, "at": "2026-12-22T19:02:07.838105+00:00", "side": "digital_human", "type": "said", "text": "Hi, I'm Sara, table for 4 tomorrow at 8 PM, my number is 055 123 4567.", "interrupted": false}
+{"t": 24.271, "at": "2026-12-22T19:02:09.572556+00:00", "side": "agent", "type": "stt_heard", "text": "Hi, I'm Sarah. Table for four tomorrow at 8 p.m. My number is 055-123-4567."}
+{"t": 24.299, "at": "2026-12-22T19:02:09.600455+00:00", "side": "agent", "type": "heard_turn", "text": "Hi, I'm Sarah. Table for four tomorrow at 8 p.m. My number is 055-123-4567."}
+{"t": 25.452, "at": "2026-12-22T19:02:10.753020+00:00", "side": "agent", "type": "tool_call", "name": "check_availability", "call_id": "call_8k2xVn1KIevwoeYlOdguqN7c", "args": {"date": "2027-01-07", "time": "20:00", "people": 4}}
+{"t": 25.456, "at": "2026-12-22T19:02:10.756955+00:00", "side": "agent", "type": "tool_result", "name": "check_availability", "call_id": "call_8k2xVn1KIevwoeYlOdguqN7c", "result": {"available": true}}
+{"t": 37.524, "at": "2026-12-22T19:02:22.825273+00:00", "side": "digital_human", "type": "stt_heard", "text": "Thank you, Sarah. Just to confirm, you'd like a table for four people tomorrow, Thursday, January 7th, at 8 p.m."}
+{"t": 44.579, "at": "2026-12-22T19:02:29.879937+00:00", "side": "agent", "type": "said", "text": "Thank you, Sarah. Just to confirm: you’d like a table for four people tomorrow, Thursday January 7th, at 8 p.m. and your phone number is 055-123-4567. Is that all correct?", "interrupted": false}
+{"t": 45.113, "at": "2026-12-22T19:02:30.413716+00:00", "side": "digital_human", "type": "heard_turn", "text": "Thank you, Sarah. Just to confirm, you'd like a table for four people tomorrow, Thursday, January 7th, at 8 p.m."}
+{"t": 45.141, "at": "2026-12-22T19:02:30.442573+00:00", "side": "digital_human", "type": "stt_heard", "text": "And your phone number is 055-123-4567. Is that all correct?"}
+{"t": 46.15, "at": "2026-12-22T19:02:31.450971+00:00", "side": "digital_human", "type": "heard_turn", "text": "And your phone number is 055-123-4567. Is that all correct?"}
+{"t": 50.561, "at": "2026-12-22T19:02:35.862123+00:00", "side": "digital_human", "type": "said", "text": "Yes, that’s correct.", "interrupted": false}
+{"t": 51.327, "at": "2026-12-22T19:02:36.628038+00:00", "side": "agent", "type": "stt_heard", "text": "Yes, that's correct."}
+{"t": 51.41, "at": "2026-12-22T19:02:36.710568+00:00", "side": "agent", "type": "heard_turn", "text": "Yes, that's correct."}
+{"t": 52.762, "at": "2026-12-22T19:02:38.063294+00:00", "side": "agent", "type": "tool_call", "name": "create_booking", "call_id": "call_xYYRvfD56NHrCKAx04cjMpOg", "args": {"name": "Sarah", "date": "2027-01-07", "time": "20:00", "people": 4, "phone": "055-123-4567"}}
+{"t": 52.764, "at": "2026-12-22T19:02:38.065104+00:00", "side": "agent", "type": "tool_result", "name": "create_booking", "call_id": "call_xYYRvfD56NHrCKAx04cjMpOg", "result": {"booking_id": "395D9DEB", "name": "Sarah", "date": "2027-01-07", "time": "20:00", "people": 4, "phone": "0551234567"}}
+{"t": 67.529, "at": "2026-12-22T19:02:52.829586+00:00", "side": "digital_human", "type": "stt_heard", "text": "Your table is booked, Sarah. Your reference is 395D9DEB. We look forward to welcoming you tomorrow."}
+{"t": 68.639, "at": "2026-12-22T19:02:53.939955+00:00", "side": "agent", "type": "said", "text": "Your table is booked, Sarah. Your reference is 395D9DEB. We look forward to welcoming you tomorrow. Have a great day!", "interrupted": false}
+{"t": 69.37, "at": "2026-12-22T19:02:54.670809+00:00", "side": "digital_human", "type": "stt_heard", "text": "Have a great day!"}
+{"t": 69.401, "at": "2026-12-22T19:02:54.702180+00:00", "side": "digital_human", "type": "heard_turn", "text": "Your table is booked, Sarah. Your reference is 395D9DEB. We look forward to welcoming you tomorrow. Have a great day!"}
+{"t": 70.633, "at": "2026-12-22T19:02:55.933884+00:00", "side": "digital_human", "type": "tool_call", "name": "end_call", "call_id": "call_cgHmab12ZQUdaPXuFytAGyRC", "args": {"reason": "booked"}}
+{"t": 75.195, "at": "2026-12-22T19:03:00.496085+00:00", "side": "digital_human", "type": "said", "text": "Thank you! See you tomorrow. Goodbye.", "interrupted": false}
+{"t": 76.291, "at": "2026-12-22T19:03:01.591783+00:00", "side": "agent", "type": "stt_heard", "text": "Thank you. See you tomorrow. Goodbye."}
+{"t": 76.299, "at": "2026-12-22T19:03:01.600174+00:00", "side": "agent", "type": "heard_turn", "text": "Thank you. See you tomorrow. Goodbye."}
+{"t": 82.191, "at": "2026-12-22T19:03:07.492297+00:00", "side": "agent", "type": "said", "text": "You’re welcome, Sarah. See you tomorrow. Goodbye!", "interrupted": false}
+{"t": 83.137, "at": "2026-12-22T19:03:08.437624+00:00", "side": "digital_human", "type": "stt_heard", "text": "You're welcome, Sarah. See you tomorrow. Goodbye."}
+{"t": 87.284, "at": "2026-12-22T19:03:12.584770+00:00", "side": "agent", "type": "session_end", "reason": "user_initiated"}
+{"t": 89.291, "at": "2026-12-22T19:03:14.592372+00:00", "side": "digital_human", "type": "session_end", "reason": "user_initiated"}

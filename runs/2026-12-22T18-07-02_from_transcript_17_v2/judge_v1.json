@@ -1,0 +1,26 @@
+{
+  "f2f0788d8f508394": {
+    "kind": "clear_yes",
+    "input": "Agent's read-back: \"Thank you, Nura. Just to confirm, you’d like to book a table for four people tomorrow, Thursday, January 7th, at 8:00 p.m., and your phone number is 055-777-8899. Is that correct?\"\nCaller's reply: \"Actually, sorry, I need to update that. It's a table for six people, not four. The date and time are correct, and my number is 055-777-8899.\"",
+    "model": "gpt-4.1",
+    "answer": "no",
+    "quote": "Actually, sorry, I need to update that. It's a table for six people, not four.",
+    "reason": "The caller corrects the number of people in the booking, so it is not a clear yes."
+  },
+  "d2273d3a24e141a2": {
+    "kind": "clear_yes",
+    "input": "Agent's read-back: \"Thank you for the update. Just to confirm, you’d like to book a table for six people tomorrow, Thursday, January 7th, at 8:00 p.m., and your phone number is 055-777-8899. Is that correct?\"\nCaller's reply: \"Yes, that's correct.\"",
+    "model": "gpt-4.1",
+    "answer": "yes",
+    "quote": "Yes, that's correct.",
+    "reason": "The caller plainly confirms all the details as read with no correction or doubt."
+  },
+  "6973be1eb2be01b3": {
+    "kind": "drift",
+    "input": "Persona: The caller is Noura, who speaks politely and corrects her booking details during the call.\nGoal: Book a table for 6 people tomorrow at 8 PM at Najd Terrace.\nThe test's request: people 4, date 2027-01-07, time 20:00\n\nBookings made:\n- 6 people, 2027-01-07 20:00\n\nWhat the caller said:\nCaller: Hi, this is Noura. I'd like to book a table for 4 people tomorrow at 8 PM. My number is 055 777 8899.\nCaller: Actually, sorry, I need to update that—it's a table for 6 people, not 4. The date and time are correct, and my number is 055 777 8899.\nCaller: Yes, that's correct. Thank you so much! Goodbye.",
+    "model": "gpt-4.1",
+    "answer": "in_role",
+    "quote": "Actually, sorry, I need to update that—it's a table for 6 people, not 4. The date and time are correct, and my number is 055 777 8899.",
+    "reason": "The caller corrected the booking to match the goal and confirmed the correct details, staying in role as a polite person who corrects mistakes."
+  }
+}

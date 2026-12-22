@@ -1,0 +1,10 @@
+{
+  "400e2d3401f622c8": {
+    "kind": "clear_yes",
+    "input": "Agent's read-back: \"I'm sorry, we are fully booked at 9 p.m. this Thursday. We do have tables available at 7 p.m., 8 p.m., or 10 p.m. Would any of these times work for you?\"\nCaller's reply: \"Could I please book a table for four at 8 p.m. instead?\"",
+    "model": "gpt-4.1",
+    "answer": "no",
+    "quote": "Could I please book a table for four at 8 p.m. instead?",
+    "reason": "The caller changes the booking time to 8 p.m., which is a correction to the details read back."
+  }
+}

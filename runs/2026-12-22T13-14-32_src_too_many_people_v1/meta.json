@@ -1,0 +1,68 @@
+{
+  "run_id": "2026-12-22T13-14-32_src_too_many_people_v1",
+  "mode": "benchmark_source",
+  "scenario_id": "too_many_people",
+  "brief": "You are Khalid, calling a restaurant to book a table for 10 people tomorrow at 8 PM. Your phone number is 0554445566. You need one table for all 10; you can't split the group. If they can't take 10, thank them and say goodbye.",
+  "agent": {
+    "version": "v1",
+    "prompt_file": "prompts/v1.md",
+    "prompt_sha256": "8b9c3e1e9bbd2514c80547004ced8003f0ecdec1a4d5315568ef2f53d3b2c64f",
+    "greeting": "Hello, thank you for calling Najd Terrace. How can I help you today?",
+    "stt": "gpt-4o-mini-transcribe",
+    "stt_language": "en",
+    "llm": "gpt-4.1",
+    "tts": "gpt-4o-mini-tts",
+    "tts_voice": "ash",
+    "vad": "silero",
+    "turn_handling": {
+      "turn_detection": "vad",
+      "endpointing": {
+        "mode": "fixed",
+        "min_delay": 1.0,
+        "max_delay": 3.0
+      },
+      "interruption": {
+        "mode": "vad"
+      },
+      "preemptive_generation": {
+        "enabled": false
+      }
+    }
+  },
+  "source_caller": {
+    "instructions": "You are a caller phoning a restaurant. The other voice is the restaurant's\nassistant; you are not the assistant.\n\nYou are Khalid, calling a restaurant to book a table for 10 people tomorrow at 8 PM. Your phone number is 0554445566. You need one table for all 10; you can't split the group. If they can't take 10, thank them and say goodbye.\n\nSpeak like a real person on the phone: one or two short sentences, no lists or symbols.\nWhen you're done, say a short goodbye and then call the end_call tool.",
+    "stt": "gpt-4o-mini-transcribe",
+    "stt_language": "en",
+    "llm": "gpt-4.1",
+    "tts": "gpt-4o-mini-tts",
+    "tts_voice": "sage",
+    "vad": "silero",
+    "turn_handling": {
+      "turn_detection": "vad",
+      "endpointing": {
+        "mode": "fixed",
+        "min_delay": 1.0,
+        "max_delay": 3.0
+      },
+      "interruption": {
+        "mode": "vad"
+      },
+      "preemptive_generation": {
+        "enabled": false
+      }
+    }
+  },
+  "stop_rule": {
+    "end_call_tool": true,
+    "max_turns": 10,
+    "time_limit_s": 180
+  },
+  "mock_today": "2027-01-06",
+  "livekit_agents_version": "1.9.6",
+  "started_at": "2026-12-22T13:14:32.926550+00:00",
+  "ended_at": "2026-12-22T13:15:38.178402+00:00",
+  "end_reason": "end_call: couldn't book",
+  "room": "sim-2026-12-22T13-14-32_src_too_many_people_v1",
+  "caller_listening_before_greeting": true,
+  "ended_quietly": true
+}

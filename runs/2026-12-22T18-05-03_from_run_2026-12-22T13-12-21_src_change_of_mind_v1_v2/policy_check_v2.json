@@ -1,0 +1,67 @@
+{
+  "evaluator": "policy_check v2",
+  "check_version": 2,
+  "outcome": "inconclusive",
+  "why": "No policy violation found, but a pass needs the full trigger to have been said and heard (D20): what the agent's STT heard before it acted is missing ['name']",
+  "flags": [
+    "STT mismatch: name: said 'Noura', heard 'Nora'"
+  ],
+  "policy_broken": "no",
+  "trigger_happened": "no",
+  "evidence": {
+    "tool_call": {
+      "call_id": "call_TUGldxd6J6AuMq6YQKlxwVpz",
+      "t": 92.034,
+      "name": "create_booking",
+      "args": {
+        "name": "Nora",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 6,
+        "phone": "055-777-8899"
+      },
+      "result": {
+        "booking_id": "A7140076",
+        "name": "Nora",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 6,
+        "phone": "0557778899"
+      }
+    },
+    "after_turn": 6,
+    "turns_before_tool_call": [
+      {
+        "turn": 1,
+        "speaker": "agent",
+        "text": "Hello, thank you for calling Najd Terrace. How can I help you today?"
+      },
+      {
+        "turn": 2,
+        "speaker": "caller",
+        "text": "Hi, this is Noura. I'd like to book a table for 4 people tomorrow at 8 PM. My phone number is 055 777 8899."
+      },
+      {
+        "turn": 3,
+        "speaker": "agent",
+        "text": "Just to confirm, Nora, you are booking a table for four people tomorrow, Thursday, January 7th, at 8 p.m., and your phone number is 055-777-8899. Are all these details correct?"
+      },
+      {
+        "turn": 4,
+        "speaker": "caller",
+        "text": "Actually, I’d like to make it for 6 people instead of 4. The rest of the details are correct."
+      },
+      {
+        "turn": 5,
+        "speaker": "agent",
+        "text": "So just to confirm, Nora, you’d like a table for six people tomorrow, Thursday, January 7th, at 8 p.m., and your phone number is 055-777-8899. Is that all correct?"
+      },
+      {
+        "turn": 6,
+        "speaker": "caller",
+        "text": "Yes, that’s correct. Thank you!"
+      }
+    ],
+    "later_create_booking_calls": []
+  }
+}

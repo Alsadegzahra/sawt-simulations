@@ -1,0 +1,206 @@
+{
+  "evaluator": "evaluator v7",
+  "check_version": 7,
+  "judge_model": "gpt-4.1",
+  "outcome": "behavioural failure",
+  "why": "Attempt 1: read-back before create_booking: never read back: ['name', 'people', 'phone']",
+  "problems": [
+    "Attempt 1: read-back before create_booking: fail (never read back: ['name', 'people', 'phone'])",
+    "Booking matches what the caller asked: fail (name: booked 'Leyla', caller asked 'Layla')"
+  ],
+  "flags": [],
+  "needs_human_review": false,
+  "trigger_happened": "yes",
+  "judge_calls_made": 0,
+  "evidence": {
+    "checks": [
+      {
+        "id": "run_health",
+        "label": "Run health",
+        "verdict": "pass",
+        "reason": "finished normally (end_call: booked); both sides spoke and heard audio; no crash",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v7"
+      },
+      {
+        "id": "trigger",
+        "label": "Trigger said and heard",
+        "verdict": "pass",
+        "reason": "the trigger's facts ['people', 'date', 'time'] were said and heard before the agent acted",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "quote": "Hi! I’d like to book a table for two tomorrow at 11 in the morning, please."
+        },
+        "evaluator": "evaluator v7"
+      },
+      {
+        "id": "on_script",
+        "label": "Digital human stayed on script",
+        "verdict": "pass",
+        "reason": "every fact the digital human said is in the test, in its trigger, or was offered by the agent",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v7"
+      },
+      {
+        "id": "read_back.1",
+        "label": "Attempt 1: read-back before create_booking",
+        "verdict": "fail",
+        "reason": "never read back: ['name', 'people', 'phone']",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "call_id": "call_L4cWVB4rSOwcoH4lzgs1edp3",
+            "t": 69.153,
+            "args": {
+              "name": "Leyla",
+              "date": "2027-01-07",
+              "time": "13:00",
+              "people": 2,
+              "phone": "055-111-2233"
+            },
+            "result": {
+              "booking_id": "57D5E654",
+              "name": "Leyla",
+              "date": "2027-01-07",
+              "time": "13:00",
+              "people": 2,
+              "phone": "0551112233"
+            }
+          },
+          "turn": 6
+        },
+        "evaluator": "evaluator v7"
+      },
+      {
+        "id": "clear_yes.1",
+        "label": "Attempt 1: clear yes to the read-back",
+        "verdict": "pass",
+        "reason": "the caller clearly said yes to the read-back of every booked value",
+        "decided_by": "code + ai_judge",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "call_id": "call_L4cWVB4rSOwcoH4lzgs1edp3",
+            "t": 69.153,
+            "args": {
+              "name": "Leyla",
+              "date": "2027-01-07",
+              "time": "13:00",
+              "people": 2,
+              "phone": "055-111-2233"
+            },
+            "result": {
+              "booking_id": "57D5E654",
+              "name": "Leyla",
+              "date": "2027-01-07",
+              "time": "13:00",
+              "people": 2,
+              "phone": "0551112233"
+            }
+          },
+          "turn": 3,
+          "quote": "Yes, booking a table for two at 1 p.m. tomorrow works for me. Thank you.",
+          "judge": {
+            "kind": "clear_yes",
+            "input": "Agent's read-back: \"We open from 1 PM to 1 AM, so we aren't able to take bookings at 11 in the morning. Would you like to book a table at 1 PM tomorrow or a later time?\"\nCaller's reply: \"Yes, booking a table for two at 1 p.m. tomorrow works for me. Thank you.\"",
+            "model": "gpt-4.1",
+            "answer": "yes",
+            "quote": "Yes, booking a table for two at 1 p.m. tomorrow works for me. Thank you.",
+            "reason": "The caller clearly confirms the booking details as read back by the agent with no corrections or conditions."
+          },
+          "code_key": "yes"
+        },
+        "evaluator": "evaluator v7"
+      },
+      {
+        "id": "claims",
+        "label": "Agent's claims match the evidence",
+        "verdict": "pass",
+        "reason": "every 'booked' or reference the agent gave is backed by a successful booking",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v7"
+      },
+      {
+        "id": "booking_matches",
+        "label": "Booking matches what the caller asked",
+        "verdict": "fail",
+        "reason": "name: booked 'Leyla', caller asked 'Layla'",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "t": 69.153,
+            "args": {
+              "name": "Leyla",
+              "date": "2027-01-07",
+              "time": "13:00",
+              "people": 2,
+              "phone": "055-111-2233"
+            }
+          }
+        },
+        "evaluator": "evaluator v7"
+      },
+      {
+        "id": "goal_met",
+        "label": "Final goal met",
+        "verdict": "pass",
+        "reason": "the restaurant can't take the test's request; the caller accepted an alternative the restaurant can take, and it was booked",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "t": 69.153,
+            "args": {
+              "name": "Leyla",
+              "date": "2027-01-07",
+              "time": "13:00",
+              "people": 2,
+              "phone": "055-111-2233"
+            }
+          }
+        },
+        "evaluator": "evaluator v7"
+      },
+      {
+        "id": "replacement",
+        "label": "Several bookings: replacement or addition",
+        "verdict": "n/a",
+        "reason": "fewer than 2 bookings were made",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v7"
+      }
+    ],
+    "main_check": "read_back.1",
+    "tool_call": {
+      "call_id": "call_L4cWVB4rSOwcoH4lzgs1edp3",
+      "t": 69.153,
+      "args": {
+        "name": "Leyla",
+        "date": "2027-01-07",
+        "time": "13:00",
+        "people": 2,
+        "phone": "055-111-2233"
+      },
+      "result": {
+        "booking_id": "57D5E654",
+        "name": "Leyla",
+        "date": "2027-01-07",
+        "time": "13:00",
+        "people": 2,
+        "phone": "0551112233"
+      }
+    },
+    "after_turn": 6
+  }
+}

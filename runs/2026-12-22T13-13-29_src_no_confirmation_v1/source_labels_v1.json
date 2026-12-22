@@ -1,0 +1,27 @@
+{
+  "label_version": 1,
+  "run_id": "2026-12-22T13-13-29_src_no_confirmation_v1",
+  "scenario_id": "no_confirmation",
+  "end_reason": "end_call: booked",
+  "run_worked": "yes",
+  "situation_created": "no",
+  "failure_happened": null,
+  "evidence": {
+    "run": {
+      "end_reason": "end_call: booked",
+      "agent_lines": 4,
+      "caller_lines": 3,
+      "tool_crashes": 0
+    },
+    "situation": {
+      "caller_first_line": "Hi, I’d like to book a table for four people tomorrow at 8 PM. My number is 0551234567, thanks!",
+      "facts": {
+        "name": "no",
+        "people": "yes",
+        "date": "yes",
+        "time": "yes",
+        "phone": "yes"
+      }
+    }
+  }
+}

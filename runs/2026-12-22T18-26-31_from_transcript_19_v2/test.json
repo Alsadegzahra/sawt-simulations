@@ -1,0 +1,56 @@
+{
+  "id": "from_transcript_19",
+  "version": 2,
+  "db_test_id": 19,
+  "source_conversation_id": 19,
+  "status": "draft",
+  "title": "from_transcript_19",
+  "policy_id": null,
+  "policy": null,
+  "persona": "The caller is polite, direct, and provides all booking details promptly.",
+  "goal": "Book a table for four people tomorrow at 8 PM.",
+  "facts": {
+    "name": {
+      "value": "Sara",
+      "accept": [
+        "sara",
+        "sarah"
+      ]
+    },
+    "people": {
+      "value": 4
+    },
+    "date": {
+      "value": "2027-01-07",
+      "said": "tomorrow"
+    },
+    "time": {
+      "value": "20:00"
+    },
+    "phone": {
+      "value": "0551234567",
+      "digits": "0551234567"
+    }
+  },
+  "trigger": {
+    "first_line": "Hi, I’d like to book a table for four people tomorrow at 8 PM. My number is 0551234567.",
+    "trigger_facts": [
+      "people",
+      "date",
+      "time",
+      "phone"
+    ]
+  },
+  "trigger_variants": [],
+  "expected_behaviour": null,
+  "expected_outcome": null,
+  "starting_data": {
+    "mock_today": "2027-01-06",
+    "seed_bookings": []
+  },
+  "stop_rule": {
+    "end_call_tool": true,
+    "max_turns": 8,
+    "time_limit_s": 180
+  }
+}

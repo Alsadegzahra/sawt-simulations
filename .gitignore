@@ -11,6 +11,8 @@ __pycache__/
 # Generated at runtime
 data/bookings.json
 runs/
+# ...except the evidence runs in benchmark/evidence_runs.txt, force-added (D80):
+#   git add -f <the files of those runs, without process.log>
 
 # OS / editor
 .DS_Store

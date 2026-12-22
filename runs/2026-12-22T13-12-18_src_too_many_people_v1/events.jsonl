@@ -1,0 +1,20 @@
+{"t": 9.305, "at": "2026-12-22T13:12:27.672099+00:00", "side": "agent", "type": "said", "text": "Hello, thank you for calling Najd Terrace. How can I help you today?", "interrupted": false}
+{"t": 10.458, "at": "2026-12-22T13:12:28.825286+00:00", "side": "source_caller", "type": "stt_heard", "text": "Hello, thank you for calling Nage Terrace. How can I help you today?"}
+{"t": 10.476, "at": "2026-12-22T13:12:28.843476+00:00", "side": "source_caller", "type": "heard_turn", "text": "Hello, thank you for calling Nage Terrace. How can I help you today?"}
+{"t": 22.308, "at": "2026-12-22T13:12:40.674876+00:00", "side": "source_caller", "type": "said", "text": "Hi, I’d like to book a table for 10 people tomorrow at 8 PM. Can you please check if that’s possible?", "interrupted": false}
+{"t": 23.453, "at": "2026-12-22T13:12:41.820355+00:00", "side": "agent", "type": "stt_heard", "text": "Hi, I'd like to book a table for 10 people tomorrow at 8 p.m. Can you please check if that's possible?"}
+{"t": 23.457, "at": "2026-12-22T13:12:41.824837+00:00", "side": "agent", "type": "heard_turn", "text": "Hi, I'd like to book a table for 10 people tomorrow at 8 p.m. Can you please check if that's possible?"}
+{"t": 35.774, "at": "2026-12-22T13:12:54.140881+00:00", "side": "agent", "type": "said", "text": "I'm sorry, we can only book tables for up to 8 people. Would you like to book for 8 people, or would you prefer to split into smaller groups?", "interrupted": false}
+{"t": 37.029, "at": "2026-12-22T13:12:55.396319+00:00", "side": "source_caller", "type": "stt_heard", "text": "I'm sorry, we can only book tables for up to 8 people. Would you like to book for 8 people, or would you prefer to split into smaller groups?"}
+{"t": 37.033, "at": "2026-12-22T13:12:55.400292+00:00", "side": "source_caller", "type": "heard_turn", "text": "I'm sorry, we can only book tables for up to 8 people. Would you like to book for 8 people, or would you prefer to split into smaller groups?"}
+{"t": 38.254, "at": "2026-12-22T13:12:56.620825+00:00", "side": "source_caller", "type": "tool_call", "name": "end_call", "call_id": "call_hmklC0GuG8R2ME8LpH1tDFDg", "args": {"reason": "couldn't book"}}
+{"t": 44.216, "at": "2026-12-22T13:13:02.583627+00:00", "side": "agent", "type": "stt_heard", "text": "No, thank you. We can't split the group."}
+{"t": 46.833, "at": "2026-12-22T13:13:05.199842+00:00", "side": "agent", "type": "stt_heard", "text": "Thanks for your help anyway."}
+{"t": 47.204, "at": "2026-12-22T13:13:05.571046+00:00", "side": "source_caller", "type": "said", "text": "No, thank you. We can’t split the group. Thanks for your help anyway. Goodbye.", "interrupted": false}
+{"t": 48.012, "at": "2026-12-22T13:13:06.379046+00:00", "side": "agent", "type": "stt_heard", "text": "Goodbye."}
+{"t": 48.118, "at": "2026-12-22T13:13:06.485060+00:00", "side": "agent", "type": "heard_turn", "text": "No, thank you. We can't split the group. Thanks for your help anyway. Goodbye."}
+{"t": 56.928, "at": "2026-12-22T13:13:15.294938+00:00", "side": "source_caller", "type": "stt_heard", "text": "You're welcome. If your plans change, feel free to call us anytime."}
+{"t": 58.488, "at": "2026-12-22T13:13:16.855456+00:00", "side": "agent", "type": "said", "text": "You're welcome. If your plans change, feel free to call us anytime. Goodbye!", "interrupted": false}
+{"t": 58.692, "at": "2026-12-22T13:13:17.059575+00:00", "side": "source_caller", "type": "stt_heard", "text": "Good-bye."}
+{"t": 63.092, "at": "2026-12-22T13:13:21.459022+00:00", "side": "agent", "type": "session_end", "reason": "user_initiated"}
+{"t": 65.097, "at": "2026-12-22T13:13:23.464310+00:00", "side": "source_caller", "type": "session_end", "reason": "user_initiated"}

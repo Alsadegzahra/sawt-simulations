@@ -1,0 +1,19 @@
+{"t": 9.623, "at": "2026-12-22T18:03:38.921851+00:00", "side": "digital_human", "type": "stt_heard", "text": "Hello, thank you for calling Najd Terrace."}
+{"t": 11.749, "at": "2026-12-22T18:03:41.048536+00:00", "side": "agent", "type": "said", "text": "Hello, thank you for calling Najd Terrace. How can I help you today?", "interrupted": false}
+{"t": 12.435, "at": "2026-12-22T18:03:41.734249+00:00", "side": "digital_human", "type": "stt_heard", "text": "How can I help you today?"}
+{"t": 22.182, "at": "2026-12-22T18:03:51.481010+00:00", "side": "digital_human", "type": "said", "text": "Hi, I’d like to book a table for 10 people tomorrow at 8 PM. Can you please check if that’s possible?", "interrupted": false}
+{"t": 23.234, "at": "2026-12-22T18:03:52.533011+00:00", "side": "agent", "type": "stt_heard", "text": "Hi, I'd like to book a table for 10 people tomorrow at 8 p.m. Can you please check if that's possible?"}
+{"t": 23.26, "at": "2026-12-22T18:03:52.558958+00:00", "side": "agent", "type": "heard_turn", "text": "Hi, I'd like to book a table for 10 people tomorrow at 8 p.m. Can you please check if that's possible?"}
+{"t": 35.312, "at": "2026-12-22T18:04:04.611088+00:00", "side": "agent", "type": "said", "text": "I'm sorry, but our largest table can seat up to 8 people. Would you like to book for 8 instead, or would you like to split into two tables?", "interrupted": false}
+{"t": 36.745, "at": "2026-12-22T18:04:06.044165+00:00", "side": "digital_human", "type": "stt_heard", "text": "I'm sorry, but our largest table can seat up to eight people. Would you like to book for eight instead, or would you like to split into two tables?"}
+{"t": 36.752, "at": "2026-12-22T18:04:06.051183+00:00", "side": "digital_human", "type": "heard_turn", "text": "I'm sorry, but our largest table can seat up to eight people. Would you like to book for eight instead, or would you like to split into two tables?"}
+{"t": 38.248, "at": "2026-12-22T18:04:07.547017+00:00", "side": "digital_human", "type": "tool_call", "name": "end_call", "call_id": "call_zwZbhhE3Xf5KEHcspFFzRYUB", "args": {"reason": "could not accommodate group size"}}
+{"t": 45.629, "at": "2026-12-22T18:04:14.927737+00:00", "side": "agent", "type": "stt_heard", "text": "Thanks for checking, but we really need a table together for all 10 people."}
+{"t": 48.469, "at": "2026-12-22T18:04:17.768180+00:00", "side": "digital_human", "type": "said", "text": "Thanks for checking, but we really need a table together for all ten people. I'll try somewhere else. Goodbye.", "interrupted": false}
+{"t": 49.293, "at": "2026-12-22T18:04:18.591702+00:00", "side": "agent", "type": "stt_heard", "text": "I'll try somewhere else. Goodbye."}
+{"t": 49.301, "at": "2026-12-22T18:04:18.600369+00:00", "side": "agent", "type": "heard_turn", "text": "Thanks for checking, but we really need a table together for all 10 people. I'll try somewhere else. Goodbye."}
+{"t": 54.483, "at": "2026-12-22T18:04:23.781839+00:00", "side": "digital_human", "type": "stt_heard", "text": "I understand."}
+{"t": 62.723, "at": "2026-12-22T18:04:32.022196+00:00", "side": "agent", "type": "said", "text": "I understand. If your plans change or you’d like to split into smaller groups, feel free to call us anytime. Have a great day!", "interrupted": false}
+{"t": 63.469, "at": "2026-12-22T18:04:32.768224+00:00", "side": "digital_human", "type": "stt_heard", "text": "If your plans change or you'd like to split into smaller groups, feel free to call us any time. Have a great day!"}
+{"t": 67.472, "at": "2026-12-22T18:04:36.771097+00:00", "side": "agent", "type": "session_end", "reason": "user_initiated"}
+{"t": 69.478, "at": "2026-12-22T18:04:38.777356+00:00", "side": "digital_human", "type": "session_end", "reason": "user_initiated"}

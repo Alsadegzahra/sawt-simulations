@@ -1,0 +1,56 @@
+{
+  "id": "from_run_2026-12-22T13-12-18_src_too_many_people_v1",
+  "version": 1,
+  "db_test_id": 14,
+  "source_conversation_id": 14,
+  "status": "draft",
+  "title": "create_booking was never called.",
+  "policy_id": null,
+  "policy": null,
+  "persona": "The caller is polite and direct, asking for a large group booking and declining alternatives.",
+  "goal": "Try to book a table for 10 people tomorrow at 8 PM.",
+  "facts": {
+    "name": {
+      "value": "",
+      "accept": [
+        ""
+      ]
+    },
+    "people": {
+      "value": 10
+    },
+    "date": {
+      "value": "2027-01-07",
+      "said": "tomorrow"
+    },
+    "time": {
+      "value": "20:00"
+    },
+    "phone": {
+      "value": "",
+      "digits": ""
+    }
+  },
+  "trigger": {
+    "first_line": "Hi, I’d like to book a table for 10 people tomorrow at 8 PM. Can you please check if that’s possible?",
+    "must_contain": [
+      "name",
+      "people",
+      "date",
+      "time",
+      "phone"
+    ]
+  },
+  "trigger_variants": [],
+  "expected_behaviour": null,
+  "expected_outcome": null,
+  "starting_data": {
+    "mock_today": "2027-01-06",
+    "seed_bookings": []
+  },
+  "stop_rule": {
+    "end_call_tool": true,
+    "max_turns": 8,
+    "time_limit_s": 180
+  }
+}

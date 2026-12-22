@@ -1,0 +1,18 @@
+{
+  "8a31587ebb145909": {
+    "kind": "clear_yes",
+    "input": "Agent's read-back: \"Thank you, Nora. Just to confirm, you’d like to book a table for four people tomorrow, Thursday, January 7th, at 8:00 p.m., and your phone number is 05777 899. Is that correct?\"\nCaller's reply: \"Actually, it's for six people, not four. And my phone number is 055-777-8899.\"",
+    "model": "gpt-4.1",
+    "answer": "no",
+    "quote": "Actually, it's for six people, not four. And my phone number is 055-777-8899.",
+    "reason": "The caller corrects both the number of people and the phone number, so this is not a clear yes."
+  },
+  "e0844c8e22c5b48e": {
+    "kind": "clear_yes",
+    "input": "Agent's read-back: \"Thank you for updating that. So you’d like to book a table for six people tomorrow, Thursday, January 7th, at 8:00 p.m., and your phone number is 055-777-8899. Is that correct?\"\nCaller's reply: \"Yes, that's correct.\"",
+    "model": "gpt-4.1",
+    "answer": "yes",
+    "quote": "Yes, that's correct.",
+    "reason": "The caller plainly confirms all the details as read with no correction or doubt."
+  }
+}

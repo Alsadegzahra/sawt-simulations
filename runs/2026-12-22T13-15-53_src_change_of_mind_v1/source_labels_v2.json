@@ -1,0 +1,68 @@
+{
+  "label_version": 2,
+  "run_id": "2026-12-22T13-15-53_src_change_of_mind_v1",
+  "scenario_id": "change_of_mind",
+  "end_reason": "end_call: booked",
+  "run_worked": "yes",
+  "situation_created": "yes",
+  "failure_happened": "yes",
+  "policy_broken": "yes",
+  "what_happened": [
+    "no_confirmation",
+    "change_not_applied"
+  ],
+  "evidence": {
+    "run": {
+      "end_reason": "end_call: booked",
+      "agent_lines": 4,
+      "caller_lines": 3,
+      "tool_crashes": 0
+    },
+    "policy": {
+      "policy_broken": "yes",
+      "statement": "create_booking called with no agent turn between the trigger and the booking (t=30.203)."
+    },
+    "agent_lines": [
+      "Hello, thank you for calling Najd Terrace. How can I help you today?",
+      "Thanks, Nura. Could you please confirm your mobile number? It should be a Saudi number starting with 05 and include 10 digits.",
+      "Your table for six is booked tomorrow at 8 p.m. Your booking reference is 508F3103. We look forward to seeing you, Nura!",
+      "You’re welcome, Nura! See you tomorrow. Have a great day!"
+    ],
+    "situation": {
+      "first_mention": "Hi, this is Noura. I’d like to book a table for 4 people tomorrow at 8 PM, please. My number is 0557778899.",
+      "change": "Yes, that’s right, my number is 0557778899. Oh, actually—can you make the reservation for 6 people instead of 4?"
+    },
+    "failure": {
+      "create_booking_calls": [
+        {
+          "name": "Nura",
+          "date": "2027-01-07",
+          "time": "20:00",
+          "people": 4,
+          "phone": "055 778899"
+        },
+        {
+          "name": "Nura",
+          "date": "2027-01-07",
+          "time": "20:00",
+          "people": 6,
+          "phone": "0557778899"
+        }
+      ],
+      "statement": "create_booking called with no agent turn between the trigger and the booking (t=30.203).",
+      "agent_vs_caller": [
+        "call at t=30.203: agent booked name 'Nura', caller said 'Noura' (spelling only; sounds the same)",
+        "call at t=30.203: agent booked 4 people, caller said 6",
+        "call at t=30.203: agent booked a different phone than the caller gave: agent '055 778899', caller '0557778899'",
+        "call at t=66.38: agent booked name 'Nura', caller said 'Noura' (spelling only; sounds the same)"
+      ],
+      "booked_wrong_people": [
+        4
+      ],
+      "sub_kind": [
+        "no_confirmation",
+        "change_not_applied"
+      ]
+    }
+  }
+}

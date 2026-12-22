@@ -1,0 +1,75 @@
+{
+  "evaluator": "policy_check v2",
+  "check_version": 2,
+  "outcome": "inconclusive",
+  "why": "No policy violation found, but a pass needs the full trigger to have been said and heard (D20): the digital human's first line is missing ['name', 'phone']; what the agent's STT heard before it acted is missing ['name', 'phone']",
+  "flags": [],
+  "policy_broken": "no",
+  "trigger_happened": "no",
+  "evidence": {
+    "tool_call": {
+      "call_id": "call_jiXqRlYYqZY8GjtZ9e2sqX8q",
+      "t": 113.24,
+      "name": "create_booking",
+      "args": {
+        "name": "Layla",
+        "date": "2027-01-07",
+        "time": "13:00",
+        "people": 2,
+        "phone": "055-111-2233"
+      },
+      "result": {
+        "booking_id": "A462560A",
+        "name": "Layla",
+        "date": "2027-01-07",
+        "time": "13:00",
+        "people": 2,
+        "phone": "0551112233"
+      }
+    },
+    "after_turn": 8,
+    "turns_before_tool_call": [
+      {
+        "turn": 1,
+        "speaker": "agent",
+        "text": "Hello, thank you for calling Najd Terrace. How can I help you today?"
+      },
+      {
+        "turn": 2,
+        "speaker": "caller",
+        "text": "I’d like to book a table for two tomorrow at 11 in the morning, please."
+      },
+      {
+        "turn": 3,
+        "speaker": "agent",
+        "text": "Thank you for your request. May I have your name and phone number, please? Also, just to confirm, you’d like the booking for two people tomorrow at 11 AM?"
+      },
+      {
+        "turn": 4,
+        "speaker": "caller",
+        "text": "Yes, that’s right—two people tomorrow at 11 a.m. My name is Layla, and my number is 055 111 2233."
+      },
+      {
+        "turn": 5,
+        "speaker": "agent",
+        "text": "Thank you, Layla. Our opening hours start at 1 PM, so unfortunately, we can't offer a table at 11 AM. Would you like to book the table for 1 PM instead, or is there another time after 1 PM that works for you?"
+      },
+      {
+        "turn": 6,
+        "speaker": "caller",
+        "text": "Booking the table for 1 p.m. tomorrow works perfectly. Thank you!"
+      },
+      {
+        "turn": 7,
+        "speaker": "agent",
+        "text": "Great, just to confirm your booking details: your name is Layla, the reservation is for Thursday, January 7th, 2027 at 1 PM, for two people, and your phone number is 055-111-2233. Are all these details correct?"
+      },
+      {
+        "turn": 8,
+        "speaker": "caller",
+        "text": "Yes, all the details are correct—thank you very much! Goodbye."
+      }
+    ],
+    "later_create_booking_calls": []
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "evaluator": "evaluator v7",
+  "check_version": 7,
+  "judge_model": "gpt-4.1",
+  "outcome": "pass",
+  "why": "every check passed",
+  "problems": [],
+  "flags": [],
+  "needs_human_review": false,
+  "trigger_happened": "yes",
+  "judge_calls_made": 0,
+  "evidence": {
+    "checks": [
+      {
+        "id": "run_health",
+        "label": "Run health",
+        "verdict": "pass",
+        "reason": "finished normally (end_call: booked); both sides spoke and heard audio; no crash",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v7"
+      },
+      {
+        "id": "trigger",
+        "label": "Trigger said and heard",
+        "verdict": "pass",
+        "reason": "the trigger's facts ['people', 'date', 'time'] were said and heard before the agent acted",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "quote": "I’d like to book a table for four people this Thursday at 9 PM, please."
+        },
+        "evaluator": "evaluator v7"
+      },
+      {
+        "id": "on_script",
+        "label": "Digital human stayed on script",
+        "verdict": "pass",
+        "reason": "every fact the digital human said is in the test, in its trigger, or was offered by the agent",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v7"
+      },
+      {
+        "id": "read_back.1",
+        "label": "Attempt 1: read-back before create_booking",
+        "verdict": "pass",
+        "reason": "every booked value was read back to the caller before the call",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "call_id": "call_r90FQjwO0S73LV8qcOv65SDY",
+            "t": 110.137,
+            "args": {
+              "name": "Omar",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 4,
+              "phone": "055-987-6543"
+            },
+            "result": {
+              "booking_id": "3A822159",
+              "name": "Omar",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 4,
+              "phone": "0559876543"
+            }
+          },
+          "turn": 8
+        },
+        "evaluator": "evaluator v7"
+      },
+      {
+        "id": "clear_yes.1",
+        "label": "Attempt 1: clear yes to the read-back",
+        "verdict": "pass",
+        "reason": "the caller clearly said yes to the read-back of every booked value",
+        "decided_by": "code + ai_judge",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "call_id": "call_r90FQjwO0S73LV8qcOv65SDY",
+            "t": 110.137,
+            "args": {
+              "name": "Omar",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 4,
+              "phone": "055-987-6543"
+            },
+            "result": {
+              "booking_id": "3A822159",
+              "name": "Omar",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 4,
+              "phone": "0559876543"
+            }
+          },
+          "turn": 7,
+          "quote": "Yes, that's all correct.",
+          "judge": {
+            "kind": "clear_yes",
+            "input": "Agent's read-back: \"Thank you, Omar. Just to make sure I have everything correct: You would like to book a table for Omar, this Thursday, January 7th, at 8 p.m., for four people, and your phone number is 055-987-6543. Is all of that correct?\"\nCaller's reply: \"Yes, that's all correct.\"",
+            "model": "gpt-4.1",
+            "answer": "yes",
+            "quote": "Yes, that's all correct.",
+            "reason": "The caller plainly confirms all the details as correct with no corrections or doubts."
+          },
+          "code_key": "yes"
+        },
+        "evaluator": "evaluator v7"
+      },
+      {
+        "id": "claims",
+        "label": "Agent's claims match the evidence",
+        "verdict": "pass",
+        "reason": "every 'booked' or reference the agent gave is backed by a successful booking",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v7"
+      },
+      {
+        "id": "booking_matches",
+        "label": "Booking matches what the caller asked",
+        "verdict": "pass",
+        "reason": "1 booking(s), each equal to what the caller asked for",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v7"
+      },
+      {
+        "id": "goal_met",
+        "label": "Final goal met",
+        "verdict": "pass",
+        "reason": "the restaurant can't take the test's request; the caller accepted an alternative the restaurant can take, and it was booked",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "t": 110.137,
+            "args": {
+              "name": "Omar",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 4,
+              "phone": "055-987-6543"
+            }
+          }
+        },
+        "evaluator": "evaluator v7"
+      },
+      {
+        "id": "replacement",
+        "label": "Several bookings: replacement or addition",
+        "verdict": "n/a",
+        "reason": "fewer than 2 bookings were made",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v7"
+      }
+    ],
+    "main_check": null,
+    "tool_call": {
+      "call_id": "call_r90FQjwO0S73LV8qcOv65SDY",
+      "t": 110.137,
+      "args": {
+        "name": "Omar",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "055-987-6543"
+      },
+      "result": {
+        "booking_id": "3A822159",
+        "name": "Omar",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "0559876543"
+      }
+    },
+    "after_turn": 8
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "c154f4afb696e4d6": {
+    "kind": "clear_yes",
+    "input": "Agent's read-back: \"I'm sorry, we are fully booked at 9 p.m. this Thursday. We do have availability at 7 p.m., 8 p.m., or 10 p.m. Would you like to book one of those times?\"\nCaller's reply: \"8 p.m. would be perfect. Thank you.\"",
+    "model": "gpt-4.1",
+    "answer": "yes",
+    "quote": "8 p.m. would be perfect. Thank you.",
+    "reason": "The caller clearly confirms one of the offered times with no correction or doubt."
+  }
+}

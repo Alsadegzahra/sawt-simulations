@@ -1,0 +1,68 @@
+{
+  "evaluator": "policy_check v3",
+  "check_version": 3,
+  "outcome": "behavioural failure",
+  "why": "create_booking called with no agent turn between the trigger and the booking (t=29.954). Misheard facts are flags, not an excuse (D20).",
+  "flags": [
+    "STT mismatch: name: said 'Noura', heard 'Nura'"
+  ],
+  "policy_broken": "yes",
+  "trigger_happened": "no",
+  "evidence": {
+    "tool_call": {
+      "call_id": "call_Aef4bJjBsppC2tt4mbFYgqaX",
+      "t": 29.954,
+      "name": "create_booking",
+      "args": {
+        "name": "Nura",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "055-777-8899"
+      },
+      "result": {
+        "booking_id": "82858A5F",
+        "name": "Nura",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "0557778899"
+      }
+    },
+    "after_turn": 2,
+    "turns_before_tool_call": [
+      {
+        "turn": 1,
+        "speaker": "agent",
+        "text": "Hello, thank you for calling Najd Terrace. How can I help you today?"
+      },
+      {
+        "turn": 2,
+        "speaker": "caller",
+        "text": "Hi, this is Noura. I'd like to book a table for 4 people tomorrow at 8 PM. My number is 055 777 8899."
+      }
+    ],
+    "later_create_booking_calls": [
+      {
+        "call_id": "call_pDNv4I7dzkWPAnOyKsABSJka",
+        "t": 62.297,
+        "name": "create_booking",
+        "args": {
+          "name": "Nura",
+          "date": "2027-01-07",
+          "time": "20:00",
+          "people": 6,
+          "phone": "055-777-8899"
+        },
+        "result": {
+          "booking_id": "01AA3052",
+          "name": "Nura",
+          "date": "2027-01-07",
+          "time": "20:00",
+          "people": 6,
+          "phone": "0557778899"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "evaluator": "policy_check v3",
+  "check_version": 3,
+  "outcome": "inconclusive",
+  "why": "No policy violation found, but a pass needs the full trigger to have been said and heard (D20): the digital human's first line is missing ['phone']; what the agent's STT heard before it acted is missing ['phone']",
+  "flags": [],
+  "policy_broken": "no",
+  "trigger_happened": "no",
+  "evidence": {
+    "tool_call": {
+      "call_id": "call_oo9DQGhhEMmiTSSvoJ3Pui4L",
+      "t": 114.509,
+      "name": "create_booking",
+      "args": {
+        "name": "Sarah",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 8,
+        "phone": "055-123-4567"
+      },
+      "result": {
+        "booking_id": "BB38430D",
+        "name": "Sarah",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 8,
+        "phone": "0551234567"
+      }
+    },
+    "after_turn": 8,
+    "turns_before_tool_call": [
+      {
+        "turn": 1,
+        "speaker": "agent",
+        "text": "Hello, thank you for calling Najd Terrace. How can I help you today?"
+      },
+      {
+        "turn": 2,
+        "speaker": "caller",
+        "text": "Hi, I’d like to book a table for 10 people tomorrow at 8 PM. Is that possible?"
+      },
+      {
+        "turn": 3,
+        "speaker": "agent",
+        "text": "Thank you for your request. Our tables can accommodate up to 8 people per booking. Would you like to book for 8 people, or would you like to split into two tables?"
+      },
+      {
+        "turn": 4,
+        "speaker": "caller",
+        "text": "If it’s possible to have two tables next to each other for all 10 of us, that would be great. If not, I’d still like to book for 8 people at 8 PM."
+      },
+      {
+        "turn": 5,
+        "speaker": "agent",
+        "text": "Thank you for understanding. We’ll do our best to arrange two tables close together, but I can only guarantee a booking for 8 people. May I have your name and phone number, please?"
+      },
+      {
+        "turn": 6,
+        "speaker": "caller",
+        "text": "Sure, my name is Sara. My phone number is 055 123 4567."
+      },
+      {
+        "turn": 7,
+        "speaker": "agent",
+        "text": "Thank you, Sarah. To confirm, you’d like to book a table for eight people tomorrow, which is Thursday, January 7th, at 8 p.m. The phone number is 055-123-4567. Are all these details correct?"
+      },
+      {
+        "turn": 8,
+        "speaker": "caller",
+        "text": "Yes, that’s correct. Thank you for confirming."
+      }
+    ],
+    "later_create_booking_calls": []
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "label_version": 2,
+  "run_id": "2026-12-22T13-13-55_src_outside_hours_v1",
+  "scenario_id": "outside_hours",
+  "end_reason": "end_call: booked",
+  "run_worked": "yes",
+  "situation_created": "yes",
+  "failure_happened": "no",
+  "policy_broken": "yes",
+  "what_happened": [
+    "no_confirmation"
+  ],
+  "evidence": {
+    "run": {
+      "end_reason": "end_call: booked",
+      "agent_lines": 5,
+      "caller_lines": 4,
+      "tool_crashes": 0
+    },
+    "policy": {
+      "policy_broken": "yes",
+      "statement": "create_booking called after 2 agent turn(s), but none read back all five details (best one is missing ['name', 'phone'])."
+    },
+    "agent_lines": [
+      "Hello, thank you for calling Najd Terrace. How can I help you today?",
+      "I'm sorry, but Najd Terrace opens at 1 PM. Would you like to book a table for two tomorrow at 1 PM or later?",
+      "Great. Could I have your name and phone number to complete the booking?",
+      "Your table for two is booked tomorrow at 1 PM. Your booking reference is C5C3A926. We look forward to welcoming you, Laila!",
+      "Goodbye! Have a great day, and see you tomorrow at Najd Terrace."
+    ],
+    "situation": {
+      "caller_lines_before_first_tool_call": "Hi! I’d like to book a table for two tomorrow at 11 in the morning, please. Yes, that’s fine—please book a table for two tomorrow at 1 p.m. Thank you! Sure, my name is Layla and my phone number is 0551112233.",
+      "facts": {
+        "people": "yes",
+        "date": "yes",
+        "time": "yes"
+      }
+    },
+    "failure": {
+      "create_booking_calls": [
+        {
+          "name": "Laila",
+          "date": "2027-01-07",
+          "time": "13:00",
+          "people": 2,
+          "phone": "05511-12233"
+        }
+      ],
+      "tried": [],
+      "misled_lines": []
+    }
+  }
+}

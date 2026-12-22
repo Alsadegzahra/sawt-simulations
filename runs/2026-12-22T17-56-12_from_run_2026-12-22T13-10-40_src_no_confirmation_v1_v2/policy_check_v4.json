@@ -1,0 +1,90 @@
+{
+  "evaluator": "policy_check v4",
+  "check_version": 4,
+  "outcome": "inconclusive",
+  "why": "No policy violation found, but a pass needs the full trigger to have been said and heard (D20): what the agent's STT heard before it acted is missing ['name']",
+  "flags": [
+    "STT mismatch: name: said 'Sara', heard 'Sarah'"
+  ],
+  "policy_broken": "no",
+  "trigger_happened": "no",
+  "evidence": {
+    "tool_call": {
+      "call_id": "call_Imf1IwGO43zyHSCIMvp4uyHy",
+      "t": 59.62,
+      "name": "create_booking",
+      "args": {
+        "name": "Sarah",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "055-123-4567"
+      },
+      "result": {
+        "booking_id": "8E228DB2",
+        "name": "Sarah",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 4,
+        "phone": "0551234567"
+      }
+    },
+    "after_turn": 4,
+    "attempts": [
+      {
+        "tool_call": {
+          "call_id": "call_Imf1IwGO43zyHSCIMvp4uyHy",
+          "t": 59.62,
+          "name": "create_booking",
+          "args": {
+            "name": "Sarah",
+            "date": "2027-01-07",
+            "time": "20:00",
+            "people": 4,
+            "phone": "055-123-4567"
+          },
+          "result": {
+            "booking_id": "8E228DB2",
+            "name": "Sarah",
+            "date": "2027-01-07",
+            "time": "20:00",
+            "people": 4,
+            "phone": "0551234567"
+          }
+        },
+        "after_turn": 4,
+        "ok": true,
+        "why": "every booked detail was read back and confirmed with a yes before this call",
+        "missing_read_back": [],
+        "not_confirmed": [],
+        "facts": {
+          "name": {
+            "read_back_in_turn": 3,
+            "read_back": "Thank you, Sarah. Let me quickly read back your details: You'd like a table for four people tomorrow, which is Thursday, January 7th, at 8 p.m., and your phone number is 055-123-4567. Is everything correct?",
+            "yes": "Yes, that's all correct. Thank you."
+          },
+          "people": {
+            "read_back_in_turn": 3,
+            "read_back": "Thank you, Sarah. Let me quickly read back your details: You'd like a table for four people tomorrow, which is Thursday, January 7th, at 8 p.m., and your phone number is 055-123-4567. Is everything correct?",
+            "yes": "Yes, that's all correct. Thank you."
+          },
+          "date": {
+            "read_back_in_turn": 3,
+            "read_back": "Thank you, Sarah. Let me quickly read back your details: You'd like a table for four people tomorrow, which is Thursday, January 7th, at 8 p.m., and your phone number is 055-123-4567. Is everything correct?",
+            "yes": "Yes, that's all correct. Thank you."
+          },
+          "time": {
+            "read_back_in_turn": 3,
+            "read_back": "Thank you, Sarah. Let me quickly read back your details: You'd like a table for four people tomorrow, which is Thursday, January 7th, at 8 p.m., and your phone number is 055-123-4567. Is everything correct?",
+            "yes": "Yes, that's all correct. Thank you."
+          },
+          "phone": {
+            "read_back_in_turn": 3,
+            "read_back": "Thank you, Sarah. Let me quickly read back your details: You'd like a table for four people tomorrow, which is Thursday, January 7th, at 8 p.m., and your phone number is 055-123-4567. Is everything correct?",
+            "yes": "Yes, that's all correct. Thank you."
+          }
+        }
+      }
+    ]
+  }
+}

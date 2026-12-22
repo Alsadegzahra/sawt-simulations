@@ -235,7 +235,9 @@ async def simulate(test_path: Path, version: str, mode: str = "exact",
 
     recorder = RunRecorder(f"{test['id']}_{version}", {
         "mode": "simulation",
-        "test_file": str(test_path),
+        # repo-relative when inside the repo, so no local home path is saved (D80)
+        "test_file": (str(Path(test_path).resolve().relative_to(config.ROOT))
+                      if Path(test_path).resolve().is_relative_to(config.ROOT) else str(test_path)),
         "test_id": test["id"],
         "test_version": test["version"],
         "test_sha256": hashlib.sha256(test_path.read_bytes()).hexdigest(),

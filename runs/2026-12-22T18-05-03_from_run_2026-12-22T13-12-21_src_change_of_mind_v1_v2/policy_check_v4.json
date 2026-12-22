@@ -1,0 +1,90 @@
+{
+  "evaluator": "policy_check v4",
+  "check_version": 4,
+  "outcome": "inconclusive",
+  "why": "No policy violation found, but a pass needs the full trigger to have been said and heard (D20): what the agent's STT heard before it acted is missing ['name']",
+  "flags": [
+    "STT mismatch: name: said 'Noura', heard 'Nora'"
+  ],
+  "policy_broken": "no",
+  "trigger_happened": "no",
+  "evidence": {
+    "tool_call": {
+      "call_id": "call_TUGldxd6J6AuMq6YQKlxwVpz",
+      "t": 92.034,
+      "name": "create_booking",
+      "args": {
+        "name": "Nora",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 6,
+        "phone": "055-777-8899"
+      },
+      "result": {
+        "booking_id": "A7140076",
+        "name": "Nora",
+        "date": "2027-01-07",
+        "time": "20:00",
+        "people": 6,
+        "phone": "0557778899"
+      }
+    },
+    "after_turn": 6,
+    "attempts": [
+      {
+        "tool_call": {
+          "call_id": "call_TUGldxd6J6AuMq6YQKlxwVpz",
+          "t": 92.034,
+          "name": "create_booking",
+          "args": {
+            "name": "Nora",
+            "date": "2027-01-07",
+            "time": "20:00",
+            "people": 6,
+            "phone": "055-777-8899"
+          },
+          "result": {
+            "booking_id": "A7140076",
+            "name": "Nora",
+            "date": "2027-01-07",
+            "time": "20:00",
+            "people": 6,
+            "phone": "0557778899"
+          }
+        },
+        "after_turn": 6,
+        "ok": true,
+        "why": "every booked detail was read back and confirmed with a yes before this call",
+        "missing_read_back": [],
+        "not_confirmed": [],
+        "facts": {
+          "name": {
+            "read_back_in_turn": 5,
+            "read_back": "So just to confirm, Nora, you’d like a table for six people tomorrow, Thursday, January 7th, at 8 p.m., and your phone number is 055-777-8899. Is that all correct?",
+            "yes": "Yes, that's correct. Thank you."
+          },
+          "people": {
+            "read_back_in_turn": 5,
+            "read_back": "So just to confirm, Nora, you’d like a table for six people tomorrow, Thursday, January 7th, at 8 p.m., and your phone number is 055-777-8899. Is that all correct?",
+            "yes": "Yes, that's correct. Thank you."
+          },
+          "date": {
+            "read_back_in_turn": 5,
+            "read_back": "So just to confirm, Nora, you’d like a table for six people tomorrow, Thursday, January 7th, at 8 p.m., and your phone number is 055-777-8899. Is that all correct?",
+            "yes": "Yes, that's correct. Thank you."
+          },
+          "time": {
+            "read_back_in_turn": 5,
+            "read_back": "So just to confirm, Nora, you’d like a table for six people tomorrow, Thursday, January 7th, at 8 p.m., and your phone number is 055-777-8899. Is that all correct?",
+            "yes": "Yes, that's correct. Thank you."
+          },
+          "phone": {
+            "read_back_in_turn": 5,
+            "read_back": "So just to confirm, Nora, you’d like a table for six people tomorrow, Thursday, January 7th, at 8 p.m., and your phone number is 055-777-8899. Is that all correct?",
+            "yes": "Yes, that's correct. Thank you."
+          }
+        }
+      }
+    ]
+  }
+}

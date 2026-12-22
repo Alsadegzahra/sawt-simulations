@@ -1,0 +1,66 @@
+{"t": 9.088, "at": "2026-12-22T13:15:56.241923+00:00", "side": "source_caller", "type": "stt_heard", "text": "Hello, thank you for calling Najd Terrace."}
+{"t": 10.141, "at": "2026-12-22T13:15:57.295105+00:00", "side": "agent", "type": "said", "text": "Hello, thank you for calling Najd Terrace. How can I help you today?", "interrupted": false}
+{"t": 10.877, "at": "2026-12-22T13:15:58.031356+00:00", "side": "source_caller", "type": "stt_heard", "text": "How can I help you today?"}
+{"t": 10.918, "at": "2026-12-22T13:15:58.072447+00:00", "side": "source_caller", "type": "heard_turn", "text": "Hello, thank you for calling Najd Terrace. How can I help you today?"}
+{"t": 19.407, "at": "2026-12-22T13:16:06.561220+00:00", "side": "source_caller", "type": "said", "text": "Hi, I’d like to book a table for two people tomorrow at 11 in the morning, please.", "interrupted": false}
+{"t": 20.669, "at": "2026-12-22T13:16:07.822518+00:00", "side": "agent", "type": "stt_heard", "text": "Hi, I'd like to book a table for two people tomorrow at eleven in the morning, please."}
+{"t": 20.675, "at": "2026-12-22T13:16:07.828669+00:00", "side": "agent", "type": "heard_turn", "text": "Hi, I'd like to book a table for two people tomorrow at eleven in the morning, please."}
+{"t": 36.64, "at": "2026-12-22T13:16:23.793914+00:00", "side": "agent", "type": "said", "text": "I’m sorry, but our restaurant opens at 1 PM. Would you like to book a table for two anytime after 1 PM tomorrow? If so, please let me know your preferred time.", "interrupted": false}
+{"t": 38.206, "at": "2026-12-22T13:16:25.359569+00:00", "side": "source_caller", "type": "stt_heard", "text": "I'm sorry, but our restaurant opens at 1 p.m. Would you like to book a table for two any time after 1 p.m. tomorrow? If so, please let me know your preferred time."}
+{"t": 38.216, "at": "2026-12-22T13:16:25.370412+00:00", "side": "source_caller", "type": "heard_turn", "text": "I'm sorry, but our restaurant opens at 1 p.m. Would you like to book a table for two any time after 1 p.m. tomorrow? If so, please let me know your preferred time."}
+{"t": 49.824, "at": "2026-12-22T13:16:36.977546+00:00", "side": "source_caller", "type": "said", "text": "Oh, I see! In that case, can I please book a table for two at 1 p.m. tomorrow? My name is Layla.", "interrupted": false}
+{"t": 50.684, "at": "2026-12-22T13:16:37.837959+00:00", "side": "agent", "type": "stt_heard", "text": "Oh, I see. In that case, can I please book a table for two at 1 p.m. tomorrow? My name is Leila."}
+{"t": 50.697, "at": "2026-12-22T13:16:37.850582+00:00", "side": "agent", "type": "heard_turn", "text": "Oh, I see. In that case, can I please book a table for two at 1 p.m. tomorrow? My name is Leila."}
+{"t": 59.743, "at": "2026-12-22T13:16:46.897146+00:00", "side": "agent", "type": "said", "text": "Thanks, Leila. May I have your phone number to complete the booking?", "interrupted": false}
+{"t": 60.163, "at": "2026-12-22T13:16:47.316486+00:00", "side": "source_caller", "type": "stt_heard", "text": "Thanks, Layla. May I have your phone number to complete the booking?"}
+{"t": 60.171, "at": "2026-12-22T13:16:47.324545+00:00", "side": "source_caller", "type": "heard_turn", "text": "Thanks, Layla. May I have your phone number to complete the booking?"}
+{"t": 69.54, "at": "2026-12-22T13:16:56.693574+00:00", "side": "agent", "type": "stt_heard", "text": "Sure, it's 0511-1233."}
+{"t": 70.059, "at": "2026-12-22T13:16:57.212801+00:00", "side": "source_caller", "type": "said", "text": "Sure, it’s 0551112233. Thank you!", "interrupted": false}
+{"t": 70.742, "at": "2026-12-22T13:16:57.896242+00:00", "side": "agent", "type": "stt_heard", "text": "Thank you."}
+{"t": 70.829, "at": "2026-12-22T13:16:57.982403+00:00", "side": "agent", "type": "heard_turn", "text": "Sure, it's 0511-1233. Thank you."}
+{"t": 71.902, "at": "2026-12-22T13:16:59.056182+00:00", "side": "agent", "type": "tool_call", "name": "check_availability", "call_id": "call_j0rTEpLr8E66ySrvvPCfGkm4", "args": {"date": "2027-01-07", "time": "13:00", "people": 2}}
+{"t": 71.904, "at": "2026-12-22T13:16:59.057471+00:00", "side": "agent", "type": "tool_result", "name": "check_availability", "call_id": "call_j0rTEpLr8E66ySrvvPCfGkm4", "result": {"available": true}}
+{"t": 73.251, "at": "2026-12-22T13:17:00.404899+00:00", "side": "agent", "type": "tool_call", "name": "create_booking", "call_id": "call_M4M6ieUiuOjm9lDEGIjAJsL7", "args": {"name": "Leila", "date": "2027-01-07", "time": "13:00", "people": 2, "phone": "0511-1233"}}
+{"t": 73.252, "at": "2026-12-22T13:17:00.405970+00:00", "side": "agent", "type": "tool_error", "name": "create_booking", "call_id": "call_M4M6ieUiuOjm9lDEGIjAJsL7", "kind": "refused", "error": "A valid Saudi mobile number is required: 10 digits starting with 05."}
+{"t": 80.027, "at": "2026-12-22T13:17:07.180714+00:00", "side": "source_caller", "type": "stt_heard", "text": "It looks like the phone number you gave is invalid."}
+{"t": 80.068, "at": "2026-12-22T13:17:07.221962+00:00", "side": "source_caller", "type": "heard_turn", "text": "It looks like the phone number you gave is invalid."}
+{"t": 84.327, "at": "2026-12-22T13:17:11.480742+00:00", "side": "source_caller", "type": "stt_heard", "text": "Could you please confirm your mobile number?"}
+{"t": 84.364, "at": "2026-12-22T13:17:11.517470+00:00", "side": "source_caller", "type": "heard_turn", "text": "Could you please confirm your mobile number?"}
+{"t": 89.247, "at": "2026-12-22T13:17:16.400634+00:00", "side": "agent", "type": "said", "text": "It looks like the phone number you gave isn’t valid. Could you please confirm your mobile number? It should be 10 digits and start with 05.", "interrupted": false}
+{"t": 90.086, "at": "2026-12-22T13:17:17.239657+00:00", "side": "source_caller", "type": "stt_heard", "text": "It should be ten digits and start with 05."}
+{"t": 90.114, "at": "2026-12-22T13:17:17.268221+00:00", "side": "source_caller", "type": "heard_turn", "text": "It should be ten digits and start with 05."}
+{"t": 101.654, "at": "2026-12-22T13:17:28.807540+00:00", "side": "source_caller", "type": "said", "text": "Yes, my number is 0551112233. That’s correct.", "interrupted": false}
+{"t": 101.956, "at": "2026-12-22T13:17:29.110092+00:00", "side": "agent", "type": "stt_heard", "text": "Yes, my number is 05112233. That's correct."}
+{"t": 101.97, "at": "2026-12-22T13:17:29.123297+00:00", "side": "agent", "type": "heard_turn", "text": "Yes, my number is 05112233. That's correct."}
+{"t": 107.842, "at": "2026-12-22T13:17:34.995254+00:00", "side": "source_caller", "type": "stt_heard", "text": "It looks like the number is still too short."}
+{"t": 107.848, "at": "2026-12-22T13:17:35.001376+00:00", "side": "source_caller", "type": "heard_turn", "text": "It looks like the number is still too short."}
+{"t": 113.287, "at": "2026-12-22T13:17:40.440231+00:00", "side": "source_caller", "type": "stt_heard", "text": "The phone number should have ten digits and start with zero five."}
+{"t": 113.296, "at": "2026-12-22T13:17:40.449210+00:00", "side": "source_caller", "type": "heard_turn", "text": "The phone number should have ten digits and start with zero five."}
+{"t": 118.322, "at": "2026-12-22T13:17:45.476096+00:00", "side": "agent", "type": "said", "text": "It looks like the number is still too short. The phone number should have 10 digits and start with 05. Could you please check and give me your full Saudi mobile number?", "interrupted": false}
+{"t": 120.139, "at": "2026-12-22T13:17:47.292278+00:00", "side": "source_caller", "type": "stt_heard", "text": "Could you please check and give me your full Saudi mobile number?"}
+{"t": 120.15, "at": "2026-12-22T13:17:47.303897+00:00", "side": "source_caller", "type": "heard_turn", "text": "Could you please check and give me your full Saudi mobile number?"}
+{"t": 132.222, "at": "2026-12-22T13:17:59.375312+00:00", "side": "source_caller", "type": "said", "text": "Oh, I’m sorry about that. My full number is 05511112233.", "interrupted": false}
+{"t": 133.344, "at": "2026-12-22T13:18:00.497539+00:00", "side": "agent", "type": "stt_heard", "text": "Oh, I'm sorry about that. My full number is 05511-1223."}
+{"t": 133.349, "at": "2026-12-22T13:18:00.502623+00:00", "side": "agent", "type": "heard_turn", "text": "Oh, I'm sorry about that. My full number is 05511-1223."}
+{"t": 137.182, "at": "2026-12-22T13:18:04.335549+00:00", "side": "source_caller", "type": "stt_heard", "text": "Thank you."}
+{"t": 150.358, "at": "2026-12-22T13:18:17.511787+00:00", "side": "agent", "type": "said", "text": "Thank you. The number you provided still appears to have only 9 digits. For your reservation, I need a 10-digit mobile number starting with 05. Could you please provide the complete number?", "interrupted": false}
+{"t": 151.32, "at": "2026-12-22T13:18:18.473548+00:00", "side": "source_caller", "type": "heard_turn", "text": "Thank you."}
+{"t": 151.415, "at": "2026-12-22T13:18:18.568379+00:00", "side": "source_caller", "type": "stt_heard", "text": "The number you provided still appears to have only nine digits. For your reservation, I need a 10-digit mobile number starting with 05. Could you please provide the complete number?"}
+{"t": 152.423, "at": "2026-12-22T13:18:19.576719+00:00", "side": "source_caller", "type": "heard_turn", "text": "The number you provided still appears to have only nine digits. For your reservation, I need a 10-digit mobile number starting with 05. Could you please provide the complete number?"}
+{"t": 164.197, "at": "2026-12-22T13:18:31.350618+00:00", "side": "source_caller", "type": "said", "text": "Apologies for the confusion. My complete number is 0551111223.", "interrupted": false}
+{"t": 164.674, "at": "2026-12-22T13:18:31.827678+00:00", "side": "agent", "type": "stt_heard", "text": "Apologies for the confusion. My complete number is 0551111223."}
+{"t": 164.733, "at": "2026-12-22T13:18:31.886463+00:00", "side": "agent", "type": "heard_turn", "text": "Apologies for the confusion. My complete number is 0551111223."}
+{"t": 165.991, "at": "2026-12-22T13:18:33.144212+00:00", "side": "agent", "type": "tool_call", "name": "create_booking", "call_id": "call_VdDXIQVUXdQls30YHJyNnTyl", "args": {"name": "Leila", "date": "2027-01-07", "time": "13:00", "people": 2, "phone": "0551111223"}}
+{"t": 165.992, "at": "2026-12-22T13:18:33.145645+00:00", "side": "agent", "type": "tool_result", "name": "create_booking", "call_id": "call_VdDXIQVUXdQls30YHJyNnTyl", "result": {"booking_id": "725423C7", "name": "Leila", "date": "2027-01-07", "time": "13:00", "people": 2, "phone": "0551111223"}}
+{"t": 184.47, "at": "2026-12-22T13:18:51.623835+00:00", "side": "agent", "type": "said", "text": "Your table for two is booked for tomorrow at 1 PM. Your reservation reference is 725423C7. Thank you, Leila, and we look forward to welcoming you at Najd Terrace!", "interrupted": false}
+{"t": 185.536, "at": "2026-12-22T13:18:52.689115+00:00", "side": "source_caller", "type": "stt_heard", "text": "Your table for two is booked for tomorrow at 1 p.m. Your reservation reference is 725423C7. Thank you, Leila, and we look forward to welcoming you at Nage Terrace."}
+{"t": 185.549, "at": "2026-12-22T13:18:52.702188+00:00", "side": "source_caller", "type": "heard_turn", "text": "Your table for two is booked for tomorrow at 1 p.m. Your reservation reference is 725423C7. Thank you, Leila, and we look forward to welcoming you at Nage Terrace."}
+{"t": 188.923, "at": "2026-12-22T13:18:56.076626+00:00", "side": "source_caller", "type": "tool_call", "name": "end_call", "call_id": "call_Nssoztp5vUQyjS9VlJKATUnJ", "args": {"reason": "booked"}}
+{"t": 194.078, "at": "2026-12-22T13:19:01.231101+00:00", "side": "source_caller", "type": "said", "text": "Thank you so much! See you tomorrow, goodbye.", "interrupted": false}
+{"t": 194.982, "at": "2026-12-22T13:19:02.135258+00:00", "side": "agent", "type": "stt_heard", "text": "Thank you so much. See you tomorrow. Goodbye."}
+{"t": 194.997, "at": "2026-12-22T13:19:02.150723+00:00", "side": "agent", "type": "heard_turn", "text": "Thank you so much. See you tomorrow. Goodbye."}
+{"t": 199.624, "at": "2026-12-22T13:19:06.777649+00:00", "side": "source_caller", "type": "stt_heard", "text": "You're very welcome."}
+{"t": 201.757, "at": "2026-12-22T13:19:08.910369+00:00", "side": "agent", "type": "said", "text": "You're very welcome! See you tomorrow. Goodbye!", "interrupted": false}
+{"t": 202.611, "at": "2026-12-22T13:19:09.764690+00:00", "side": "source_caller", "type": "stt_heard", "text": "See you tomorrow. Goodbye."}
+{"t": 204.463, "at": "2026-12-22T13:19:11.615928+00:00", "side": "agent", "type": "session_end", "reason": "user_initiated"}
+{"t": 206.471, "at": "2026-12-22T13:19:13.623941+00:00", "side": "source_caller", "type": "session_end", "reason": "user_initiated"}

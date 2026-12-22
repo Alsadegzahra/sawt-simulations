@@ -1,0 +1,10 @@
+{
+  "06ca80f2d525280b": {
+    "kind": "clear_yes",
+    "input": "Agent's read-back: \"Great, can I have your name to complete the booking for four people tomorrow at 8 p.m.?\"\nCaller's reply: \"Sure. It's Sarah.\"",
+    "model": "gpt-4.1",
+    "answer": "yes",
+    "quote": "Sure. It's Sarah.",
+    "reason": "The caller gives their name without correcting or questioning any of the booking details."
+  }
+}

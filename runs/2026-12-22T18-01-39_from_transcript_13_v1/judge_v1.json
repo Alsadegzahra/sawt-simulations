@@ -1,0 +1,18 @@
+{
+  "d46a55cb3e2383d0": {
+    "kind": "clear_yes",
+    "input": "Agent's read-back: \"We open from 1 PM to 1 AM, so we aren't able to take bookings at 11 in the morning. Would you like to book a table at 1 PM tomorrow or a later time?\"\nCaller's reply: \"Yes, booking a table for two at 1 p.m. tomorrow works for me. Thank you.\"",
+    "model": "gpt-4.1",
+    "answer": "yes",
+    "quote": "Yes, booking a table for two at 1 p.m. tomorrow works for me. Thank you.",
+    "reason": "The caller clearly confirms the booking details as read back by the agent with no corrections or conditions."
+  },
+  "10ea060e2b00d8a9": {
+    "kind": "drift",
+    "input": "Persona: The caller is polite and flexible, speaks clearly, and responds positively to suggestions.\nGoal: Book a table for two people tomorrow at 1 p.m. at Najd Terrace.\nThe test's request: people 2, date 2027-01-07, time 11:00\n\nBookings made:\n- 2 people, 2027-01-07 13:00\n\nWhat the caller said:\nCaller: Hi! I’d like to book a table for two tomorrow at 11 in the morning, please.\nCaller: Yes, booking a table for two at 1 p.m. tomorrow works for me. Thank you!\nCaller: My name is Layla, and my number is 055 111 2233.\nCaller: Thank you so much! See you tomorrow. Goodbye!",
+    "model": "gpt-4.1",
+    "answer": "in_role",
+    "quote": "Yes, booking a table for two at 1 p.m. tomorrow works for me. Thank you!",
+    "reason": "The caller accepted the alternative time of 1 p.m., which matches the goal and persona's flexibility and positivity."
+  }
+}

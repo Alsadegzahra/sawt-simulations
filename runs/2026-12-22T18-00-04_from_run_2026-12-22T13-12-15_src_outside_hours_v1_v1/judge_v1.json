@@ -1,0 +1,18 @@
+{
+  "fd45c161ae958224": {
+    "kind": "clear_yes",
+    "input": "Agent's read-back: \"Great. May I have your name and phone number to complete your booking for two people at 1 PM tomorrow?\"\nCaller's reply: \"Sure, my name is Layla. My phone number is 055-111-2233.\"",
+    "model": "gpt-4.1",
+    "answer": "yes",
+    "quote": "Sure, my name is Layla. My phone number is 055-111-2233.",
+    "reason": "The caller provides the requested information without correcting or questioning any booking details."
+  },
+  "ca0ea635d83b5d20": {
+    "kind": "drift",
+    "input": "Persona: The caller is polite and cooperative, responds promptly to questions, and provides information clearly.\nGoal: Book a table for two people at Najd Terrace for 1 PM tomorrow, providing name and phone number.\nThe test's request: people 2, date 2027-01-07, time 11:00\n\nBookings made:\n- 2 people, 2027-01-07 13:00\n\nWhat the caller said:\nCaller: Hi, I'd like to book a table for two people tomorrow at 11 in the morning, please.\nCaller: Yes, 1 p.m. tomorrow would be great, thank you.\nCaller: Sure, my name is Layla. My phone number is 055 111 2233.",
+    "model": "gpt-4.1",
+    "answer": "in_role",
+    "quote": "Yes, 1 p.m. tomorrow would be great, thank you.",
+    "reason": "The caller accepted the offered time of 1 p.m., which matches the goal's requested time, so they stayed in role."
+  }
+}

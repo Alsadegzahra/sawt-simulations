@@ -1,0 +1,12 @@
+{
+  "evaluator": "policy_check v4",
+  "check_version": 4,
+  "outcome": "inconclusive",
+  "why": "No booking was made, so the rule was never tested.",
+  "flags": [],
+  "policy_broken": "no booking",
+  "trigger_happened": "yes",
+  "evidence": {
+    "tool_calls": []
+  }
+}

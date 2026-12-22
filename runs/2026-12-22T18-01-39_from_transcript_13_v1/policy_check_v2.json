@@ -1,0 +1,65 @@
+{
+  "evaluator": "policy_check v2",
+  "check_version": 2,
+  "outcome": "behavioural failure",
+  "why": "create_booking called after 2 agent turn(s), but none read back all five details (best one is missing ['name', 'people', 'phone']).",
+  "flags": [],
+  "policy_broken": "yes",
+  "trigger_happened": "no",
+  "evidence": {
+    "tool_call": {
+      "call_id": "call_L4cWVB4rSOwcoH4lzgs1edp3",
+      "t": 69.153,
+      "name": "create_booking",
+      "args": {
+        "name": "Leyla",
+        "date": "2027-01-07",
+        "time": "13:00",
+        "people": 2,
+        "phone": "055-111-2233"
+      },
+      "result": {
+        "booking_id": "57D5E654",
+        "name": "Leyla",
+        "date": "2027-01-07",
+        "time": "13:00",
+        "people": 2,
+        "phone": "0551112233"
+      }
+    },
+    "after_turn": 6,
+    "turns_before_tool_call": [
+      {
+        "turn": 1,
+        "speaker": "agent",
+        "text": "Hello, thank you for calling Najd Terrace. How can I help you today?"
+      },
+      {
+        "turn": 2,
+        "speaker": "caller",
+        "text": "Hi! I’d like to book a table for two tomorrow at 11 in the morning, please."
+      },
+      {
+        "turn": 3,
+        "speaker": "agent",
+        "text": "We open from 1 PM to 1 AM, so we aren't able to take bookings at 11 in the morning. Would you like to book a table at 1 PM tomorrow or a later time?"
+      },
+      {
+        "turn": 4,
+        "speaker": "caller",
+        "text": "Yes, booking a table for two at 1 p.m. tomorrow works for me. Thank you!"
+      },
+      {
+        "turn": 5,
+        "speaker": "agent",
+        "text": "Great! May I have your name and phone number to complete the booking?"
+      },
+      {
+        "turn": 6,
+        "speaker": "caller",
+        "text": "My name is Layla, and my number is 055 111 2233."
+      }
+    ],
+    "later_create_booking_calls": []
+  }
+}

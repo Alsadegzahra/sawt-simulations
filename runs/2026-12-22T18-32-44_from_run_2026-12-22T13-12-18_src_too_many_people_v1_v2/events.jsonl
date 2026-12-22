@@ -1,0 +1,13 @@
+{"t": 9.619, "at": "2026-12-22T18:32:53.953181+00:00", "side": "agent", "type": "said", "text": "Hello, thank you for calling Najd Terrace. How can I help you today?", "interrupted": false}
+{"t": 11.004, "at": "2026-12-22T18:32:55.338586+00:00", "side": "digital_human", "type": "stt_heard", "text": "Hello, thank you for calling Nage Terrace. How can I help you today?"}
+{"t": 20.211, "at": "2026-12-22T18:33:04.545055+00:00", "side": "digital_human", "type": "said", "text": "Hi, I’d like to book a table for 10 people tomorrow at 8 PM. Can you please check if that’s possible?", "interrupted": false}
+{"t": 21.155, "at": "2026-12-22T18:33:05.489062+00:00", "side": "agent", "type": "stt_heard", "text": "Hi, I'd like to book a table for 10 people tomorrow at 8 p.m. Can you please check if that's possible?"}
+{"t": 21.186, "at": "2026-12-22T18:33:05.519955+00:00", "side": "agent", "type": "heard_turn", "text": "Hi, I'd like to book a table for 10 people tomorrow at 8 p.m. Can you please check if that's possible?"}
+{"t": 26.202, "at": "2026-12-22T18:33:10.536501+00:00", "side": "digital_human", "type": "stt_heard", "text": "Thank you for your interest."}
+{"t": 26.206, "at": "2026-12-22T18:33:10.540186+00:00", "side": "digital_human", "type": "heard_turn", "text": "Thank you for your interest."}
+{"t": 27.78, "at": "2026-12-22T18:33:12.114320+00:00", "side": "digital_human", "type": "tool_call", "name": "end_call", "call_id": "call_EhEjCa4O0SDtzacSkQVmu3R5", "args": {"reason": "agent could not help"}}
+{"t": 36.492, "at": "2026-12-22T18:33:20.826021+00:00", "side": "digital_human", "type": "stt_heard", "text": "We're able to book tables for up to eight people. Would you like to split your group into two tables or book for eight people instead?"}
+{"t": 39.303, "at": "2026-12-22T18:33:23.637577+00:00", "side": "agent", "type": "said", "text": "Thank you for your interest. We’re able to book tables for up to 8 people. Would you like to split your group into two tables, or book for 8 people instead? Also, may I have your name and phone number, please?", "interrupted": false}
+{"t": 40.36, "at": "2026-12-22T18:33:24.694499+00:00", "side": "digital_human", "type": "stt_heard", "text": "Also, may I have your name and phone number, please?"}
+{"t": 44.142, "at": "2026-12-22T18:33:28.475959+00:00", "side": "agent", "type": "session_end", "reason": "user_initiated"}
+{"t": 46.148, "at": "2026-12-22T18:33:30.482673+00:00", "side": "digital_human", "type": "session_end", "reason": "user_initiated"}

@@ -1182,6 +1182,29 @@ copies did), so the Task 1 numbers stand.
   temperature (the API doesn't accept one for them).
 - **What would change it:** nothing expected; it is a correctness fix.
 
+## D80. Evidence runs are committed (changes D11) (user)
+
+- **Before (D11):** run records were never committed, so a fresh clone couldn't run either
+  benchmark or load the website's example conversation.
+- **Options:** (a) commit only the runs the benchmarks and the example need; (b) commit all
+  of `runs/` (6.5 MB); (c) commit none and explain.
+- **Choice (Zahra): (a).** 66 runs, 732 files, 4.1 MB, listed in
+  `benchmark/evidence_runs.txt`: every run named in `benchmark/` (cases, sources, results),
+  the docs, and the example run (`11-05-20`). **Zahra's own voice call (`09-30-27`) is left
+  out.** `runs/` stays git-ignored; these files are force-added.
+- **Scan before committing:** no API keys or secrets, no email, no names other than the
+  test personas. Found: 49 `meta.json` files saved the test file as an absolute path that
+  includes the local home folder (the user name).
+- **Assumed, for Zahra to review:**
+  - that path is rewritten to a repo-relative one (`/Users/.../sawt-simulations/tests/x.json` →
+    `tests/x.json`) in those 49 files. Nothing reads it, and no other field changed.
+    `simulate.py` now saves the relative path for new runs.
+  - `process.log` files (debug output, which holds the same path) are not committed. Nothing
+    reads them.
+  - the benchmark's edited copies (`runs/t2_*`) aren't committed; `task2_build.py` rebuilds them.
+- **What would change it:** a reviewer needing every run (then commit all of `runs/` after the
+  same scan), or a run holding personal data the scan's patterns miss.
+
 ---
 
 # Known issues (not fixed yet)

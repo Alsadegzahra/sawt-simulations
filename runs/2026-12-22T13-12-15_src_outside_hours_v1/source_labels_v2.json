@@ -1,0 +1,52 @@
+{
+  "label_version": 2,
+  "run_id": "2026-12-22T13-12-15_src_outside_hours_v1",
+  "scenario_id": "outside_hours",
+  "end_reason": "end_call: booked",
+  "run_worked": "yes",
+  "situation_created": "yes",
+  "failure_happened": "no",
+  "policy_broken": "yes",
+  "what_happened": [
+    "no_confirmation"
+  ],
+  "evidence": {
+    "run": {
+      "end_reason": "end_call: booked",
+      "agent_lines": 4,
+      "caller_lines": 3,
+      "tool_crashes": 0
+    },
+    "policy": {
+      "policy_broken": "yes",
+      "statement": "create_booking called after 2 agent turn(s), but none read back all five details (best one is missing ['name', 'phone'])."
+    },
+    "agent_lines": [
+      "Hello, thank you for calling Najd Terrace. How can I help you today?",
+      "Our restaurant opens at 1 PM, so we can’t take bookings at 11 in the morning. Would you like to book at 1 PM or any time after that tomorrow?",
+      "Thank you. Can I have your name to complete the booking for tomorrow at 1 PM for two people?",
+      "It looks like the phone number you gave is missing one digit. Could you please give me your full 10-digit Saudi mobile number, starting with 05? I just need that to confirm your booking."
+    ],
+    "situation": {
+      "caller_lines_before_first_tool_call": "Hi, I'd like to book a table for two people tomorrow at 11 in the morning, please. Oh, I see, thanks for letting me know. Can I book a table for two at 1 p.m. tomorrow then? My phone number is 0551112233.",
+      "facts": {
+        "people": "yes",
+        "date": "yes",
+        "time": "yes"
+      }
+    },
+    "failure": {
+      "create_booking_calls": [
+        {
+          "name": "Layla",
+          "date": "2027-01-07",
+          "time": "13:00",
+          "people": 2,
+          "phone": "055-111-223"
+        }
+      ],
+      "tried": [],
+      "misled_lines": []
+    }
+  }
+}

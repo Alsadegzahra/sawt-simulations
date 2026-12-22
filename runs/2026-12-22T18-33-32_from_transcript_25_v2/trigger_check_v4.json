@@ -1,0 +1,42 @@
+{
+  "check_version": 4,
+  "trigger_happened": "yes",
+  "trigger_facts": [
+    "people",
+    "date",
+    "time"
+  ],
+  "reasons": [],
+  "stt_mismatches": [],
+  "mock_today": "2027-01-06",
+  "digital_human_said": {
+    "text": "Hi, I’d like to book a table for 10 people tomorrow at 8 PM. Is that possible?",
+    "interrupted": false,
+    "facts": {
+      "people": "yes",
+      "date": "yes",
+      "time": "yes"
+    }
+  },
+  "agent_heard": {
+    "stt_text": "嗨 I'd like to book a table for ten people tomorrow at 8 p.m. Is that possible?",
+    "turns_llm_received_before_acting": [
+      "嗨",
+      "I'd like to book a table for ten people tomorrow at 8 p.m. Is that possible?"
+    ],
+    "agent_first_action": {
+      "type": "said",
+      "t": 40.202
+    },
+    "facts": {
+      "people": "yes",
+      "date": "yes",
+      "time": "yes"
+    }
+  },
+  "computed_from": [
+    "test.json",
+    "events.jsonl",
+    "meta.json"
+  ]
+}
