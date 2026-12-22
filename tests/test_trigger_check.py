@@ -100,3 +100,15 @@ def test_saving_never_overwrites_and_keeps_old_results(tmp_path):
     trigger_check.result_file(run).write_text('{"kept": true}')
     assert trigger_check.check_and_save(run) == {"kept": True}
     assert (run / "trigger_check.json").read_text() == '{"old": "check version 1"}'
+
+
+def test_digital_human_says_phone_numbers_in_groups():
+    """D55: grouped for speech, and the trigger check still reads the same digits."""
+    import parse_facts as pf
+    from digital_human import build_instructions, group_phones
+    line = group_phones("Hi, I'm Sara, table for 4 tomorrow at 8 PM, my number is 0551234567.")
+    assert "055 123 4567" in line and pf.parse_phones(line) == ["0551234567"]
+    assert group_phones("call 0551112233 or 12345") == "call 055 111 2233 or 12345"
+    test = {"persona": "p", "goal": "g", "trigger": {"first_line": line},
+            "facts": {"phone": {"value": "0551234567"}}}
+    assert "- phone: 055 123 4567" in build_instructions(test)

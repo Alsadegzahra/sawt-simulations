@@ -9,6 +9,7 @@ a caller who knows the rule might nudge the agent ("aren't you going to read it 
 the test would no longer measure the agent on its own.
 """
 
+import re
 from typing import Callable
 
 from livekit.agents import Agent, RunContext, function_tool
@@ -17,9 +18,19 @@ from livekit.agents.llm import ChatContext, ChatMessage, StopResponse
 from recorder import SideLog
 
 
+PHONE = re.compile(r"\b(05\d)(\d{3})(\d{4})\b")
+
+
+def group_phones(text: str) -> str:
+    """Say Saudi mobile numbers in groups, "055 123 4567" (D55): speech-to-text mishears long
+    runs of digits, especially repeated ones. Only the test caller changes; the agent doesn't."""
+    return PHONE.sub(r"\1 \2 \3", text)
+
+
 def build_instructions(test: dict, first_line: str | None = None) -> str:
     first_line = first_line or test["trigger"]["first_line"]
-    facts = "\n".join(f"- {key}: {fact['value']}" for key, fact in test["facts"].items())
+    facts = "\n".join(f"- {key}: {group_phones(str(fact['value']))}"
+                      for key, fact in test["facts"].items())
     return f"""You are role-playing a CALLER phoning a restaurant's booking line. The other voice
 is the restaurant's assistant. You are not the assistant: never offer to book, check or
 confirm anything on the restaurant's behalf.
@@ -37,6 +48,7 @@ Don't repeat it unless the assistant asks you to.
 
 How to talk:
 - You are on the phone. Reply in one or two short, natural sentences. No lists or symbols.
+- When you say a phone number, say it in groups with pauses, like "055 123 4567".
 - Answer what the assistant asks. If it asks for something not in your facts, say that's all
   you have (for example "Just Sara is fine").
 - Don't explain how the assistant should do its job, and never mention tests or instructions.
@@ -51,19 +63,27 @@ class DigitalHuman(Agent):
         super().__init__(instructions=build_instructions(test, first_line))
         self.trigger = first_line  # exact trigger, or the chosen approved variant (D34)
         self.trigger_sent = False
+        self.trigger_done = False  # until the trigger has played, the LLM never replies
         self.call_ended = False  # after end_call it never speaks again (DECISIONS.md D26)
         self.log = log
         self.on_end_call = on_end_call
         self.logged_call_ids: set[str] = set()
 
+    async def say_trigger(self) -> None:
+        """Called by simulate.py once the agent's whole greeting has played (D56). Says the
+        trigger word for word; it is added to the chat history as the caller's line."""
+        if self.trigger_sent:
+            return
+        self.trigger_sent = True
+        await self.session.say(self.trigger).wait_for_playout()
+        self.trigger_done = True
+
     async def on_user_turn_completed(self, turn_ctx: ChatContext, new_message: ChatMessage) -> None:
         if self.call_ended:  # hung up: hear the agent, never reply
             raise StopResponse()
-        # The first time the agent finishes speaking (its greeting), say the trigger word for
-        # word instead of letting the LLM reply.
-        if not self.trigger_sent:
-            self.trigger_sent = True
-            self.session.say(self.trigger)  # added to the chat history as the caller's line
+        # Before and during the trigger, the LLM never replies. The caller's STT can split the
+        # greeting into two turns; replying to the first part used to replace the trigger.
+        if not self.trigger_done:
             raise StopResponse()
 
     @function_tool()

@@ -33,7 +33,7 @@ import policy_check
 import trigger_check
 import voice
 from agent import BookingAgent, agent_settings
-from digital_human import DigitalHuman, build_instructions
+from digital_human import group_phones, DigitalHuman, build_instructions
 from recorder import RunRecorder
 
 AGENT_ID = "agent-under-test"
@@ -102,6 +102,9 @@ def choose_first_line(test: dict, mode: str, variant_id: str | None) -> tuple[st
     if variant_id not in variants:
         raise SystemExit(f"--variant must be one of {sorted(variants)}")
     return variants[variant_id], variant_id
+
+
+TRIGGER_PAUSE_S = 1.0  # D56: pause between the end of the greeting and the trigger
 
 
 async def run_call(recorder: RunRecorder, version: str, make_caller, caller_side: str,
@@ -174,7 +177,11 @@ async def run_call(recorder: RunRecorder, version: str, make_caller, caller_side
 
         caller_listening = await wait_until_subscribed(caller_room, AGENT_ID)
         recorder.update_meta(caller_listening_before_greeting=caller_listening)
-        agent_session.say(config.GREETING)
+        greeting = agent_session.say(config.GREETING)
+        if hasattr(dh, "say_trigger"):  # the digital human speaks only after the whole greeting
+            await greeting.wait_for_playout()
+            await asyncio.sleep(TRIGGER_PAUSE_S)  # let the last words reach the caller
+            asyncio.create_task(dh.say_trigger())
 
         try:
             reason = await asyncio.wait_for(stopped, timeout=stop_rule["time_limit_s"])
@@ -219,6 +226,7 @@ async def simulate(test_path: Path, version: str, mode: str = "exact",
     test = json.loads(test_path.read_text())
     stop_rule = test["stop_rule"]
     first_line, variant_id = choose_first_line(test, mode, variant_id)
+    first_line = group_phones(first_line)  # D55: the caller says phone numbers in groups
     starting = test.get("starting_data")
     if starting:  # the test's own mock date (D34); one simulation per process
         config.MOCK_TODAY = date.fromisoformat(starting["mock_today"])
@@ -238,6 +246,7 @@ async def simulate(test_path: Path, version: str, mode: str = "exact",
         "digital_human": {
             "first_line": first_line,
             "instructions": build_instructions(test, first_line),
+            "phone_numbers_in_groups": True,  # D55
             **voice.voice_settings(config.DH_TTS_VOICE),
         },
         "stop_rule": stop_rule,

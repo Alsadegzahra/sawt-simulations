@@ -643,6 +643,32 @@ list them here.
 12. **Label v3 "double booking avoided by chance"** = a create_booking refused for the phone
     number, followed by a successful booking with a different party size, date or time.
 
+## D55. Repeated-digit mishearing: the digital human says phone numbers in groups
+
+- **Options:** (1) the digital human says phone numbers in groups ("055 123 4567");
+  (2) give the agent's speech-to-text a prompt hint about Saudi mobile numbers.
+- **Choice (user):** (1). The trigger line is spoken with the phone grouped (the test itself
+  is unchanged; the spoken text is saved as `trigger_text`), the facts in the digital human's
+  instructions show the grouped number, and it is told to say phone numbers in groups.
+  meta.json records `phone_numbers_in_groups: true`.
+- **Why (user):** it changes only the test caller, so agent versions stay comparable.
+- **Limitation:** real callers may rattle the digits off.
+- **Would change my mind / next:** option 2 is a future agent change, to be tested as a new
+  agent version through the product.
+- **First check:** in 3 live runs since, the agent's STT heard "055 123 4567" as
+  "055-123-4567" every time.
+
+## D56. The digital human says the trigger only after the agent's whole greeting (assumed, for Zahra to review)
+
+- **What went wrong:** in run `…14-00-57…_v1` the digital human's STT split the greeting into
+  two turns. The trigger was said after the first part, cut off when the greeting went on,
+  and its LLM then made up a different first line with no name or phone. The trigger never
+  happened (the same split was logged as a known issue before, with no effect until now).
+- **Fix (simplest option that follows D18):** simulate.py waits until the greeting has played,
+  pauses 1 s, then has the digital human say the trigger. Until the trigger has played, the
+  digital human's LLM never replies. The benchmark's source caller is unchanged.
+- **Check:** the next v1 and v2 runs both had "trigger happened: yes".
+
 ---
 
 # Known issues (not fixed yet)
@@ -651,14 +677,14 @@ list them here.
   finishing the trigger line and the end of the agent's read-back. Not investigated yet (likely
   LLM + TTS time for a long sentence; note `said` is logged when speech ends).
 - **Digital human missed part of the greeting:** its STT heard the whole greeting in two
-  finals, but its LLM received only "How can I help you today?" as the turn. No effect so far;
-  cause unknown.
+  finals, but its LLM received only "How can I help you today?" as the turn. In run
+  `…14-00-57…` this replaced the trigger; fixed by D56 (the trigger now waits for the whole
+  greeting). The split itself still happens.
 - **Repeated or long digit runs misheard (3 times so far):** the STT drops or merges digits in
   phone numbers: "0551112233" heard as "0511-1233" (benchmark `…13-15-47…`, which then hit the
   time limit while the source caller invented new numbers); "0557778899" heard as
   "055-778-899" and "055 778899" (change of mind `…13-12-21…`, `…13-15-53…`); "0551234567"
   heard as "051234567" (simulation `…13-29-21…`). The agent's 10-digit check catches the short
-  ones, but it costs turns, and a wrong 10-digit number would be booked. Two options to reduce
-  it are pending the user's choice: (a) the digital human says phone numbers in groups
-  ("055 123 4567"); (b) give the agent's speech-to-text a prompt hint about Saudi mobile
-  numbers.
+  ones, but it costs turns, and a wrong 10-digit number would be booked. Reduced for the
+  digital human by D55 (phone numbers said in groups); an STT hint for the agent is a future
+  agent version.
