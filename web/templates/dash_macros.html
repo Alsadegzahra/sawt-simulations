@@ -1,0 +1,36 @@
+{% macro xn(num, qs, plain=false) -%}
+<a href="/numbers/{{ num.key | urlencode }}{{ qs }}" title="list these runs">{{ num.x }} of {{ num.n }}</a>{% if not plain and num.n %} <span class="muted">({{ '%.0f' % (num.ci[0] * 100) }}–{{ '%.0f' % (num.ci[1] * 100) }}%)</span>{% endif %}
+{%- endmacro %}
+{% macro filters(f, opts, action, tests) -%}
+<details class="filterbar small" {{ 'open' if f }}><summary>Filters{% if f %} ({{ f | length }} on: {% for k, v in f.items() %}{{ k }}={{ v }}{{ ', ' if not loop.last }}{% endfor %}){% else %} (none: all runs){% endif %}</summary>
+<form method="get" action="{{ action }}">
+{% for k, label in [('agent', 'agent version'), ('test', 'test'), ('test_version', 'test version'), ('mode', 'mode / variant'), ('outcome', 'outcome'), ('evaluator', 'evaluator')] %}
+<label>{{ label }} <select name="{{ k }}"><option value="">all</option>{% for o in opts[k] %}<option value="{{ o }}" {{ 'selected' if f.get(k) | string == o | string }}>{% if k == 'test' %}#{{ o }} {{ tests.get(o, {}).get('slug', '')[:30] }}{% else %}{{ o }}{% endif %}</option>{% endfor %}</select></label>
+{% endfor %}
+<label>from <input type="date" name="date_from" value="{{ f.get('date_from', '') }}"></label>
+<label>to <input type="date" name="date_to" value="{{ f.get('date_to', '') }}"></label>
+<button>Apply</button> <a href="{{ action }}">clear</a>
+</form></details>
+{%- endmacro %}
+{% macro rows_with_more(rows, n=5) -%}
+{# caller() renders one row #}
+{% for r in rows[:n] %}{{ caller(r) }}{% endfor %}
+{% if rows | length > n %}<tr><td colspan="9"><details><summary class="small">show all {{ rows | length }}</summary><table class="small">{% for r in rows[n:] %}{{ caller(r) }}{% endfor %}</table></details></td></tr>{% endif %}
+{%- endmacro %}
+{% macro bars(groups, qs, colours) -%}
+{# groups: {label: {segment: Num}} -> one horizontal stacked bar per label; every segment links #}
+{% set width = 520 %}
+<svg width="{{ width + 170 }}" height="{{ groups | length * 34 + 26 }}" role="img" aria-label="outcomes per version" class="chart">
+{% for label, segs in groups.items() %}{% set total = segs.values() | map(attribute='x') | sum %}{% set y = loop.index0 * 34 %}
+<text x="0" y="{{ y + 19 }}" font-size="13">{{ label }}</text>
+{% set ns = namespace(x=40) %}
+{% for name, num in segs.items() %}{% if num.x %}{% set w = (num.x / total * width) if total else 0 %}
+<a href="/numbers/{{ num.key | urlencode }}{{ qs }}"><rect x="{{ ns.x }}" y="{{ y + 4 }}" width="{{ w }}" height="22" fill="{{ colours[name] }}" stroke="#fff"><title>{{ label }}: {{ name }} {{ num.x }} of {{ total }}</title></rect>
+{% if w > 34 %}<text x="{{ ns.x + 5 }}" y="{{ y + 19 }}" font-size="12" fill="{{ '#fff' if name == 'behavioural failure' else '#1d1d1f' }}">{{ num.x }}</text>{% endif %}</a>
+{% set ns.x = ns.x + w %}{% endif %}{% endfor %}
+<text x="{{ width + 48 }}" y="{{ y + 19 }}" font-size="12" fill="#6b7280">{{ total }} runs</text>
+{% endfor %}
+{% set y = groups | length * 34 + 16 %}{% set ns2 = namespace(x=40) %}
+{% for name, c in colours.items() %}<rect x="{{ ns2.x }}" y="{{ y - 9 }}" width="10" height="10" fill="{{ c }}"/><text x="{{ ns2.x + 14 }}" y="{{ y }}" font-size="11" fill="#374151">{{ name }}</text>{% set ns2.x = ns2.x + 14 + name | length * 6.5 + 14 %}{% endfor %}
+</svg>
+{%- endmacro %}

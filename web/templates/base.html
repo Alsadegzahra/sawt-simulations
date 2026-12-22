@@ -67,7 +67,8 @@
   <a href="/" class="{{ 'on' if nav == 'tests' }}">Tests</a>
   <a href="/new" class="{{ 'on' if nav == 'new' }}">New test</a>
   <a href="/compare" class="{{ 'on' if nav == 'compare' }}">Compare versions</a>
-  <span class="soon" title="Comes with Task 2">System health (soon)</span>
+  <a href="/quality" class="{{ 'on' if nav == 'quality' }}">Agent quality</a>
+  <a href="/health" class="{{ 'on' if nav == 'health' }}">System health</a>
 </nav>
 <main>
 {% if error %}<div class="error">{{ error }}</div>{% endif %}

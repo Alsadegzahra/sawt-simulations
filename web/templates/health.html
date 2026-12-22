@@ -1,0 +1,59 @@
+{% extends "base.html" %}{% from "dash_macros.html" import xn, filters, rows_with_more %}
+{% block body %}
+<h1>Is the testing machine working?</h1>
+{{ filters(f, opts, '/health', tests) }}
+{% set c = h.cards %}
+{% set bad = c.execution.x or c.evaluator.x %}
+<div class="box banner {{ 'bad' if c.execution.x else 'warnbox' if c.not_exercised.x or c.evaluator.x or c.stt.x else '' }}">
+  <div style="font-size:18px"><strong>{% if c.execution.x %}Some runs broke{% elif c.not_exercised.x or c.evaluator.x %}Working, with problems to look at{% else %}Working{% endif %}</strong></div>
+  <div class="small">{{ c.execution.x }} execution failure(s), {{ c.not_exercised.x }} run(s) where the test situation didn't fully happen, {{ c.evaluator.x }} evaluator issue(s), {{ c.stt.x }} run(s) with a misheard fact, out of {{ c.execution.n }} runs.</div>
+</div>
+<div class="cards">
+{% for key, title in [('execution', 'Execution failures'), ('not_exercised', 'Tests not exercised'), ('evaluator', 'Evaluator issues'), ('stt', 'STT mismatches')] %}
+<div class="card"><div class="small muted">{{ title }}</div><div class="big {{ 'bad-num' if c[key].x }}">{{ xn(c[key], qs, true) }}</div><div class="small muted">runs</div></div>{% endfor %}
+</div>
+
+<h2>1. Run status by cause</h2>
+<table class="small"><tr><th>Status</th><th>Runs</th></tr>
+{% for o in h.outcomes %}{% if o.num.x %}<tr><td>{{ o.cause or 'not evaluated' }}</td><td>{{ xn(o.num, qs, true) }}</td></tr>{% endif %}{% endfor %}
+{% for o in h.causes %}<tr><td class="bad-num">execution failure: {{ o.cause }}</td><td>{{ xn(o.num, qs, true) }}</td></tr>{% endfor %}
+</table>
+
+<h2>2. Test validity: did the test situation happen?</h2>
+<table class="small"><tr><th>Check</th><th>pass</th><th>fail</th><th>?</th></tr>
+{% for v in h.validity %}<tr><td>{{ v.label }}</td><td>{{ xn(v['pass'], qs, true) }}</td><td class="{{ 'bad-num' if v['fail'].x }}">{{ xn(v['fail'], qs, true) }}</td><td class="{{ 'bad-num' if v['?'].x }}">{{ xn(v['?'], qs, true) }}</td></tr>{% endfor %}
+<tr><td>Caller ended up asking for something else (goal "test not exercised")</td><td colspan="3">{{ xn(h.goal_ne, qs, true) }}</td></tr>
+</table>
+
+<h2>3. Trigger not exercised over time</h2>
+{% set w = 60 %}
+<svg width="{{ h.over_time | length * (w + 14) + 40 }}" height="150" role="img" aria-label="share of runs where the test situation didn't fully happen, by hour" class="chart">
+<line x1="30" y1="110" x2="{{ h.over_time | length * (w + 14) + 30 }}" y2="110" stroke="#c9d1da"/>
+<text x="0" y="14" font-size="11" fill="#6b7280">100%</text><text x="8" y="112" font-size="11" fill="#6b7280">0%</text>
+{% for o in h.over_time %}{% set x = 36 + loop.index0 * (w + 14) %}{% set ht = (o.num.x / o.num.n * 100) if o.num.n else 0 %}
+<a href="/numbers/{{ o.num.key | urlencode }}{{ qs }}"><rect x="{{ x }}" y="{{ 110 - ht }}" width="{{ w }}" height="{{ ht if ht > 0 else 1 }}" fill="{{ '#e0a800' if o.num.x else '#c9d1da' }}"><title>{{ o.bucket }}:00 — {{ o.num.x }} of {{ o.num.n }}</title></rect>
+<text x="{{ x }}" y="{{ 104 - ht }}" font-size="11">{{ o.num.x }} of {{ o.num.n }}</text></a>
+<text x="{{ x }}" y="126" font-size="11" fill="#6b7280">{{ o.bucket[5:10] }}</text><text x="{{ x }}" y="140" font-size="11" fill="#6b7280">{{ o.bucket[11:13] }}:00</text>
+{% endfor %}</svg>
+
+<h2>4. STT mismatches (a fact the agent misheard), by field</h2>
+<table class="small"><tr><th>Field</th><th>Runs</th></tr>
+{% call(s) rows_with_more(h.stt) %}<tr><td>{{ s.field }}</td><td>{{ xn(s.num, qs, true) }}</td></tr>{% endcall %}
+{% if not h.stt %}<tr><td colspan="2" class="muted">none</td></tr>{% endif %}
+</table>
+
+<details class="box"><summary><strong>More detail</strong>: latency breakdown, retries, cost, evaluator health</summary>
+<h3>Latency breakdown (seconds)</h3>
+<table class="small"><tr><th>Part</th><th>p50</th><th>p95</th><th>Samples</th></tr>
+{% for p in h.breakdown %}<tr><td>{{ {'end_of_turn_delay': 'end of turn detected (after the caller stops)', 'transcription_delay': 'transcript ready', 'llm_node_ttft': 'LLM first token', 'tts_node_ttfb': 'TTS first audio', 'reply': 'whole reply gap'}[p.part] }}</td>
+<td>{{ '%.2f' % p.p50 if p.p50 is not none else '—' }}</td><td>{{ '%.2f' % p.p95 if p.p95 is not none else '—' }}</td><td>{{ p.n }}</td></tr>{% endfor %}
+</table>
+<p class="small muted">Recorded in {{ xn(h.lat_runs, qs, true) }} runs (since D74).</p>
+<h3>Retries</h3>
+<table class="small"><tr><td>Runs with more than one create_booking attempt</td><td>{{ xn(h.retries.attempts, qs, true) }}</td></tr>
+<tr><td>Runs with a refused or failed tool call</td><td>{{ xn(h.retries.tool_errors, qs, true) }}</td></tr></table>
+<h3>Cost per run (estimate)</h3>
+<p class="small">{% if h.cost.mean is not none %}mean US${{ '%.3f' % h.cost.mean }}, p95 US${{ '%.3f' % h.cost.p95 }}, total US${{ '%.2f' % h.cost.total }} over {{ xn(h.cost.n, qs, true) }} runs with recorded usage. Both voices' STT, LLM and TTS; the AI judge isn't included. Prices in config.PRICES (assumed).{% else %}Not recorded yet: model usage is saved for runs since D74.{% endif %}</p>
+{% include "trust.html" %}
+</details>
+{% endblock %}

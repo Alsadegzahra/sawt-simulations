@@ -37,6 +37,15 @@ def voice_settings(tts_voice: str) -> dict:
     }
 
 
+def _timing(item: ChatMessage) -> dict:
+    """LiveKit's per-turn timing (ChatMessage.metrics), or nothing if it isn't there."""
+    try:
+        m = {k: v for k, v in dict(item.metrics or {}).items() if isinstance(v, (int, float))}
+    except Exception:
+        return {}
+    return {"metrics": m} if m else {}
+
+
 def attach_recorder(session: AgentSession, log: SideLog, logged_call_ids: set[str]) -> None:
     """Log what this side's STT heard, what its LLM received, what it said, and tool calls.
 
@@ -54,10 +63,11 @@ def attach_recorder(session: AgentSession, log: SideLog, logged_call_ids: set[st
         item = ev.item
         if not isinstance(item, ChatMessage):
             return
+        timing = _timing(item)  # per-turn timing for the latency dashboards (D74)
         if item.role == "user":
-            log.log("heard_turn", text=item.text_content)
+            log.log("heard_turn", text=item.text_content, **timing)
         elif item.role == "assistant":
-            log.log("said", text=item.text_content, interrupted=item.interrupted)
+            log.log("said", text=item.text_content, interrupted=item.interrupted, **timing)
 
     @session.on("function_tools_executed")
     def _on_tools_executed(ev) -> None:
@@ -78,4 +88,9 @@ def attach_recorder(session: AgentSession, log: SideLog, logged_call_ids: set[st
 
     @session.on("close")
     def _on_close(ev) -> None:
+        try:  # model usage for the cost-per-run estimate (D74); never break the run for it
+            log.log("usage", usage=[u.model_dump() if hasattr(u, "model_dump") else vars(u)
+                                    for u in session.usage.model_usage])
+        except Exception as e:
+            log.log("usage", usage=[], error=f"{type(e).__name__}: {e}")
         log.log("session_end", reason=getattr(ev.reason, "value", str(ev.reason)))

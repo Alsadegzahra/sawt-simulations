@@ -1,0 +1,12 @@
+{% from "dash_macros.html" import xn %}{% set t = trust %}
+<h3>Can I trust the evaluator?</h3>
+<table class="small">
+<tr><td>Evaluator versions in these runs</td><td>{% for k, v in t.evaluators.items() %}{{ k or 'not evaluated' }}: {{ v }}{{ '; ' if not loop.last }}{% endfor %}{% if t.evaluators | length > 1 %} <span class="badge w-looks-worse">mixed</span>{% endif %}</td></tr>
+<tr><td>Agreement with human labels</td><td>{% if t.human %}{{ t.human.agree }} of {{ t.human.n }}{% else %}<span class="warn">not measured yet</span>: Zahra's human sheet (benchmark/results/human_sheet_v1.json) isn't scored{% endif %}</td></tr>
+<tr><td>Code and AI judge disagree (two keys)</td><td>{{ xn(t.two_key, qs) }} <span class="muted">of runs the judge looked at</span></td></tr>
+<tr><td>Judge unsure</td><td>{{ xn(t.unsure, qs) }}</td></tr>
+<tr><td>Broken judge answers (quote not found)</td><td>{{ xn(t.broken, qs) }}</td></tr>
+<tr><td>Evaluator errors (a check crashed)</td><td>{{ xn(t.errors, qs) }}</td></tr>
+<tr><td>Runs waiting for a human look</td><td>{{ xn(t.review, qs) }}</td></tr>
+<tr><td>Judge consistency (same question asked again)</td><td>{% if t.consistency %}{{ t.consistency.same }} of {{ t.consistency.n }} answers the same <span class="muted">({{ t.consistency.when }}, {{ t.consistency.model }})</span>{% else %}<span class="warn">not measured yet</span>: run <code>uv run python judge_consistency.py</code>{% endif %}</td></tr>
+</table>

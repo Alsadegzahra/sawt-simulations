@@ -169,6 +169,8 @@ uv run uvicorn web.app:app --port 8000      # then open http://127.0.0.1:8000
 | `policy_check.py` | The earlier evaluator (v1-v4), kept so older results can be read and compared. |
 | `history.py` | A test's results per agent version, with the flaky flag (D35). |
 | `compare.py` | Compares two agent versions test by test (D68, D73): x of n with Wilson 95% intervals, pass^3, improved / worse only when intervals separate, "run N more", the comparability checklist, the inconclusive rate and the release verdict. Shown at `/compare`. |
+| `dashboards.py` | The numbers behind the two dashboards (D70, D74): `/quality` ("Is v2 better, and can I trust it?") and `/health` ("Is the testing machine working?"). Every number keeps the runs behind it, so it can be clicked down to the evidence. |
+| `judge_consistency.py` | Asks the AI judge every saved question again and saves how often it answers the same (`data/judge_consistency.json`), for the evaluator-health panel. |
 | `run_engine.py` | The website's run engine: one `simulate.py` process per run, up to 3 at once (D47). |
 | `example.py` | "Load the example": puts the main test into the database as a ready test. |
 | `web/app.py`, `web/templates/`, `static/htmx.min.js` | The website: Tests, New test, Review, Run (D46-D48). `uv run uvicorn web.app:app --port 8000`. |

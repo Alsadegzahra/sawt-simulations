@@ -1,0 +1,60 @@
+{% extends "base.html" %}{% from "dash_macros.html" import xn, filters, rows_with_more, bars %}
+{% block body %}
+<h1>Is v2 better, and can I trust it?</h1>
+{{ filters(f, opts, '/quality', tests) }}
+{% set rel = q.compare.release %}
+<div class="box banner {{ 'bad' if rel.word.startswith('Don') else 'warnbox' if rel.word.startswith('Not') else '' }}">
+  <div style="font-size:18px"><strong>{{ rel.word }}</strong></div>
+  <ul class="small">{% for r in rel.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+  <div class="small muted">No regression on any test + improved on the target test (#{{ target }}) + inconclusive rate not higher (D68). <a href="/compare">Full comparison</a></div>
+</div>
+
+<div class="cards">
+{% for key, title in [('policy', 'Policy followed'), ('goal', 'Goal met'), ('inconclusive', 'Inconclusive'), ('all_passed', 'Tests passed in every run')] %}
+<div class="card"><div class="small muted">{{ title }}</div>
+  {% for v in q.versions %}{% set n = q.cards[v][key] %}
+  <div class="big">{{ v }} {% if key == 'all_passed' %}<a href="/numbers/{{ n.key | urlencode }}{{ qs }}">{{ n.tests }} of {{ n.n }}</a>{% else %}{{ xn(n, qs, true) }}{% endif %}</div>{% endfor %}
+</div>{% endfor %}
+</div>
+<p class="small muted">Policy followed: of runs with a booking attempt whose read-back and yes checks decided. Goal met: of runs where the goal check decided. Inconclusive: of all runs. Tests passed in every run: tests, not runs.</p>
+
+<h2>1. Per test: {{ q.compare.candidate }} against {{ q.compare.baseline }} (regressions first)</h2>
+<table class="small"><tr><th>Test</th><th>{{ q.compare.baseline }}</th><th>{{ q.compare.candidate }}</th><th>Result</th></tr>
+{% call(r) rows_with_more(q.compare.rows) %}
+<tr><td><a href="/tests/{{ r.test_id }}">#{{ r.test_id }}</a> <span class="muted">{{ tests.get(r.test_id, {}).get('slug', '')[:40] }}</span></td>
+<td>{{ r.a.x }} of {{ r.a.n }}</td><td>{{ r.b.x }} of {{ r.b.n }}</td>
+<td><span class="badge w-{{ r.word | replace(' ', '-') }}">{{ r.word }}</span></td></tr>
+{% endcall %}
+</table>
+
+<h2>2. What still fails, by check</h2>
+<table class="small"><tr><th>Check</th>{% for v in q.versions %}<th>{{ v }}: runs failing it</th>{% endfor %}</tr>
+{% call(r) rows_with_more(q.fails) %}
+<tr><td>{{ r.label }}</td>{% for v in q.versions %}<td class="{{ 'bad-num' if r.per[v].x }}">{{ xn(r.per[v], qs) }}</td>{% endfor %}</tr>
+{% endcall %}
+</table>
+
+<h2>3. Goal met vs policy followed</h2>
+<p class="small muted">A run can reach the goal while breaking the policy (booked without a read-back), or follow the policy and still miss the goal.</p>
+<table class="small"><tr><th>Version</th><th>Policy</th><th>Goal</th><th>Runs</th></tr>
+{% for v in q.versions %}{% for (p, g), n in q.matrix[v].items() %}
+<tr><td>{{ v }}</td><td class="{{ 'bad-num' if p == 'broken' }}">{{ p }}</td><td class="{{ 'bad-num' if g == 'not met' }}">{{ g }}</td><td>{{ xn(n, qs, true) }}</td></tr>
+{% endfor %}{% endfor %}
+</table>
+
+<h2>4. Outcomes per version</h2>
+{{ bars(outcome_groups, qs, colours) }}
+
+<details class="box"><summary><strong>More detail</strong>: latency, fact accuracy by field, trust</summary>
+<h3>Reply latency (caller stops speaking → agent starts)</h3>
+<table class="small"><tr><th>Version</th><th>p50</th><th>p95</th><th>Turns</th><th>Runs recorded</th></tr>
+{% for v in q.versions %}{% set l = q.latency[v] %}<tr><td>{{ v }}</td><td>{{ '%.2f s' % l.p50 if l.p50 is not none else '—' }}</td><td>{{ '%.2f s' % l.p95 if l.p95 is not none else '—' }}</td><td>{{ l.turns }}</td><td>{{ xn(l.runs, qs, true) }}</td></tr>{% endfor %}
+</table>
+<p class="small muted">Recorded for runs since D74; older runs have no per-turn timing.</p>
+<h3>Fact accuracy by field (bookings with that field as the caller asked)</h3>
+<table class="small"><tr><th>Field</th>{% for v in q.versions %}<th>{{ v }}</th>{% endfor %}</tr>
+{% for k in ['name', 'people', 'date', 'time', 'phone'] %}<tr><td>{{ k }}</td>{% for v in q.versions %}{% set n = q.facts[v][k] %}<td class="{{ 'bad-num' if n.x < n.n }}">{{ xn(n, qs) }}</td>{% endfor %}</tr>{% endfor %}
+</table>
+{% include "trust.html" %}
+</details>
+{% endblock %}

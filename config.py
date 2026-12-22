@@ -79,3 +79,12 @@ POLICIES = {
 }
 POLICY = POLICIES["confirm_before_booking"]["policy"]
 DEFAULT_STOP_RULE = {"end_call_tool": True, "max_turns": 8, "time_limit_s": 180}
+
+
+# Prices for the cost-per-run estimate (D74, assumed from OpenAI's public price list in 2026;
+# check before relying on them). Tokens: US$ per 1M tokens. Audio: US$ per minute.
+PRICES = {
+    "gpt-4.1": {"input": 2.00, "cached": 0.50, "output": 8.00},
+    "gpt-4o-mini-transcribe": {"per_minute": 0.003},
+    "gpt-4o-mini-tts": {"per_minute": 0.015},
+}

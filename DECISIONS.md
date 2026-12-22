@@ -981,6 +981,50 @@ the comparability checklist), then the prompt diff. The main test was run 5 time
 9. All tests with runs on both versions are included, drafts too (the benchmark tests are
    drafts); the test column links to each test so its status is one click away.
 
+## D74. T2e built: the two dashboards (assumed choices, for Zahra to review)
+
+Built from the T2e list and the D70 layout. `/quality` asks "Is v2 better, and can I trust
+it?"; `/health` asks "Is the testing machine working?". Each: one slim filter bar (agent
+version, test, test version, mode/variant, outcome, evaluator version, date range), a verdict
+banner, 4 cards, sections in priority order (top 5 rows + "show all"), and a folded "More
+detail". Every number is a link to `/numbers/<key>`, the list of the runs behind it; each run
+links to its checklist and evidence timeline (to the check itself where there is one).
+
+**New recording (so latency and cost have data).** Since D74 each run's events carry
+LiveKit's per-turn timing (`ChatMessage.metrics`: when each side started/stopped speaking,
+end-of-turn and transcription delay, LLM first token, TTS first audio) and each side's model
+usage at the end (`session.usage`). Runs before D74 count as "not recorded". Checked against
+the installed SDK (1.9.6). One verification run (not in the database, so the demo's 5 + 5
+stay as they are): reply gap 2.5-5.3 s, about US$0.03 per run.
+
+**Assumed, for Zahra to review:**
+1. **Cards.** Agent quality: policy followed (of runs with a booking attempt whose read-back
+   and yes checks decided), goal met (of runs where the goal check decided), inconclusive (of
+   all runs), tests passed in every run (tests, not runs). System health: execution failures,
+   tests not exercised (trigger or script check not passed, or the caller asked for something
+   else), evaluator issues (a check crashed, or no result), STT mismatches; all of all runs.
+2. **Banner.** Agent quality uses the release verdict from the comparison (D68/D73). System
+   health: "Some runs broke" if any execution failure; "Working, with problems to look at" if
+   anything else is non-zero; else "Working".
+3. **Reply latency** = the caller stopped speaking → the agent started speaking, per agent
+   turn; turns after a tool call include the tool time. p50/p95 over turns.
+4. **Fact accuracy by field** comes from the booking check: a field named in its failure
+   reason was wrong; when several bookings were made, only the first mismatching one is named.
+5. **Cost** uses `config.PRICES` (gpt-4.1 $2 / $0.50 cached / $8 per 1M tokens; transcribe
+   $0.003/min; TTS $0.015/min), both voices, without the AI judge. *Change my mind:* real
+   prices or the judge's tokens.
+6. **Retries** = runs with more than one create_booking attempt, and runs with a refused or
+   failed tool call (there is no automatic re-run of a run).
+7. **Judge consistency**: `judge_consistency.py` asks every saved judge question again and
+   counts identical answers (first result: 52 of 53; one "no" became "yes" on a v1 run of the
+   fully-booked case). **Agreement with human labels** shows "not measured yet" until Zahra's
+   sheet is scored.
+8. **Charts** are small inline SVGs: outcomes per version (stacked bar, each segment a link)
+   and the share of runs where the test situation didn't fully happen, per hour (each bar a
+   link). Colour only for problems: failures red, inconclusive/execution amber, the rest grey.
+9. Filtering to one agent version also narrows the comparison, so the release verdict then
+   says it can't compare.
+
 ---
 
 # Known issues (not fixed yet)

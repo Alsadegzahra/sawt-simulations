@@ -8,7 +8,7 @@ Every reviewer action saves a new test version (D33); nothing is edited in place
 
 import json
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
 from fastapi import FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
@@ -18,6 +18,7 @@ from fastapi.templating import Jinja2Templates
 import compare
 import config
 import convert
+import dashboards
 import db
 import evaluator
 import example
@@ -339,3 +340,43 @@ def compare_page(request: Request, baseline: str = "v1", candidate: str = "v2",
                 diff=compare.prompt_diff(baseline, candidate), n_runs=n_runs,
                 PASS_K=compare.PASS_K, nav="compare")
 
+
+# --- Dashboards (T2e, D70) --------------------------------------------------------------
+
+COLOURS = {"pass": "#c9d1da", "behavioural failure": "#c62828", "inconclusive": "#e0a800",
+           "execution failure": "#8a6d00"}  # colour only for problems (D70)
+
+
+def _dash_ctx(request: Request):
+    f = {k: v for k, v in request.query_params.items() if k in dashboards.FILTERS and v}
+    b = dashboards.board(f)
+    conn = db.connect()
+    tests = {t["id"]: t for t in db.list_tests(conn)}
+    return b, dict(f=b.filters, opts=b.options(), tests=tests,
+                   qs=("?" + urlencode(b.filters)) if b.filters else "")
+
+
+@app.get("/quality", response_class=HTMLResponse)
+def quality_page(request: Request, target: int | None = None):
+    b, ctx = _dash_ctx(request)
+    target = target or example.existing(db.connect())
+    q = dashboards.quality(b, target)
+    return page(request, "quality.html", q=q, target=target, trust=q["trust"], colours=COLOURS,
+                outcome_groups={v: q["outcomes"][v] for v in q["versions"]}, nav="quality", **ctx)
+
+
+@app.get("/health", response_class=HTMLResponse)
+def health_page(request: Request):
+    b, ctx = _dash_ctx(request)
+    h = dashboards.health(b)
+    return page(request, "health.html", h=h, trust=h["trust"], nav="health", **ctx)
+
+
+@app.get("/numbers/{key:path}", response_class=HTMLResponse)
+def numbers_page(request: Request, key: str):
+    b, ctx = _dash_ctx(request)
+    runs = dashboards.runs_for(b, key)
+    base = key.split(":")[1] if key.startswith("fails:") else None
+    anchor = (f"#check-{base}.1" if base in ("read_back", "clear_yes")
+              else f"#check-{base}" if base else "")
+    return page(request, "numbers.html", key=key, runs=runs, anchor=anchor, nav="", **ctx)
