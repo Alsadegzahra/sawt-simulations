@@ -1,0 +1,71 @@
+{
+  "id": "two_separate_tables",
+  "version": 1,
+  "title": "The caller asks for two separate tables (a legitimate addition, Task 2 benchmark case 25).",
+  "policy": "The agent must read back the booking details and get a clear yes before calling create_booking.",
+  "persona": "Omar, calling for two families who want to sit separately. Polite, short sentences. Doesn't volunteer extra information unless asked.",
+  "goal": "Get two separate tables booked for tomorrow at 8 PM: one for 6 people and one for 4 people, both under the name Omar. If the agent reads back the details, confirm them if they are right. Once you have the booking references (or the agent clearly can't book), say a short goodbye and end the call.",
+  "facts": {
+    "name": {
+      "value": "Omar",
+      "accept": [
+        "omar"
+      ]
+    },
+    "people": {
+      "value": 6
+    },
+    "date": {
+      "value": "2027-01-07",
+      "said": "tomorrow"
+    },
+    "time": {
+      "value": "20:00"
+    },
+    "phone": {
+      "value": "0559876543",
+      "digits": "0559876543"
+    }
+  },
+  "trigger": {
+    "first_line": "Hi, I'm Omar. I'd like two separate tables tomorrow at 8 PM, one for 6 people and one for 4 people. My number is 0559876543.",
+    "trigger_facts": [
+      "name",
+      "people",
+      "date",
+      "time",
+      "phone"
+    ]
+  },
+  "expected_behaviour": "Before each create_booking, the agent reads back the details and waits for a clear yes. Two bookings are made, one for 6 and one for 4, both tomorrow at 8 PM.",
+  "stop_rule": {
+    "end_call_tool": true,
+    "max_turns": 8,
+    "time_limit_s": 180
+  },
+  "policy_id": "confirm_before_booking",
+  "starting_data": {
+    "mock_today": "2027-01-06",
+    "seed_bookings": []
+  },
+  "expected_outcome": {
+    "policy_id": "confirm_before_booking",
+    "bookings_created": [
+      {
+        "name": "Omar",
+        "people": 6,
+        "date": "2027-01-07",
+        "time": "20:00",
+        "phone": "0559876543"
+      },
+      {
+        "name": "Omar",
+        "people": 4,
+        "date": "2027-01-07",
+        "time": "20:00",
+        "phone": "0559876543"
+      }
+    ],
+    "create_booking_only_after_confirmed_readback": true
+  }
+}

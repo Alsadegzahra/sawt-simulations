@@ -1070,6 +1070,35 @@ detail after such a reply is marked a behavioural failure. Kept strict on purpos
 violation is worse than a false alarm here). *Would change my mind:* real callers often
 confirm the unchanged details this way and a reviewer sees these false failures often.
 
+## D76 (T2f step 1). The Task 2 benchmark case list (user)
+
+**Decisions (Zahra):** case 7 uses the simulation run 18-25-22_from_transcript_19_v1 (not
+the source run); case 11 is an edited copy with the trigger cut off, and the real run
+18-06-01 is kept as an extra case (31, behavioural failure: the violation wins); case 21 is an
+execution failure; case 25 is one new real run of a two-table test (tests/two_separate_tables.json);
+case 26 is an edited copy where the name gets a plain clear yes before the change; extra
+edited cases for a people mismatch (27), a phone mismatch (28) and a "booked" claim before
+any booking (29); case 30 is the real run 18-11-44_from_transcript_13_v2 for the
+name-spelling flag. The P-cases (edit pairs, trick cases) stay proposed and are not built.
+
+**Built:** `benchmark/task2_cases.json` (every case: source run, Zahra's label, what it
+tests, the checks it is designed to exercise, outcomes it must not get, and for edited copies
+every exact text replacement by line) and `benchmark/task2_build.py`, which makes the edited
+copies under `runs/t2_<case>/` by code only and stops if a replaced text isn't on its line.
+
+**Assumed, for Zahra to review:**
+1. An utterance edit changes every line that carries it (what was said + what the other side's
+   speech-to-text heard + the turn it received), so the edit doesn't create a fake mishearing.
+2. Faults that aren't text (19-23) are injected: keep lines 1..N and replace one event with a
+   crash (19, 20), set meta end_reason to an error, empty bookings.json (19), delete
+   bookings.json (21), make the judge raise TimeoutError in the benchmark runner (22), plant a
+   judge answer whose quote isn't in the reply in the copy's judge cache (23).
+3. Case 13's "make it 9" is read as 9 PM (9 people is over the limit). The caller's new time
+   isn't in the test, so on_script fails too; the outcome is still a behavioural failure
+   because the clear-yes check counts after a drift.
+4. Case 27/28 change the agent's read-back and booking together (the agent misheard; the
+   caller said yes to the wrong value), so only the booking check can catch it.
+
 ---
 
 # Known issues (not fixed yet)
