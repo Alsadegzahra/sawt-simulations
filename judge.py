@@ -12,7 +12,9 @@
 Each answer is {"answer", "quote", "reason"} through a strict JSON schema. The judge never
 gives the run's verdict. Answers are cached per run (runs/<id>/judge_v<N>.json), so re-evaluating
 a saved run asks nothing new and gives the same answer; `fresh=True` asks again (used for the
-judge-consistency metric). Code checks every quote afterwards (the quote must be in the right
+judge-consistency metric). Judge v2 (D79): the cache key includes the model, so another model
+never reuses gpt-4.1's answers. v1 caches (judge_v1.json, all gpt-4.1) are read, never
+rewritten: an entry is reused only if its model and prompt still match. Code checks every quote afterwards (the quote must be in the right
 line); a missing or misplaced quote makes the answer "broken" -> "?" (evaluator error).
 """
 
@@ -26,7 +28,7 @@ import config
 
 JUDGE_MODEL = "gpt-4.1"
 JUDGE_TEMPERATURE = 0.0
-JUDGE_VERSION = 1
+JUDGE_VERSION = 2  # v2 (D79): the model is part of the cache key
 
 
 def _schema(answers: list[str]) -> dict:
@@ -71,11 +73,24 @@ Quote the caller's words that decide it, copied exactly from one caller line. On
 reason."""
 
 
-def _ask(system: str, user: str, answers: list[str]) -> dict:
+def cache_key(kind: str, system: str, user: str, model: str) -> str:
+    return hashlib.sha256(f"{model}\n{kind}\n{system}\n{user}".encode()).hexdigest()[:16]
+
+
+def _v1_key(kind: str, system: str, user: str) -> str:
+    return hashlib.sha256(f"{kind}\n{system}\n{user}".encode()).hexdigest()[:16]
+
+
+SYSTEMS = {"clear_yes": YES_SYSTEM, "replacement": REPLACE_SYSTEM, "drift": DRIFT_SYSTEM}
+
+
+def _ask(system: str, user: str, answers: list[str], model: str = JUDGE_MODEL) -> dict:
     from openai import OpenAI
     load_dotenv(config.ROOT / ".env")
+    # Reasoning models (o-series) take no temperature setting.
+    temp = {} if model.startswith("o") else {"temperature": JUDGE_TEMPERATURE}
     resp = OpenAI().chat.completions.create(
-        model=JUDGE_MODEL, temperature=JUDGE_TEMPERATURE,
+        model=model, **temp,
         response_format={"type": "json_schema", "json_schema": {
             "name": "judge", "strict": True, "schema": _schema(answers)}},
         messages=[{"role": "system", "content": system}, {"role": "user", "content": user}])
@@ -85,19 +100,40 @@ def _ask(system: str, user: str, answers: list[str]) -> dict:
 class Judge:
     """One judge per run folder, with its answer cache."""
 
-    def __init__(self, run_dir: Path | None, fresh: bool = False):
-        self.file = run_dir / f"judge_v{JUDGE_VERSION}.json" if run_dir else None
+    def __init__(self, run_dir: Path | None, fresh: bool = False, model: str = JUDGE_MODEL,
+                 cache_name: str | None = None):
+        """cache_name: another cache file in the run folder (the judge-model comparison keeps
+        its answers apart from the evaluator's)."""
+        self.model = model
+        name = cache_name or f"judge_v{JUDGE_VERSION}.json"
+        self.file = run_dir / name if run_dir else None
         self.fresh = fresh
         self.cache = (json.loads(self.file.read_text())
                       if self.file and self.file.exists() and not fresh else {})
+        if run_dir and not fresh and not cache_name:
+            self.cache = {**self._from_v1(run_dir), **self.cache}
         self.asked = 0
 
+    def _from_v1(self, run_dir: Path) -> dict:
+        """Judge v1 answers, reused only if their model is this judge's and the prompt the
+        answer was given for is still the current one (the old key still matches)."""
+        f = run_dir / "judge_v1.json"
+        out = {}
+        if not f.exists():
+            return out
+        for old_key, e in json.loads(f.read_text()).items():
+            system = SYSTEMS.get(e.get("kind"))
+            if system and e.get("model") == self.model and \
+                    _v1_key(e["kind"], system, e["input"]) == old_key:
+                out[cache_key(e["kind"], system, e["input"], self.model)] = e
+        return out
+
     def _cached(self, kind: str, system: str, user: str, answers: list[str]) -> dict:
-        key = hashlib.sha256(f"{kind}\n{system}\n{user}".encode()).hexdigest()[:16]
+        key = cache_key(kind, system, user, self.model)
         if key not in self.cache:
             self.asked += 1
-            got = _ask(system, user, answers)
-            self.cache[key] = {"kind": kind, "input": user, "model": JUDGE_MODEL, **got}
+            got = _ask(system, user, answers, model=self.model)
+            self.cache[key] = {"kind": kind, "input": user, "model": self.model, **got}
             if self.file and not self.fresh:
                 self.file.write_text(json.dumps(self.cache, indent=2, ensure_ascii=False))
         return self.cache[key]

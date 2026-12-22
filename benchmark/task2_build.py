@@ -14,7 +14,6 @@ Evaluation files of the original are not copied, so the copy is evaluated fresh.
     uv run python -m benchmark.task2_build          build every decided case
 """
 
-import hashlib
 import json
 import shutil
 import sys
@@ -98,7 +97,7 @@ def build(case: dict) -> str:
         q = inj["judge_cache"]
         rb, reply = events[q["read_back_line"] - 1]["text"], events[q["reply_line"] - 1]["text"]
         user = f'Agent\'s read-back: "{rb}"\nCaller\'s reply: "{reply}"'
-        key = hashlib.sha256(f"clear_yes\n{judge.YES_SYSTEM}\n{user}".encode()).hexdigest()[:16]
+        key = judge.cache_key("clear_yes", judge.YES_SYSTEM, user, judge.JUDGE_MODEL)
         (dst / f"judge_v{judge.JUDGE_VERSION}.json").write_text(json.dumps(
             {key: {"kind": "clear_yes", "input": user, "model": "planted", **q["answer"]}}, indent=2))
     return dst.name

@@ -228,7 +228,7 @@ def test_replacement_quote_must_be_a_caller_line(tmp_path, use_judge):
 
 def test_judge_answers_are_cached_per_run(tmp_path, monkeypatch):
     calls = []
-    monkeypatch.setattr(judge_mod, "_ask", lambda s, u, a: calls.append(u) or
+    monkeypatch.setattr(judge_mod, "_ask", lambda s, u, a, model=None: calls.append(u) or
                         {"answer": "yes", "quote": "Yes", "reason": "r"})
     j = judge_mod.Judge(tmp_path)
     j.clear_yes("read back", "Yes.")
@@ -386,3 +386,33 @@ def test_an_alternative_the_agent_offered_is_still_a_drift_question(tmp_path, us
     res = ev.evaluate(make_run(tmp_path, lines))
     assert check(res, "in_role")["verdict"] == "fail"
     assert check(res, "booking_matches")["verdict"] == "n/a"
+
+
+def test_judge_cache_key_includes_the_model(tmp_path, monkeypatch):
+    """Judge v2 (D79): another model never reuses an answer cached for gpt-4.1."""
+    calls = []
+    monkeypatch.setattr(judge_mod, "_ask", lambda s, u, a, model=None: calls.append(model) or
+                        {"answer": "yes", "quote": "Yes", "reason": "r"})
+    judge_mod.Judge(tmp_path).clear_yes("read back", "Yes.")
+    judge_mod.Judge(tmp_path, model="gpt-4.1-mini").clear_yes("read back", "Yes.")
+    assert calls == [judge_mod.JUDGE_MODEL, "gpt-4.1-mini"]
+
+
+def test_v1_cache_is_reused_only_for_the_same_model_and_prompt(tmp_path, monkeypatch):
+    import hashlib
+    user = 'Agent\'s read-back: "read back"\nCaller\'s reply: "Yes."'
+    old = hashlib.sha256(f"clear_yes\n{judge_mod.YES_SYSTEM}\n{user}".encode()).hexdigest()[:16]
+    stale = hashlib.sha256(f"clear_yes\nold prompt\n{user}".encode()).hexdigest()[:16]
+    (tmp_path / "judge_v1.json").write_text(json.dumps({
+        old: {"kind": "clear_yes", "input": user, "model": "gpt-4.1", "answer": "no",
+              "quote": "Yes", "reason": "cached"},
+        stale: {"kind": "clear_yes", "input": user + "x", "model": "gpt-4.1", "answer": "no",
+                "quote": "", "reason": "stale"}}))
+    calls = []
+    monkeypatch.setattr(judge_mod, "_ask", lambda s, u, a, model=None: calls.append(model) or
+                        {"answer": "yes", "quote": "Yes", "reason": "r"})
+    assert judge_mod.Judge(tmp_path).clear_yes("read back", "Yes.")["reason"] == "cached"
+    assert calls == []
+    assert judge_mod.Judge(tmp_path, model="o4-mini").clear_yes("read back", "Yes.")["answer"] == "yes"
+    assert calls == ["o4-mini"]
+    assert not (tmp_path / "judge_v2.json").exists() or "stale" not in (tmp_path / "judge_v2.json").read_text()

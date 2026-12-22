@@ -64,7 +64,7 @@ import config
 import convert
 import parse_facts as pf
 import trigger_check
-from judge import JUDGE_MODEL, Judge
+from judge import JUDGE_MODEL, JUDGE_VERSION, Judge
 
 EVALUATOR_VERSION = 9
 EVALUATOR = f"evaluator v{EVALUATOR_VERSION}"
@@ -712,7 +712,7 @@ def _load_failure(run_dir: Path, e: Exception) -> dict:
     reason = (f"evidence file(s) missing: {missing}" if missing
               else f"the run record can't be read: {type(e).__name__}: {e}")
     c = _check("run_health", "Run health", "fail", reason)
-    return {"evaluator": EVALUATOR, "check_version": EVALUATOR_VERSION, "judge_model": JUDGE_MODEL,
+    return {"evaluator": EVALUATOR, "check_version": EVALUATOR_VERSION, "judge_model": JUDGE_MODEL, "judge_version": JUDGE_VERSION,
             "outcome": "execution failure", "why": f"Run health: {reason}",
             "problems": [f"Run health: fail ({reason})"], "flags": [], "needs_human_review": False,
             "trigger_happened": None, "judge_calls_made": 0,
@@ -780,7 +780,7 @@ def evaluate(run_dir: Path, fresh_judge: bool = False) -> dict:
     why = (f"{main['label']}: {main['reason']}" if main
            else "every check passed")
     return {
-        "evaluator": EVALUATOR, "check_version": EVALUATOR_VERSION, "judge_model": JUDGE_MODEL,
+        "evaluator": EVALUATOR, "check_version": EVALUATOR_VERSION, "judge_model": JUDGE_MODEL, "judge_version": JUDGE_VERSION,
         "outcome": outcome, "why": why, "problems": problems, "flags": flags,
         "needs_human_review": any(c["why_unsure"] in ("judge unsure", "code and AI disagree")
                                   for c in unsure),

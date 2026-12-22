@@ -1165,6 +1165,23 @@ injected timeout. Fixed: case 22 now ignores the judge cache (`fresh_judge=True`
 **Re-evaluating all 70 saved real runs with v9:** no outcome changed (only the three edited
 copies did), so the Task 1 numbers stand.
 
+## D79. Judge v2: the model is part of the cache key (user)
+
+- **Problem (found in the gap audit):** the judge's answer cache was keyed by question kind,
+  prompt and input, not by the model. Switching `JUDGE_MODEL` (or comparing judge models)
+  would have silently reused gpt-4.1's cached answers.
+- **Choice (Zahra):** fix it as a new judge version. Judge v2 keys on model + kind + prompt
+  + input and saves to `judge_v2.json`. Old `judge_v1.json` files are read, never rewritten
+  (append-only). A v1 answer is reused only if it was given by the same model and its old key
+  still matches the current prompt. So re-evaluating saved runs asks nothing new, and a
+  changed prompt or another model always asks again. Results now record `judge_version`.
+- **Effect:** none on verdicts (same model and prompts). Task 2 benchmark re-run with judge
+  v2: `task2_v5.json`, 41 of 41, the same as `task2_v4.json`. Two saved real runs
+  re-evaluated: 0 new judge calls.
+- **Assumed, for Zahra to review:** o-series models (o4-mini) are called without a
+  temperature (the API doesn't accept one for them).
+- **What would change it:** nothing expected; it is a correctness fix.
+
 ---
 
 # Known issues (not fixed yet)
