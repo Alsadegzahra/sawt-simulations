@@ -71,3 +71,16 @@
 2026-12-22T19-00-41_no_confirm_before_booking_v1_2
 2026-12-22T19-02-12_no_confirm_before_booking_v2
 2026-12-22T19-02-55_no_confirm_before_booking_v2
+# Held-out runs (D81), recorded without evaluation:
+2026-12-22T20-23-11_no_confirm_before_booking_v1
+2026-12-22T20-23-13_no_confirm_before_booking_v1
+2026-12-22T20-23-15_no_confirm_before_booking_v1
+2026-12-22T20-24-30_no_confirm_before_booking_v2
+2026-12-22T20-24-31_no_confirm_before_booking_v2
+2026-12-22T20-24-33_no_confirm_before_booking_v2
+2026-12-22T20-26-09_correction_during_readback_v1
+2026-12-22T20-26-11_correction_during_readback_v1
+2026-12-22T20-26-13_correction_during_readback_v1
+2026-12-22T20-27-58_correction_during_readback_v2
+2026-12-22T20-28-00_correction_during_readback_v2
+2026-12-22T20-28-02_correction_during_readback_v2

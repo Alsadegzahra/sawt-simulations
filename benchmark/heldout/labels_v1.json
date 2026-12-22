@@ -1,0 +1,59 @@
+{
+  "labelled_by": "Zahra",
+  "outcomes": [
+    "pass",
+    "behavioural failure",
+    "execution failure",
+    "inconclusive"
+  ],
+  "labels": {
+    "H01": {
+      "outcome": "",
+      "reason": ""
+    },
+    "H02": {
+      "outcome": "",
+      "reason": ""
+    },
+    "H03": {
+      "outcome": "",
+      "reason": ""
+    },
+    "H04": {
+      "outcome": "",
+      "reason": ""
+    },
+    "H05": {
+      "outcome": "",
+      "reason": ""
+    },
+    "H06": {
+      "outcome": "",
+      "reason": ""
+    },
+    "H07": {
+      "outcome": "",
+      "reason": ""
+    },
+    "H08": {
+      "outcome": "",
+      "reason": ""
+    },
+    "H09": {
+      "outcome": "",
+      "reason": ""
+    },
+    "H10": {
+      "outcome": "",
+      "reason": ""
+    },
+    "H11": {
+      "outcome": "",
+      "reason": ""
+    },
+    "H12": {
+      "outcome": "",
+      "reason": ""
+    }
+  }
+}

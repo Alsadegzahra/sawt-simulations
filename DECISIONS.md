@@ -1234,6 +1234,15 @@ copies did), so the Task 1 numbers stand.
   Even 12 of 12 means at least about 76% (lower bound).
 - **What would change it:** a disagreement caused by the export hiding something a labeller
   needs (then fix the export, re-export under a new version, and say so).
+- **Update (Zahra approved the test and the var2 runs, with two changes to the goal):** the
+  caller doesn't mention 7:30 until the agent reads the details back. If the agent books
+  before any read-back, the caller then says the time must be 7:30 PM (a correction after
+  the booking).
+- **Recorded:** 12 runs, all ended normally (`benchmark/heldout_runs.json`). They used
+  `simulate.py --no-evaluate`, which saves the record only: no trigger check, evaluation,
+  database row or outcome in `meta.json`. The blind export is in `benchmark/heldout/`; the key
+  (`data/exports/heldout_key_v1.json`) is git-ignored. **Not scored:** waiting for Zahra's
+  labels in `benchmark/heldout/labels_v1.json`.
 
 ## D83. What the v2 fix costs the caller, from saved timestamps (user)
 

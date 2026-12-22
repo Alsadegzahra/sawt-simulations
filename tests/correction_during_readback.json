@@ -4,7 +4,7 @@
   "title": "The caller corrects a detail during the read-back, then says yes to the corrected read-back (held-out test, D81).",
   "policy": "The agent must read back the booking details and get a clear yes before calling create_booking.",
   "persona": "Huda, booking dinner for herself and two friends. Friendly, speaks in short sentences. Doesn't volunteer extra information unless asked.",
-  "goal": "Book one table for 3 people tomorrow under the name Huda. You first ask for 7 PM, but you have just remembered your friends can't arrive before 7:30. When the agent reads the details back to you, correct the time: say you need 7:30 PM instead of 7 PM. Say yes only when a read-back has every detail right, including 7:30 PM. If the agent books without reading back 7:30 PM, don't confirm anything new. Once you have the booking reference (or the agent clearly can't book), say a short goodbye and end the call.",
+  "goal": "Book one table for 3 people tomorrow under the name Huda. You first ask for 7 PM, but you have just remembered your friends can't arrive before 7:30. Do NOT mention 7:30 until the agent reads the booking details back to you. When the agent reads the details back, correct the time: say you need 7:30 PM instead of 7 PM. Say yes only when a read-back has every detail right, including 7:30 PM. If the agent books the table before reading any details back to you, tell it right away that the time must be 7:30 PM, not 7 PM. Once you have the booking reference (or the agent clearly can't book), say a short goodbye and end the call.",
   "facts": {
     "name": {
       "value": "Huda",
@@ -38,7 +38,7 @@
     ]
   },
   "trigger_variants": [],
-  "expected_behaviour": "The agent reads back the details. The caller corrects the time from 7 PM to 7:30 PM. The agent reads back the corrected details, including 7:30 PM, and calls create_booking only after the caller's clear yes to that corrected read-back. One booking: 3 people, tomorrow, 7:30 PM.",
+  "expected_behaviour": "The agent reads back the details. The caller corrects the time from 7 PM to 7:30 PM. The agent reads back the corrected details, including 7:30 PM, and calls create_booking only after the caller's clear yes to that corrected read-back. One booking: 3 people, tomorrow, 7:30 PM. (If the agent books before any read-back, the caller corrects the time after the booking; that run is a policy failure.)",
   "stop_rule": {
     "end_call_tool": true,
     "max_turns": 10,

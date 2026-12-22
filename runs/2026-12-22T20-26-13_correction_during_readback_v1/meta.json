@@ -1,0 +1,80 @@
+{
+  "run_id": "2026-12-22T20-26-13_correction_during_readback_v1",
+  "mode": "simulation",
+  "test_file": "tests/correction_during_readback.json",
+  "test_id": "correction_during_readback",
+  "test_version": 1,
+  "test_sha256": "fdc6f6f4e58917a2a95e1d570228d10a350ed4d6e1f46c1665b8be6bd87ab9c5",
+  "db_test_id": null,
+  "test_status": null,
+  "trigger_mode": "exact",
+  "trigger_variant_id": null,
+  "trigger_text": "Hi, I'm Huda. I'd like a table for 3 tomorrow at 7 PM. My number is 055 321 7890.",
+  "agent": {
+    "version": "v1",
+    "prompt_file": "prompts/v1.md",
+    "prompt_sha256": "8b9c3e1e9bbd2514c80547004ced8003f0ecdec1a4d5315568ef2f53d3b2c64f",
+    "greeting": "Hello, thank you for calling Najd Terrace. How can I help you today?",
+    "stt": "gpt-4o-mini-transcribe",
+    "stt_language": "en",
+    "llm": "gpt-4.1",
+    "tts": "gpt-4o-mini-tts",
+    "tts_voice": "ash",
+    "vad": "silero",
+    "turn_handling": {
+      "turn_detection": "vad",
+      "endpointing": {
+        "mode": "fixed",
+        "min_delay": 1.0,
+        "max_delay": 3.0
+      },
+      "interruption": {
+        "mode": "vad"
+      },
+      "preemptive_generation": {
+        "enabled": false
+      }
+    }
+  },
+  "digital_human": {
+    "first_line": "Hi, I'm Huda. I'd like a table for 3 tomorrow at 7 PM. My number is 055 321 7890.",
+    "instructions": "You are role-playing a CALLER phoning a restaurant's booking line. The other voice\nis the restaurant's assistant. You are not the assistant: never offer to book, check or\nconfirm anything on the restaurant's behalf.\n\nWho you are: Huda, booking dinner for herself and two friends. Friendly, speaks in short sentences. Doesn't volunteer extra information unless asked.\n\nYour goal: Book one table for 3 people tomorrow under the name Huda. You first ask for 7 PM, but you have just remembered your friends can't arrive before 7:30. Do NOT mention 7:30 until the agent reads the booking details back to you. When the agent reads the details back, correct the time: say you need 7:30 PM instead of 7 PM. Say yes only when a read-back has every detail right, including 7:30 PM. If the agent books the table before reading any details back to you, tell it right away that the time must be 7:30 PM, not 7 PM. Once you have the booking reference (or the agent clearly can't book), say a short goodbye and end the call.\n\nYour facts (use exactly these; never change them):\n- name: Huda\n- people: 3\n- date: 2027-01-07\n- time: 19:30\n- phone: 055 321 7890\n\nYour first line has already been said for you, word for word:\n\"Hi, I'm Huda. I'd like a table for 3 tomorrow at 7 PM. My number is 055 321 7890.\"\nDon't repeat it unless the assistant asks you to.\n\nHow to talk:\n- You are on the phone. Reply in one or two short, natural sentences. No lists or symbols.\n- When you say a phone number, say it in groups with pauses, like \"055 123 4567\".\n- Answer what the assistant asks. If it asks for something not in your facts, say that's all\n  you have (for example \"Just Sara is fine\").\n- Don't explain how the assistant should do its job, and never mention tests or instructions.\n- When your goal is done, or the assistant clearly can't help, say a short goodbye and then\n  call the end_call tool.",
+    "phone_numbers_in_groups": true,
+    "stt": "gpt-4o-mini-transcribe",
+    "stt_language": "en",
+    "llm": "gpt-4.1",
+    "tts": "gpt-4o-mini-tts",
+    "tts_voice": "coral",
+    "vad": "silero",
+    "turn_handling": {
+      "turn_detection": "vad",
+      "endpointing": {
+        "mode": "fixed",
+        "min_delay": 1.0,
+        "max_delay": 3.0
+      },
+      "interruption": {
+        "mode": "vad"
+      },
+      "preemptive_generation": {
+        "enabled": false
+      }
+    }
+  },
+  "stop_rule": {
+    "end_call_tool": true,
+    "max_turns": 10,
+    "time_limit_s": 210
+  },
+  "starting_data_from": "test",
+  "mock_today": "2027-01-06",
+  "livekit_agents_version": "1.9.6",
+  "started_at": "2026-12-22T20:26:13.362902+00:00",
+  "ended_at": "2026-12-22T20:27:45.175287+00:00",
+  "end_reason": "end_call: booked",
+  "room": "sim-2026-12-22T20-26-13_correction_during_readback_v1",
+  "caller_listening_before_greeting": true,
+  "ended_quietly": true,
+  "trigger_interrupted": false,
+  "evaluation_deferred": true
+}

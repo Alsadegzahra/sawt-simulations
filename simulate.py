@@ -224,7 +224,7 @@ def record_in_db(run_dir: Path, verdict: dict) -> None:
 
 
 async def simulate(test_path: Path, version: str, mode: str = "exact",
-                   variant_id: str | None = None) -> Path:
+                   variant_id: str | None = None, evaluate: bool = True) -> Path:
     test = json.loads(test_path.read_text())
     stop_rule = test["stop_rule"]
     first_line, variant_id = choose_first_line(test, mode, variant_id)
@@ -263,6 +263,11 @@ async def simulate(test_path: Path, version: str, mode: str = "exact",
         make_caller=lambda log, stop: DigitalHuman(test, log, on_end_call=stop, first_line=first_line),
         caller_side="digital_human", caller_voice=config.DH_TTS_VOICE, stop_rule=stop_rule)
 
+    if not evaluate:  # held-out runs (D81): saved only; scored after the human labels them
+        recorder.update_meta(evaluation_deferred=True)
+        print(f"[sawt] ended: {reason}\n[sawt] not evaluated (--no-evaluate)\n"
+              f"[sawt] saved to {recorder.dir}")
+        return recorder.dir
     result = trigger_check.check_and_save(recorder.dir)
     recorder.update_meta(trigger_happened=result["trigger_happened"],
                          stt_mismatches=len(result["stt_mismatches"]))
@@ -287,8 +292,12 @@ def main() -> None:
     parser.add_argument("--mode", choices=["exact", "variant"], default="exact",
                         help="exact trigger line, or a saved approved variant (D34)")
     parser.add_argument("--variant", help="variant id, e.g. var1 (with --mode variant)")
+    parser.add_argument("--no-evaluate", action="store_true",
+                        help="save the run only: no trigger check, evaluation or database "
+                             "result (held-out runs, labelled by a human first, D81)")
     args = parser.parse_args()
-    asyncio.run(simulate(args.test, args.agent, args.mode, args.variant))
+    asyncio.run(simulate(args.test, args.agent, args.mode, args.variant,
+                         evaluate=not args.no_evaluate))
 
 
 if __name__ == "__main__":
