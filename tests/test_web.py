@@ -63,3 +63,20 @@ def test_tests_page_shows_history_and_flaky_only_for_mixed_results(client):
     assert "fail, fail: 0 of 2 passed" in html
     assert "pass, fail, pass: 2 of 3 passed" in html
     assert html.count("flaky: mixed results") == 1
+
+
+def test_timeline_marks_the_moments_checks_used_and_said_vs_heard():
+    from web.app import _timeline
+    events = [{"t": 1.0, "side": "agent", "type": "said", "text": "Hello."},
+              {"t": 2.0, "side": "digital_human", "type": "stt_heard", "text": "Hello."},
+              {"t": 3.0, "side": "digital_human", "type": "said", "text": "I'm Sara."},
+              {"t": 3.5, "side": "agent", "type": "stt_heard", "text": "I'm Sarah."},
+              {"t": 4.0, "side": "agent", "type": "tool_call", "name": "create_booking",
+               "call_id": "c", "args": {"name": "Sarah"}}]
+    checks = [{"id": "clear_yes.1", "evidence": {"quote": "I'm Sarah", "turn": 1}},
+              {"id": "booking_matches", "evidence": {"tool_call": {"t": 4.0}}}]
+    rows = _timeline(events, checks)
+    assert rows[1]["differs"] and rows[1]["heard"] == "I'm Sarah."
+    assert not rows[0]["differs"]
+    assert checks[0]["anchor"] == "turn-2"  # the quote wins over the turn
+    assert checks[1]["anchor"] == "t-4_0" and rows[2]["checks"] == ["booking_matches"]

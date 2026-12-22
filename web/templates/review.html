@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% from "macros.html" import outcome, label, help %}
+{% extends "base.html" %}{% from "macros.html" import outcome, label, help, criteria %}
 {% block body %}
 <h1>Review: #{{ test.id }} {{ test.slug }}
   <span class="badge {{ v.status }}">{{ v.status }}</span>
@@ -77,6 +77,7 @@
   </table>
   {% endif %}
 
+  {{ criteria(CRITERIA, PRIORITY, EVALUATOR) }}
   <h2>Results (version {{ history.test_version }})</h2>
   {% if not history.agents %}<p class="muted">No runs on this version yet.</p>{% endif %}
   {% for agent, a in history.agents.items() %}

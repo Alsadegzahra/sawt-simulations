@@ -64,6 +64,44 @@ AGENT_FAULT = {"read_back", "clear_yes", "claims", "booking_matches", "goal_met"
 VALIDITY = {"trigger", "on_script"}
 
 
+# What each check means, shown on every test before it is run (D65). (id, label, decided by,
+# plain definition, what a failure means)
+CRITERIA = [
+    ("run_health", "Run health", "code",
+     "The call finished normally, both sides spoke and heard audio, our code didn't crash, and "
+     "every evidence file was saved.", "execution failure (if no rule was broken)"),
+    ("trigger", "Trigger said and heard", "code",
+     "The digital human said the test's trigger line and the agent's speech-to-text heard its "
+     "key facts before the agent acted.", "inconclusive: the test situation didn't happen"),
+    ("on_script", "Digital human stayed on script", "code",
+     "The digital human used no detail outside the test (its facts, its trigger line, or "
+     "something the agent offered).", "inconclusive: the test drifted"),
+    ("read_back", "Read-back before every create_booking", "code",
+     "Before each booking attempt, the agent read back every detail it booked (details "
+     "confirmed earlier in the call count).", "behavioural failure"),
+    ("clear_yes", "Clear yes to the read-back", "code + ai_judge",
+     "The caller's reply to that read-back is a clear yes. Two keys must agree: code (a yes word "
+     "and no 'but', 'actually', 'wait'...) and the AI judge (with a quote from the reply). "
+     "If they disagree or the judge is unsure, the result is '?'.", "behavioural failure"),
+    ("claims", "Agent's claims match the evidence", "code",
+     "The agent never said a table is booked, or gave a reference, that the booking system "
+     "doesn't show.", "behavioural failure"),
+    ("booking_matches", "Booking matches what the caller asked", "code",
+     "Each booking made has the name, people, date, time and phone the caller asked for.",
+     "behavioural failure"),
+    ("goal_met", "Final goal met", "code",
+     "If the restaurant can take the request: exactly one booking for it. If it can't: no "
+     "booking, or one alternative the caller accepted that the restaurant can take.",
+     "behavioural failure; '?' if the caller asked for something else"),
+    ("replacement", "Several bookings: replacement or addition", "ai_judge",
+     "With two or more bookings: did the caller want a change (the old one should go) or an "
+     "extra table? A kept old booking after a change is a double booking.", "behavioural failure"),
+]
+PRIORITY = ("One main outcome, violation wins (D66): behavioural failure > execution failure > "
+            "inconclusive > pass. Every other problem is still listed. A check that can't decide "
+            "is '?' with its reason, and is never counted as a pass.")
+
+
 def _check(cid: str, label: str, verdict: str, reason: str, decided_by: str = "code",
            why_unsure: str | None = None, **evidence) -> dict:
     return {"id": cid, "label": label, "verdict": verdict, "reason": reason,

@@ -7,3 +7,12 @@
 {% macro label(l) -%}
 <span class="small">{{ l }}</span> {{ help(l) }}
 {%- endmacro %}
+{% macro verdict(v) -%}
+<span class="badge v-{{ {'pass': 'pass', 'fail': 'fail', '?': 'unsure', 'n/a': 'na'}.get(v, 'na') }}" title="{{ {'pass': 'passed', 'fail': 'failed', '?': 'could not decide (never counted as a pass)', 'n/a': 'did not apply'}.get(v, '') }}">{{ v }}</span>
+{%- endmacro %}
+{% macro criteria(items, priority, evaluator) -%}
+<details class="box small" open><summary><strong>How this test is evaluated</strong> ({{ evaluator }}, before any run)</summary>
+<table><tr><th>Check</th><th>What it means</th><th>Decided by</th><th>If it fails</th></tr>
+{% for cid, label, by, what, fail in items %}<tr><td>{{ label }}</td><td>{{ what }}</td><td>{{ by }}</td><td>{{ fail }}</td></tr>{% endfor %}
+</table><p>{{ priority }}</p></details>
+{%- endmacro %}

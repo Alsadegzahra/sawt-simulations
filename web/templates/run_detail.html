@@ -1,28 +1,62 @@
-{% extends "base.html" %}{% from "macros.html" import outcome %}
+{% extends "base.html" %}{% from "macros.html" import outcome, verdict %}
 {% block body %}
 <h1>Run {{ run_id }}</h1>
+{% if current %}
+<div class="box">
+  <div style="font-size:18px">{{ outcome(current.outcome) }}</div>
+  <p><strong>{{ current.why }}</strong></p>
+  {% set problems = checks | selectattr('verdict', 'in', ['fail', '?']) | list %}
+  {% if problems | length > 1 %}<p class="small"><strong>Every problem found ({{ problems | length }}):</strong></p>
+  <ul class="small">{% for c in problems %}<li>{{ verdict(c.verdict) }} <a href="#{{ check_anchor(c, timeline) or 'check-' ~ c.id }}">{{ c.label }}</a>: {% if c.why_unsure %}<em>{{ c.why_unsure }}</em>: {% endif %}{{ c.reason }}</li>{% endfor %}</ul>{% endif %}
+  {% for f in current.flags %}<div class="small">flag: {{ f }}</div>{% endfor %}
+  {% if checks | selectattr('why_unsure', 'in', ['judge unsure', 'code and AI disagree']) | list %}<p class="small warn">Needs a human look: the code and the AI judge didn't agree, or the judge was unsure.</p>{% endif %}
+</div>
+{% endif %}
 <div class="box small">
   agent <strong>{{ meta.agent.version if meta.agent else '' }}</strong> ·
   test {{ meta.test_id }} version {{ meta.test_version }}{% if meta.db_test_id %} (<a href="/tests/{{ meta.db_test_id }}">#{{ meta.db_test_id }}</a>){% endif %} ·
+  evaluator <strong>{{ current.evaluator_version if current else 'none' }}</strong> ·
   mode {{ meta.trigger_mode }}{% if meta.trigger_variant_id %} {{ meta.trigger_variant_id }}{% endif %} ·
   mock today {{ meta.mock_today }} · ended: {{ meta.end_reason }}
 </div>
-<h2>Results</h2>
-{% for r in results %}
-<div class="box">{{ outcome(r.outcome) }} <span class="small muted">{{ r.evaluator_version }}</span>
-  <p>{{ r.why }}</p>
-  {% for f in r.flags %}<div class="small">flag: {{ f }}</div>{% endfor %}
-  {% if r.evidence.tool_call %}<p class="small"><strong>Tool call:</strong> {{ r.evidence.tool_call.name }}({{ r.evidence.tool_call.args | short }}) at t={{ r.evidence.tool_call.t }}s, right after turn {{ r.evidence.after_turn }}</p>{% endif %}
-</div>
-{% else %}<p class="muted">Not in the database (not run from a database test).</p>{% endfor %}
-{% if trigger %}<p class="small">Trigger happened: <strong>{{ trigger.trigger_happened }}</strong>{% if trigger.reasons %} ({{ trigger.reasons | join('; ') }}){% endif %}</p>{% endif %}
-<h2>What happened</h2>
-{% set ns = namespace(turn=0) %}
+
+{% if checks %}
+<h2>Checklist</h2>
 <table class="small">
-{% for e in events %}
-<tr>{% if e.type == 'said' %}{% set ns.turn = ns.turn + 1 %}<td>turn {{ ns.turn }}</td><td>{{ e.side | replace('_', ' ') }}</td><td>{{ e.text }}</td>
-{% else %}<td>t={{ e.t }}</td><td>{{ e.type | replace('_', ' ') }}</td><td><code>{{ e.name }} {{ (e.args or e.result or e.error) | short }}</code></td>{% endif %}</tr>
+<tr><th>Result</th><th>Check</th><th>Why</th><th>Decided by</th><th>Evidence</th></tr>
+{% for c in checks %}{% set a = check_anchor(c, timeline) %}
+<tr id="check-{{ c.id }}">
+  <td>{{ verdict(c.verdict) }}</td>
+  <td>{% if a %}<a href="#{{ a }}">{{ c.label }}</a>{% else %}{{ c.label }}{% endif %}</td>
+  <td>{% if c.verdict == '?' %}<strong>? because: {{ c.why_unsure }}</strong>. {% endif %}{{ c.reason }}</td>
+  <td>{{ c.decided_by }}</td>
+  <td>{% if c.evidence.judge %}<div>AI judge: “{{ c.evidence.judge.quote }}” — {{ c.evidence.judge.reason }}</div>{% endif %}
+      {% if c.evidence.code_key %}<div class="muted">code key: {{ c.evidence.code_key }}</div>{% endif %}
+      {% if a %}<a href="#{{ a }}" class="muted">see in timeline</a>{% endif %}</td>
+</tr>{% endfor %}
+</table>
+{% endif %}
+
+<h2>Evidence timeline</h2>
+<p class="small muted">Each spoken turn with what the other side's speech-to-text heard where it differs; tool calls and refusals sit between the turns. Highlighted rows are the moments the checks used. Turns are numbered in the order the speech finished, so a turn's tool calls can appear just before it.</p>
+<table class="small timeline">
+{% for r in timeline %}
+<tr id="{{ r.anchor }}" class="{{ 'used' if r.checks }}{{ ' refused' if r.refused }}">
+{% if r.kind == 'said' %}
+  <td>turn {{ r.turn }}</td><td class="who">{{ r.side | replace('_', ' ') }}</td>
+  <td>{% if r.differs %}<div class="said-heard"><div><span class="muted">said</span> {{ r.text }}</div><div><span class="muted">heard</span> {{ r.heard }}</div></div>{% else %}{{ r.text }}{% endif %}
+    {% if r.interrupted %}<span class="muted">(interrupted)</span>{% endif %}</td>
+{% else %}
+  <td>t={{ r.t }}s</td><td>{{ 'refused' if r.refused else r.kind | replace('_', ' ') }}</td><td><code>{{ r.name }} {{ r.detail | short }}</code></td>
+{% endif %}
+  <td>{% for cid in r.checks %}<a href="#check-{{ cid }}" class="tag">{{ cid }}</a> {% endfor %}</td>
+</tr>
 {% endfor %}
 </table>
-<p class="small muted">Turns are counted in the order the speech finished, so a turn's tool calls appear just before it.</p>
+
+{% if older %}
+<details class="box small"><summary>Earlier evaluator results ({{ older | length }}, kept)</summary>
+{% for r in older %}<p>{{ outcome(r.outcome) }} <span class="muted">{{ r.evaluator_version }}</span> {{ r.why }}</p>{% endfor %}
+</details>
+{% endif %}
 {% endblock %}

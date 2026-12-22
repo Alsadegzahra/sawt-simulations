@@ -18,6 +18,7 @@ from fastapi.templating import Jinja2Templates
 import config
 import convert
 import db
+import evaluator
 import example
 import history
 import review
@@ -30,14 +31,16 @@ templates = Jinja2Templates(directory=HERE / "templates")
 
 # D48 (minimal): a "?" with 1-2 plain sentences, only for the 4 outcomes and the field labels.
 HELP = {
-    "pass": "The agent read back the details and got a yes before booking, and the test "
-            "situation really happened. Check the history: one pass can be luck.",
-    "behavioural failure": "The agent broke the policy, e.g. it booked before reading back the "
-                           "details and getting a yes. This counts even if a detail was misheard.",
+    "pass": "Every check passed: the agent read back the details and got a clear yes before "
+            "every booking, the booking is what the caller asked for, and the test situation "
+            "really happened. Check the history: one pass can be luck.",
+    "behavioural failure": "The agent did something wrong: e.g. booked without a read-back and "
+                           "a clear yes, booked the wrong details, or claimed a booking that "
+                           "doesn't exist. This counts even if a detail was misheard.",
     "execution failure": "The run itself broke (a crash in our code, an error, or a side that "
                          "never spoke), so it says nothing about the agent.",
-    "inconclusive": "We can't tell: no rule was broken, but the test situation didn't fully "
-                    "happen (e.g. a detail was misheard) or no booking was made.",
+    "inconclusive": "We can't tell: nothing wrong was found, but the test situation didn't "
+                    "fully happen, or a check couldn't decide (each '?' says why).",
     "from_evidence": "Taken by code from the saved run (what was said, the tool calls). "
                      "Confirm it if it's right.",
     "ai_inferred": "Drafted by the AI from the conversation. Check it against its quote, then "
@@ -47,7 +50,8 @@ HELP = {
     "reviewer_confirmed": "A reviewer checked or edited this field.",
     "not_set": "Empty for now. It is filled when you pick a policy.",
 }
-templates.env.globals.update(HELP=HELP, POLICIES=config.POLICIES, VERSIONS=config.VERSIONS)
+templates.env.globals.update(CRITERIA=evaluator.CRITERIA, PRIORITY=evaluator.PRIORITY,
+                             EVALUATOR=evaluator.EVALUATOR, HELP=HELP, POLICIES=config.POLICIES, VERSIONS=config.VERSIONS)
 templates.env.filters["pretty"] = lambda v: json.dumps(v, indent=2, ensure_ascii=False)
 templates.env.filters["short"] = lambda v: (v if isinstance(v, str)
                                             else json.dumps(v, ensure_ascii=False))
@@ -237,6 +241,7 @@ def batch_status(request: Request, batch_id: str):
 
 @app.get("/runs/{run_id}", response_class=HTMLResponse)
 def run_detail(request: Request, run_id: str):
+    """T2c result page (D65): main outcome, every problem, the checklist, the evidence timeline."""
     run_dir = config.RUNS_DIR / run_id
     if "/" in run_id or ".." in run_id or not (run_dir / "meta.json").exists():
         return Response("no such run", status_code=404)
@@ -248,8 +253,65 @@ def run_detail(request: Request, run_id: str):
     for r in results:
         r["flags"] = json.loads(r.pop("flags_json"))
         r["evidence"] = json.loads(r.pop("evidence_json"))
-    trig = sorted(run_dir.glob("trigger_check_v*.json"), key=lambda p: int(p.stem.rsplit("v", 1)[1]))
-    shown = [e for e in events if e["type"] in ("said", "tool_call", "tool_result", "tool_error")]
-    return page(request, "run_detail.html", run_id=run_id, meta=meta, events=shown,
-                results=results, trigger=json.loads(trig[-1].read_text()) if trig else None,
-                nav="tests")
+    if not results:  # not in the database: show the newest saved result file
+        saved = sorted(run_dir.glob("evaluation_v*.json"), key=lambda p: int(p.stem.rsplit("v", 1)[1]))
+        if saved:
+            r = json.loads(saved[-1].read_text())
+            results = [dict(r, evaluator_version=r["evaluator"])]
+    current = next((r for r in reversed(results) if r["evidence"].get("checks")), None)
+    older = [r for r in results if r is not current]
+    checks = current["evidence"]["checks"] if current else []
+    timeline = _timeline(events, checks)
+    return page(request, "run_detail.html", run_id=run_id, meta=meta, current=current,
+                older=older, checks=checks, timeline=timeline, nav="tests")
+
+
+def _alnum(text: str) -> str:
+    return "".join(ch for ch in text.lower() if ch.isalnum())
+
+
+def _timeline(events: list[dict], checks: list[dict]) -> list[dict]:
+    """Turns with tool calls between them; what the other side heard; the checks that used
+    each moment (D65). Turn numbers are the evaluator's (the order speech finished)."""
+    said_idx = [i for i, e in enumerate(events) if e["type"] == "said"]
+    rows, turn = [], 0
+    for i, e in enumerate(events):
+        if e["type"] == "said":
+            turn += 1
+            nxt = next((events[j]["t"] for j in said_idx if j > i), float("inf"))
+            other = "digital_human" if e["side"] == "agent" else "agent"
+            heard = " ".join(h["text"] for h in events if h["type"] == "stt_heard"
+                             and h["side"] == other and e["t"] - 15 < h["t"] < nxt
+                             and h["t"] > max([events[j]["t"] for j in said_idx if j < i] or [-1]))
+            rows.append({"kind": "said", "turn": turn, "side": e["side"], "text": e["text"],
+                         "t": e["t"], "heard": heard,
+                         "differs": bool(heard) and _alnum(heard) != _alnum(e["text"]),
+                         "interrupted": e.get("interrupted"), "checks": []})
+        elif e["type"] in ("tool_call", "tool_result", "tool_error"):
+            rows.append({"kind": e["type"], "t": e["t"], "name": e["name"],
+                         "detail": e.get("args") or e.get("result") or e.get("error"),
+                         "refused": e["type"] == "tool_error", "checks": [], "turn": None})
+    for r in rows:
+        r["anchor"] = f"turn-{r['turn']}" if r["kind"] == "said" else f"t-{r['t']}".replace(".", "_")
+    for c in checks:
+        ev, first = c.get("evidence", {}), []
+        q = _alnum(ev.get("quote") or "")
+        tc = ev.get("tool_call") or {}
+        quoted = [r for r in rows if r["kind"] == "said" and q and q in _alnum(r["text"] + " " + r["heard"])]
+        called = [r for r in rows if r["kind"] == "tool_call" and tc.get("t") is not None
+                  and abs(r["t"] - tc["t"]) < 1e-6]
+        turned = [r for r in rows if r["kind"] == "said" and r["turn"] == ev.get("turn")]
+        for r in quoted + called + turned:  # most specific first: the quote, the call, the turn
+            if c["id"] not in r["checks"]:
+                r["checks"].append(c["id"])
+                first.append(r["anchor"])
+        c["anchor"] = first[0] if first else None
+    return rows
+
+
+def check_anchor(c: dict, timeline: list[dict]) -> str | None:
+    """Where clicking a check jumps to: its quote, else its tool call, else its turn."""
+    return c.get("anchor")
+
+
+templates.env.globals["check_anchor"] = check_anchor

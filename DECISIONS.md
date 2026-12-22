@@ -927,6 +927,25 @@ when they are *not* a behavioural failure. C8 v2 is now a behavioural failure (t
 doesn't match the request), which the results doc had called a false pass. Should C8's
 expectation be "v2 fails" instead?
 
+## D72. T2c built: result page, evidence timeline, criteria before a run (assumed choices, for Zahra to review)
+
+Built from D65. The run page (`/runs/<id>`) shows the main outcome and its reason, every other
+problem (each a link to its moment), the test / agent / evaluator versions, the checklist
+(pass / fail / ? / n/a, reason, who decided, the AI judge's quote + one sentence) and the
+evidence timeline. Each test's page and its Run page show "How this test is evaluated": every
+check, its plain definition, who decides it, what a failure means, and the priority rule.
+
+**Assumed, for Zahra to review:**
+1. Clicking a check jumps to its most specific moment: the quoted line, else its tool call,
+   else its turn. Every moment a check used is highlighted, with the check's name beside it.
+2. "Said vs heard" is shown when the other side's speech-to-text differs after ignoring case
+   and punctuation; differences like "8 PM" / "8 p.m." are hidden, "four" / "4" are shown.
+3. Only the newest evaluator's result is shown in full; earlier ones are folded ("kept").
+4. "n/a" (a check that didn't apply, e.g. replacement with one booking) is shown grey and is
+   neither a pass nor a problem.
+5. Passing checks are grey, not green (D70: colour only for problems); "?" is amber, fail red.
+6. The outcome help texts ("?") now describe evaluator v7, not the v4 read-back-only rule.
+
 ---
 
 # Known issues (not fixed yet)
