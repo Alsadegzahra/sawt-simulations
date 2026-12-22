@@ -60,6 +60,81 @@ every required field is reviewer-confirmed (or from the picked policy) and its t
 contains all the facts, and the reviewer has clicked "Mark ready". Every review action saves a new test version in
 `data/sawt.db`; nothing is overwritten.
 
+## Task 1: from a conversation to a test (DRAFT)
+
+> **DRAFT**, to be reviewed by Zahra. Benchmark results will be added once the answer key is filled.
+
+A reviewer starts from a conversation where the agent went wrong. It can be a saved
+simulation run or a pasted transcript of a real call. The product turns it into a test that
+can be run again on any agent version.
+
+**What the product infers**
+- **By code, from the evidence:**
+  - The caller's facts (name, party size, date, time, phone), parsed as values from what the
+    caller said. Relative words like "tomorrow" are resolved with the call's date. When code
+    isn't sure, the fact is flagged "uncertain".
+  - The trigger: the caller's first line.
+  - For saved runs, also: the tool calls in order, and differences between what the agent
+    booked and what the caller said.
+  - For saved runs, "what went wrong", stated by code. For example: "create_booking called
+    with no agent turn between the trigger and the booking".
+- **By an AI (gpt-4.1), with a quote for each field:**
+  - The caller's goal and persona.
+  - For pasted transcripts, "what went wrong", judged only against the policy the reviewer
+    picked.
+  - Code checks that every quote really appears in the conversation, and flags it
+    "unsupported" if not.
+- **Trigger variants:** a few rewordings of the trigger, generated once. Code checks that each
+  keeps every fact and the caller's own words (e.g. "tomorrow", the name's spelling).
+
+Every field shows where it came from: `from_evidence`, `ai_inferred`, `default`,
+`from_policy` or `reviewer_confirmed`.
+
+**What the reviewer confirms**
+- **The policy**, picked from a list before the AI judges anything. The expected behaviour
+  comes with it. The criteria are chosen by a human, not inferred.
+- **Every required field:** confirmed as is, or edited. Each action saves a new test version;
+  nothing is overwritten.
+- **The call's date** for pasted transcripts, so "tomorrow" means the right day.
+- **Which trigger variants may be used.**
+- **"Mark ready"**, which only works when every field is confirmed and the trigger line
+  contains all the facts. The Review page shows exactly what is left.
+
+**What's fixed and what varies**
+- **Fixed in a test version:**
+  - the goal and the facts;
+  - the trigger (every detail in one turn);
+  - the starting data (the mock "today" and the existing bookings);
+  - the policy and the expected outcome;
+  - the stop rule.
+- **Varies from run to run:** everything after the trigger. The digital human reacts to the
+  agent in its own words.
+- **Two trigger modes:** the exact line, or one of the approved variants. Variants are never
+  newly generated at run time, so every agent version meets the same callers.
+- **Each run records** its test version, agent version, mode, variant and all settings.
+  Results from different test versions are marked "not directly comparable".
+
+**Why the test is a useful check**
+- **It tests the one situation that went wrong.** The trigger check confirms, from what the
+  digital human said and what the agent's speech-to-text heard, that the situation really
+  happened.
+  - If it didn't happen, the run can't pass; it is inconclusive.
+  - A rule broken anyway is still a failure, because misheard facts don't excuse skipping a
+    read-back.
+- **The verdict comes from evidence, not opinion.** For this policy, code checks the tool
+  calls and the spoken lines (was `create_booking` called before a read-back and a yes?) and
+  saves which turn and which tool call decided it.
+- **It tells agent versions apart.** On the main test, v1 failed 3 of 3 runs and v2 passed 3
+  of 3. Every test keeps its full history per agent version and flags mixed results as flaky,
+  so one lucky pass can't hide earlier failures.
+- **Limits:**
+  - Only one policy is checked in code so far.
+  - Only English.
+  - The digital human is easier to understand than real callers (for example, it says phone
+    numbers in groups, D55).
+  - How faithfully a converted test represents its source conversation is what the Task 1
+    benchmark measures (D43), and that is still in progress.
+
 ## The website
 
 ```bash
