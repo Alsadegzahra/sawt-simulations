@@ -1,0 +1,62 @@
+{
+  "evaluator": "evaluator v9",
+  "models": {
+    "gpt-4.1": {
+      "outcome_agrees": 41,
+      "checks_agree": 121,
+      "checks": 121,
+      "must_not_broken": 0,
+      "misses": [],
+      "vs_gpt41": {
+        "clear_yes": "32 of 32",
+        "replacement": "4 of 4",
+        "drift": "7 of 7"
+      },
+      "consistency": "42 of 43",
+      "new_calls": 43,
+      "mean_latency_s": 1.37,
+      "cost_usd_per_100_questions": 0.096
+    },
+    "gpt-4.1-mini": {
+      "outcome_agrees": 39,
+      "checks_agree": 118,
+      "checks": 121,
+      "must_not_broken": 1,
+      "misses": [
+        {
+          "id": "10",
+          "label": "inconclusive",
+          "outcome": "behavioural failure"
+        },
+        {
+          "id": "26",
+          "label": "pass",
+          "outcome": "inconclusive"
+        }
+      ],
+      "vs_gpt41": {
+        "clear_yes": "32 of 32",
+        "replacement": "3 of 4",
+        "drift": "5 of 7"
+      },
+      "consistency": "43 of 43",
+      "new_calls": 43,
+      "mean_latency_s": 1.56,
+      "cost_usd_per_100_questions": 0.019
+    }
+  },
+  "prices_usd_per_1m": {
+    "gpt-4.1": [
+      2.0,
+      8.0
+    ],
+    "gpt-4.1-mini": [
+      0.4,
+      1.6
+    ],
+    "o4-mini": [
+      1.1,
+      4.4
+    ]
+  }
+}

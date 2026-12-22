@@ -106,6 +106,22 @@ Only the three edited cases above moved, so the Task 1 numbers stand.
 - **It never decides alone:** a clear yes needs both keys; any quote must be found in the
   caller's words; a timeout or a broken answer gives "?" (cases 22 and 23), never a pass.
 
+## Judge model comparison (`judge_compare_v1.json`, D82)
+
+The same 41 cases, with the evaluator unchanged and only the AI judge's model swapped:
+
+| | gpt-4.1 (current) | gpt-4.1-mini |
+|---|---|---|
+| Outcome matches Zahra's label | 41 of 41 | 39 of 41 |
+| Must-not outcomes broken | 0 | 1 |
+| Same answer as gpt-4.1 (clear yes / replacement / drift) | — | 32 of 32 / 3 of 4 / 5 of 7 |
+| Same answer when asked again | 42 of 43 | 43 of 43 |
+| Cost per 100 questions | $0.096 | $0.019 |
+
+gpt-4.1-mini is as good on clear yes but misses drift: in C8 it called the caller's accepting
+two tables "in role", so the run became a behavioural failure blamed on the agent. gpt-4.1
+stays the judge. o4-mini, the planned reasoning model, is deprecated and couldn't be run.
+
 ## Limits
 
 - **Not held out.** The labels, the cases and the evaluator rules all come from the same

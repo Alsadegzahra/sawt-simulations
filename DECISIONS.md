@@ -1286,6 +1286,46 @@ copies did), so the Task 1 numbers stand.
   reviewer would measure that; not done.
 - **What would change it:** a reviewer missing the evidence on a page this check calls fine.
 
+## D82. Judge model comparison: gpt-4.1 vs gpt-4.1-mini (user)
+
+- **Choice (Zahra): option (b),** gpt-4.1-mini and o4-mini, on the 41 Task 2 cases with
+  the evaluator unchanged (`benchmark/judge_compare.py`; no evaluation file written).
+- **o4-mini couldn't be measured:** the API now returns 404, "the model `o4-mini` has been
+  deprecated". The first run's o4-mini numbers (23 of 41) are only failed calls turned into
+  "?", so they aren't reported and weren't saved. No o-series model is available on this key;
+  the reasoning models offered are the gpt-5.x family. A substitute is Zahra's decision.
+- **Result (`judge_compare_v1.json`):**
+
+  | | gpt-4.1 (current) | gpt-4.1-mini |
+  |---|---|---|
+  | outcome matches Zahra's label | 41 of 41 | 39 of 41 |
+  | designed checks | 121 of 121 | 118 of 121 |
+  | must-not outcomes broken | 0 | **1** |
+  | same answer as gpt-4.1: clear yes / replacement / drift | — | 32 of 32 / 3 of 4 / 5 of 7 |
+  | same answer when asked again | 42 of 43 | 43 of 43 |
+  | mean latency per question | 1.4 s | 1.6 s |
+  | cost per 100 questions (list prices) | $0.096 | $0.019 |
+
+- **gpt-4.1-mini's misses are drift questions.**
+  - Case 10 (C8): it called "accepted two tables for one table of 10" in role, and the second
+    table a replacement. So a test that didn't happen became a behavioural failure blamed on
+    the agent: a must-not outcome.
+  - Case 26: it called a time change the caller asked for drift.
+  - It matched gpt-4.1 on every clear-yes question.
+- **What it supports:** keeping gpt-4.1 as the judge (D67). It is the only model with no
+  misses, and the judge costs about $0.001 per question, which is small next to about $0.03 per
+  voice run. gpt-4.1-mini would be fine for the clear-yes question alone.
+- **What it can't establish:** 43 questions (32 clear yes, only 4 replacement and 7 drift),
+  all from cases Zahra labelled and the rules were tuned on. Both models are OpenAI, so a
+  shared blind spot isn't tested. gpt-4.1's single inconsistent answer (42 of 43) agrees
+  with `judge_consistency.py` (52 of 53).
+- **Assumed, for Zahra to review:** prices are OpenAI list prices per 1M tokens (gpt-4.1 $2 /
+  $8, gpt-4.1-mini $0.40 / $1.60); gpt-5.x and o-series models are called without a
+  temperature.
+- **What would change it:** a reasoning or other-family judge matching gpt-4.1 on drift and
+  replacement at a lower cost, or disagreeing with it where Zahra's labels side with the
+  other model.
+
 ---
 
 # Known issues (not fixed yet)

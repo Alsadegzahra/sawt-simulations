@@ -63,3 +63,6 @@ and D71 item 8, strict name spelling (D75: a same-sounding spelling is a flag).
 | 52 | D81 | The 6 variant-mode held-out runs use the main test's only approved variant (`var2`), 3 on v1 and 3 on v2. | |
 | 53 | D83 | Money per call is scaled from call length, using the one run with a complete usage record. | |
 | 54 | D84 | "Leads to its evidence" = the link and highlight exist on the page (not timed with a person). | |
+| 55 | D82 | Judge comparison prices are OpenAI list prices per 1M tokens (gpt-4.1 $2 / $8, gpt-4.1-mini $0.40 / $1.60). | |
+| 56 | D82 | gpt-5.x and o-series models are called without a temperature setting. | |
+| 57 | D81 | Held-out runs are recorded with `simulate.py --no-evaluate`: no trigger check, evaluation or database row until after labelling. | |
