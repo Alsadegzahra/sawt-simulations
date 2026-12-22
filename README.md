@@ -168,6 +168,7 @@ uv run uvicorn web.app:app --port 8000      # then open http://127.0.0.1:8000
 | `judge.py` | The AI judge (gpt-4.1, temperature 0, D67) for two narrow questions only: is this reply a clear yes, and is a second booking a replacement or an addition? Answers are cached per run and their quotes are checked by code. |
 | `policy_check.py` | The earlier evaluator (v1-v4), kept so older results can be read and compared. |
 | `history.py` | A test's results per agent version, with the flaky flag (D35). |
+| `compare.py` | Compares two agent versions test by test (D68, D73): x of n with Wilson 95% intervals, pass^3, improved / worse only when intervals separate, "run N more", the comparability checklist, the inconclusive rate and the release verdict. Shown at `/compare`. |
 | `run_engine.py` | The website's run engine: one `simulate.py` process per run, up to 3 at once (D47). |
 | `example.py` | "Load the example": puts the main test into the database as a ready test. |
 | `web/app.py`, `web/templates/`, `static/htmx.min.js` | The website: Tests, New test, Review, Run (D46-D48). `uv run uvicorn web.app:app --port 8000`. |

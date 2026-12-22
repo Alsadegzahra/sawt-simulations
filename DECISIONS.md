@@ -946,6 +946,41 @@ check, its plain definition, who decides it, what a failure means, and the prior
 5. Passing checks are grey, not green (D70: colour only for problems); "?" is amber, fail red.
 6. The outcome help texts ("?") now describe evaluator v7, not the v4 read-back-only rule.
 
+## D73. T2d built: the comparison page (assumed choices, for Zahra to review)
+
+Built from D68 and D69: `compare.py` (the logic) and `/compare` (the page, "Is v2 better than
+v1?"). Order on the page: the release verdict, the "what this shows / what it cannot
+establish" box, the inconclusive rate per version, the per-test table (regressions first,
+each with x of n + Wilson 95% interval, pass^k, the result word, a "Run N more" button and
+the comparability checklist), then the prompt diff. The main test was run 5 times on v1 and
+5 times on v2 from the website for the demo (D69).
+
+**Assumed, for Zahra to review:**
+1. **Pairing.** Runs are paired only when they share the test version, trigger mode/variant,
+   test file (facts + seed data) and every model and setting except the prompt. A test with
+   several such groups uses the newest group; the others are counted as "left out". (Found
+   while building: the main test's older runs predate D55's grouped phone numbers, so the
+   digital human's settings differ.) The checklist still shows each item and catches a mixed
+   evaluator version or a prompt that changed between runs.
+2. **"x of n"** counts passes among runs that gave an answer about the agent (pass or
+   behavioural failure), as in the test history (D35). Inconclusive and execution failures
+   are shown beside it and in the inconclusive rate.
+3. **pass^k uses k = 3**, the unbiased estimate C(x,3)/C(n,3) (needs n ≥ 3).
+4. **"Unchanged"** = the same pass rate on both (even if n is small); "unclear" = one side has
+   no answering run.
+5. **"Run N more"** looks up to 50 extra runs per version; beyond that it says the difference
+   is too small to settle. The button starts N runs on each version; the server now accepts
+   up to 20 repeats (the form still offers 5).
+6. **Target test** defaults to the main test (#7, "Load the example"); any test can be picked.
+7. **Release verdict** has three states: "Release v2", "Don't release v2" (a settled regression,
+   or a higher inconclusive rate), "Not decided yet" (something only *looks* worse, or the
+   target isn't settled as improved). "Inconclusive rate not higher" compares the observed
+   rates, not intervals; the flag beside it says "differs" only if the intervals separate,
+   else "looks different".
+8. **Prompt diff** compares the current prompt files; each run stores its prompt's hash.
+9. All tests with runs on both versions are included, drafts too (the benchmark tests are
+   drafts); the test column links to each test so its status is one click away.
+
 ---
 
 # Known issues (not fixed yet)

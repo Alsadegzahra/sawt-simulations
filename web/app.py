@@ -15,6 +15,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+import compare
 import config
 import convert
 import db
@@ -189,6 +190,9 @@ def ready(test_id: int):
 
 # --- 4. Run ------------------------------------------------------------------------
 
+MAX_REPEATS = 20  # the form offers up to 5; "run N more" on the comparison page can ask for more
+
+
 @app.get("/tests/{test_id}/run", response_class=HTMLResponse)
 def run_page(request: Request, test_id: int, error: str | None = None):
     conn = db.connect()
@@ -205,7 +209,7 @@ async def start_run(request: Request, test_id: int):
     mode = form.get("mode", "exact")
     variant = form.get("variant") or None
     try:
-        repeats = max(1, min(5, int(form.get("repeats", 1))))
+        repeats = max(1, min(MAX_REPEATS, int(form.get("repeats", 1))))
     except ValueError:
         repeats = 1
     if not agents:
@@ -315,3 +319,23 @@ def check_anchor(c: dict, timeline: list[dict]) -> str | None:
 
 
 templates.env.globals["check_anchor"] = check_anchor
+
+
+# --- Comparison (T2d, D68, D69) ------------------------------------------------------
+
+@app.get("/compare", response_class=HTMLResponse)
+def compare_page(request: Request, baseline: str = "v1", candidate: str = "v2",
+                 target: int | None = None):
+    conn = db.connect()
+    if baseline not in config.VERSIONS or candidate not in config.VERSIONS:
+        return Response("unknown agent version", status_code=400)
+    tests = {t["id"]: t for t in db.list_tests(conn)}
+    target = target or example.existing(conn)
+    res = compare.compare(compare.load_runs(conn), tests, baseline, candidate, target)
+    n_runs = sum(r["a"]["total"] + r["b"]["total"] for r in res["rows"])
+    sizes = [s["total"] for r in res["rows"] for s in (r["a"], r["b"])]
+    return page(request, "compare.html", res=res, tests=tests, target=target,
+                runs_range=(min(sizes), max(sizes)) if sizes else (0, 0),
+                diff=compare.prompt_diff(baseline, candidate), n_runs=n_runs,
+                PASS_K=compare.PASS_K, nav="compare")
+
