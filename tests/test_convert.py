@@ -158,3 +158,16 @@ def test_versions_are_append_only(tmp_path):
         conn.execute("UPDATE test_versions SET status = 'ready' WHERE test_id = ?", (tid,))
     with pytest.raises(sqlite3.IntegrityError):
         conn.execute("DELETE FROM source_conversations")
+
+
+def test_converter_v2_keeps_the_callers_final_values():
+    from datetime import date
+    import convert
+    t = [{"speaker": "caller", "text": "Hi, I'm Noura, table for 4 tomorrow at 9 PM, 0557778899."},
+         {"speaker": "agent", "text": "9 PM is full; 8 PM is free."},
+         {"speaker": "caller", "text": "Actually, make it 6 people at 8 PM then."}]
+    f = convert.caller_facts(t, date(2027, 1, 6))
+    assert f["people"][0]["value"] == 6 and f["time"][0]["value"] == "20:00"
+    assert f["name"][0]["value"] == "Noura"
+    facts = {k: v[0] for k, v in f.items()}
+    assert convert.facts_in_line(t[0]["text"], facts, date(2027, 1, 6)) == ["name", "date", "phone"]

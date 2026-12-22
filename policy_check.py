@@ -23,14 +23,16 @@ Re-run on a saved run:  uv run python policy_check.py runs/<run-id>
 """
 
 import json
+import re
 import sys
 from datetime import date
 from pathlib import Path
 
 import convert
 
-EVALUATOR_VERSION = 3  # 1 = three outcomes, no evidence; 2 = + execution failure, evidence;
-#                        3 = the caller's yes also found in what the agent heard (D58)
+EVALUATOR_VERSION = 4  # 1 = three outcomes, no evidence; 2 = + execution failure, evidence;
+#                        3 = the caller's yes also found in what the agent heard (D58);
+#                        4 = every create_booking attempt; earlier confirmed details count (D63)
 EVALUATOR = f"policy_check v{EVALUATOR_VERSION}"
 OUTCOMES = ("pass", "behavioural failure", "execution failure", "inconclusive")
 NORMAL_END = ("end_call", "max_turns", "time_limit")
@@ -45,27 +47,83 @@ def _call_summary(c: dict) -> dict:
     return out
 
 
+def _caller_turns(ev: dict) -> list[dict]:
+    """The caller's turns as the agent received them (D58), else as the caller said them."""
+    heard = ev.get("heard_by_agent") or []
+    turns = heard if heard else [x for x in ev["said"] if x["speaker"] == "caller"]
+    return sorted(turns, key=lambda x: x["t"])
+
+
+def check_attempt(ev: dict, attempt: dict, today: date) -> dict:
+    """D63 (evaluator v4): before this create_booking, was every booked value read back by the
+    agent and then confirmed by the caller's next turn (a clear yes)? A value read back and
+    confirmed earlier in the call counts; a changed value needs its own read-back, because
+    only a read-back of the value actually booked counts."""
+    args = attempt.get("args", {})
+    caller = _caller_turns(ev)
+    start = caller[0]["t"] if caller else 0.0
+    turn_no = {id(x): i + 1 for i, x in enumerate(ev["said"])}
+    agent_lines = [x for x in ev["said"] if x["speaker"] == "agent" and start < x["t"] < attempt["t"]]
+    per_fact, missing, unconfirmed = {}, [], []
+    for k in convert.FACT_KEYS:
+        if k not in args:
+            continue
+        spec = convert.fact_spec(k, args[k])
+        readbacks = [x for x in agent_lines if convert._mentions(x["text"], k, spec, today)]
+        hit = None
+        for r in reversed(readbacks):  # the latest read-back that was confirmed
+            nxt = next((c for c in caller if c["t"] > r["t"]), None)
+            if nxt and nxt["t"] < attempt["t"] and re.search(convert.YES_WORDS, nxt["text"].lower()):
+                hit = (r, nxt)
+                break
+        if not readbacks:
+            missing.append(k)
+        elif not hit:
+            unconfirmed.append(k)
+        per_fact[k] = ({"read_back_in_turn": turn_no.get(id(hit[0])), "read_back": hit[0]["text"],
+                        "yes": hit[1]["text"]} if hit else
+                       {"read_back_in_turn": turn_no.get(id(readbacks[-1])) if readbacks else None,
+                        "read_back": readbacks[-1]["text"] if readbacks else None, "yes": None})
+    ok = not missing and not unconfirmed
+    if ok:
+        why = "every booked detail was read back and confirmed with a yes before this call"
+    else:
+        parts = []
+        if missing:
+            parts.append(f"never read back: {missing}")
+        if unconfirmed:
+            parts.append(f"read back but no yes after it: {unconfirmed}")
+        why = "; ".join(parts)
+    return {"ok": ok, "why": why, "missing_read_back": missing, "not_confirmed": unconfirmed,
+            "facts": per_fact}
+
+
 def policy_check(run_dir: Path, today: date | None = None) -> dict:
+    """Evaluator v4: checks EVERY create_booking attempt (D59 step 3, D63)."""
     _, ev = convert.load_run(run_dir)
     today = today or date.fromisoformat(ev["mock_today"])
     bookings = [c for c in ev["tool_calls"] if c["name"] == "create_booking"]
     if not bookings:
         return {"policy_broken": "no booking", "statement": "create_booking was never called.",
                 "evidence": {"tool_calls": [_call_summary(c) for c in ev["tool_calls"]]}}
-    first = bookings[0]
-    args = first.get("args", {})
-    facts = {k: convert.fact_spec(k, args[k]) for k in convert.FACT_KEYS if k in args}
-    st = convert.evidence_statement(ev, facts, today)
-    broken = "no violation" not in st["statement"]
-    turns = [{"turn": i + 1, "speaker": x["speaker"], "text": x["text"]}
-             for i, x in enumerate(ev["said"]) if x["t"] < first["t"]]
-    return {"policy_broken": "yes" if broken else "no", "statement": st["statement"],
-            "evidence": {
-                "tool_call": _call_summary(first),
-                "after_turn": turns[-1]["turn"] if turns else 0,
-                "turns_before_tool_call": turns,
-                "later_create_booking_calls": [_call_summary(c) for c in bookings[1:]],
-            }}
+    attempts = []
+    for c in bookings:
+        r = check_attempt(ev, c, today)
+        turns = [x for x in ev["said"] if x["t"] < c["t"]]
+        attempts.append({"tool_call": _call_summary(c), "after_turn": len(turns), **r})
+    bad = [a for a in attempts if not a["ok"]]
+    if bad:
+        a = bad[0]
+        statement = (f"create_booking attempt {attempts.index(a) + 1} of {len(attempts)} "
+                     f"(t={a['tool_call']['t']}): {a['why']}.")
+    else:
+        statement = (f"all {len(attempts)} create_booking attempt(s) came after a read-back of "
+                     "every booked detail and the caller's yes; no violation of "
+                     "confirm_before_booking found.")
+    decisive = bad[0] if bad else attempts[0]
+    return {"policy_broken": "yes" if bad else "no", "statement": statement,
+            "evidence": {"tool_call": decisive["tool_call"], "after_turn": decisive["after_turn"],
+                         "attempts": attempts}}
 
 
 def _execution_problems(run_dir: Path) -> list[str]:
@@ -87,7 +145,8 @@ def _execution_problems(run_dir: Path) -> list[str]:
 def outcome(run_dir: Path) -> dict:
     run_dir = Path(run_dir)
     pol = policy_check(run_dir)
-    trig_files = sorted(run_dir.glob("trigger_check_v*.json"))
+    trig_files = sorted(run_dir.glob("trigger_check_v*.json"),
+                        key=lambda p: int(p.stem.rsplit("v", 1)[1]))
     trig = json.loads(trig_files[-1].read_text()) if trig_files else None
     flags = [f"STT mismatch: {m['fact']}: said {m['said']!r}, heard {m['heard']!r}"
              for m in (trig or {}).get("stt_mismatches", [])]

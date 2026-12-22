@@ -137,3 +137,26 @@ def test_violation_beats_a_broken_run_and_saves_the_evidence(tmp_path):
 
 def test_no_booking_is_inconclusive(tmp_path):
     assert _outcome(tmp_path, NO_READBACK, "yes")["outcome"] == "inconclusive"
+
+
+def test_v4_earlier_confirmed_details_need_not_be_repeated(tmp_path):
+    """D63: name confirmed in the first read-back; after a change only the new value is read
+    back again; every attempt is checked."""
+    _run(tmp_path, READBACK[:2] + [
+        ("agent", "So that's Omar, 4 people, Thursday January 7th at 8 PM, phone 0559876543?"),
+        ("source_caller", "Yes, that's right."),
+        ("tool", ARGS),
+        ("source_caller", "Actually, make it 6 people."),
+        ("agent", "Six people, Thursday January 7th at 8 PM, phone 0559876543. Correct?"),
+        ("source_caller", "Yes."),
+        ("tool", SIX)])
+    r = pc.policy_check(tmp_path)
+    assert r["policy_broken"] == "no" and len(r["evidence"]["attempts"]) == 2
+
+
+def test_v4_a_changed_detail_must_be_read_back_before_the_next_booking(tmp_path):
+    _run(tmp_path, READBACK + [("tool", ARGS), ("source_caller", "Actually, make it 6 people."),
+                               ("agent", "Done, changing it."), ("tool", SIX)])
+    r = pc.policy_check(tmp_path)
+    assert r["policy_broken"] == "yes" and "attempt 2 of 2" in r["statement"]
+    assert r["evidence"]["attempts"][1]["missing_read_back"] == ["people"]

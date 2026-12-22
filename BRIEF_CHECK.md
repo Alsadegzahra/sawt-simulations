@@ -53,7 +53,7 @@ Last checked: 2026-12-22.
 | T1-13 | Explain what was inferred, what the reviewer confirmed, and why the test is a useful check | README "Task 1 (DRAFT)" | — | — | **partial**: still a draft, not reviewed |
 | T1-B1 | Benchmark: several conversations that exposed different failures | `benchmark/` | D43, D44, D49 | 15 source calls; failures found: no read-back in several situations, a double booking, plus a correct-refusal control case | done |
 | T1-B2 | Criteria defined before measuring | answer key and Level 1/2 criteria | D43, D51, D57 | `benchmark/answer_key_template.json`, filled by Zahra and validated | done |
-| T1-B3 | Convert each case into a test and assess goal, facts and situation | `benchmark/run_benchmark.py` | D43, D57 | 10 conversions; facts scored by code (44/50, 0 invented) | **partial**: goal and situation scores wait for Zahra's sheet |
+| T1-B3 | Convert each case into a test and assess goal, facts and situation | `benchmark/run_benchmark.py` | D43, D57 | 10 conversions; facts scored by code (converter v2: 50 of 50, 0 invented) | **partial**: goal and situation scores wait for Zahra's sheet |
 | T1-B4 | A runnable benchmark with measured results and limits; show the cases, how they were assessed, the overall results, and examples that worked or missed | `benchmark/run_benchmark.py`, `docs/benchmark_task1_results.md` | D43, D57-D60 | Level 1 and Level 2 results with examples and limits | **partial**: interim; the human scores, reviewer effort and the final write-up are missing |
 
 ## Task 2: evaluate conversations and make results trustworthy

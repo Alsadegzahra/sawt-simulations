@@ -248,7 +248,7 @@ def run_detail(request: Request, run_id: str):
     for r in results:
         r["flags"] = json.loads(r.pop("flags_json"))
         r["evidence"] = json.loads(r.pop("evidence_json"))
-    trig = sorted(run_dir.glob("trigger_check_v*.json"))
+    trig = sorted(run_dir.glob("trigger_check_v*.json"), key=lambda p: int(p.stem.rsplit("v", 1)[1]))
     shown = [e for e in events if e["type"] in ("said", "tool_call", "tool_result", "tool_error")]
     return page(request, "run_detail.html", run_id=run_id, meta=meta, events=shown,
                 results=results, trigger=json.loads(trig[-1].read_text()) if trig else None,

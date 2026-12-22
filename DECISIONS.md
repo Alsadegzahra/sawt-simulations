@@ -742,6 +742,73 @@ Follows D43 (Zahra's answer key first; Level 1 and Level 2) and D49-D51 (10 case
 - **Check:** the 3 runs were rerun (`benchmark/results/level2_v3.json`; the replaced runs are
   listed there). All 3 said the trigger in full, uninterrupted.
 
+## D61. Converter v2: facts are the caller's FINAL values (user)
+
+- **Choice (user):** when the caller changes a detail during the call, the fact is the
+  caller's final value (the last certain mention), not the first. `convert.CONVERTER_VERSION =
+  2`; new tests say "convert v2" in `created_by`. Level 1 rerun with it; the v1 results are
+  kept (`level1_v1.json`).
+- **Why:** Level 1 v1 missed 6 of 50 facts, all because a caller changed the time or the party
+  size during the call.
+
+## D62. The trigger check is per test: only the facts in the test's trigger line (user)
+
+- **Choice (user):** each test stores `trigger_facts` = the facts its trigger line contains
+  (code works them out when converting). The trigger check (v4) checks only those, said and
+  heard. Other details may come later in the call. For older tests without `trigger_facts`,
+  the check works them out the same way from the trigger line.
+- **Why:** Level 2 v1-v3 showed the "all 5 details at once" rule fits only the
+  no-confirmation situation; in the others the caller gives name and phone later, so no
+  converted test could pass.
+
+## D63. Evaluator v4: earlier confirmed details count; every attempt is checked (user)
+
+- **Policy clarification (user):** a detail already read back and confirmed with a yes
+  earlier in the call, and unchanged since, need not be repeated. Changed details must be read
+  back before the next create_booking.
+- **Built (policy_check v4):** for EVERY create_booking attempt, each booked value must have
+  been read back by the agent in some turn before it, and the caller's next turn after that
+  read-back must be a yes. A changed value only counts if its own read-back (of the value
+  actually booked) was confirmed.
+- **Re-evaluation (user):** all saved simulation runs of both versions were re-evaluated
+  from their records (`reevaluate.py`); earlier result files and database rows are kept.
+- **Limits:** the yes is still a word list, so "...the date and time are correct" counts as a
+  yes to everything in that read-back. T2a's AI judge (D59) replaces it. There are no outcome
+  checks yet: C8's v2 run is a "pass" although it booked 8 people for a caller who wanted 10
+  (D59 step 4 would catch it).
+
+## D64. Level 2 twice: as converted and after review (user)
+
+- **Choice (user):** Level 2 runs "as converted" (the drafts) and "after review": apply only
+  reviewer-type edits, the accepted name spellings, taken from the answer key, each recorded
+  as a reviewer edit (a new test version). 1 run per version per case.
+- **Assumed detail (for Zahra to review):** "accepted spellings from the answer key" = the
+  key's name plus the spellings of it the key quotes in its notes (e.g. "booked the name as
+  'Sarah'"): Sarah (C1, C2), Laila (C6), Nora (C9a, C9b). "Nura", heard by the agent's STT in
+  earlier runs, is not in the key, so it wasn't added.
+- **"After review" uses converter v2 tests** (#18-#27), so it includes D61 and D62. The "as
+  converted" runs (converter v1 tests #8-#17) were re-scored with trigger check v4 and
+  evaluator v4 (`level2_v4.json`), without new calls.
+
+## D65 (T2c). How results and criteria are shown (user; UI not built yet)
+
+- **Before a run, each test shows its evaluation criteria:** each check with a plain
+  definition, who decides it (code / ai_judge / human) and the evaluator version.
+- **Result page:**
+  - the main outcome, plus every other problem found;
+  - the test, agent and evaluator versions;
+  - a checklist with pass / fail / ? per check, a one-line reason and who decided;
+  - clicking a check jumps to that moment in the evidence timeline.
+- **Evidence timeline:**
+  - turns, with tool calls and refusals between them;
+  - "said vs heard" side by side where they differ;
+  - the moment each check used, highlighted.
+- **"?"** always states why (judge unsure / code and AI disagree / test not exercised /
+  evaluator error), and is never shown as a pass.
+- **The AI judge** shows only its quote and a one-sentence reason.
+- **Aggregates** are always shown as "x of n", never as a bare percentage.
+- **Status:** logged, not built.
+
 ---
 
 # Known issues (not fixed yet)

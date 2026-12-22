@@ -1,4 +1,4 @@
-"""Trigger check (D20, check version 3) on hand-made records."""
+"""Trigger check (D20, D62, check version 4) on hand-made records."""
 
 import json
 import shutil
@@ -34,7 +34,7 @@ def test_happened_when_both_sides_have_all_facts(tmp_path):
     ])
     r = trigger_check.check(run)
     assert r["trigger_happened"] == "yes" and r["stt_mismatches"] == []
-    assert r["check_version"] == 3
+    assert r["check_version"] == 4
 
 
 def test_not_happened_when_phone_arrives_after_the_agent_acted(tmp_path):
@@ -112,3 +112,17 @@ def test_digital_human_says_phone_numbers_in_groups():
     test = {"persona": "p", "goal": "g", "trigger": {"first_line": line},
             "facts": {"phone": {"value": "0551234567"}}}
     assert "- phone: 055 123 4567" in build_instructions(test)
+
+
+def test_only_the_facts_in_the_trigger_line_are_checked(tmp_path):
+    """D62: a trigger line without name and phone is checked for its own facts only."""
+    run = make_run(tmp_path, [GREETING])
+    t = json.loads((run / "test.json").read_text())
+    t["trigger"] = {"first_line": "A table for 4 tomorrow at 8 PM, please."}  # older test format
+    (run / "test.json").write_text(json.dumps(t))
+    line = ev(6, "digital_human", "said", text=t["trigger"]["first_line"], interrupted=False)
+    (run / "events.jsonl").write_text("\n".join(json.dumps(e) for e in [
+        GREETING, ev(5, "agent", "stt_heard", text="A table for four tomorrow at 8 p.m., please."),
+        line, ev(7, "agent", "said", text="Your name?")]))
+    r = trigger_check.check(run)
+    assert r["trigger_facts"] == ["people", "date", "time"] and r["trigger_happened"] == "yes"

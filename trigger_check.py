@@ -34,7 +34,7 @@ from pathlib import Path
 import config
 import parse_facts as pf
 
-CHECK_VERSION = 3
+CHECK_VERSION = 4  # 4 = only the facts this test's trigger line contains (D62)
 
 
 def _combine(values: list[str]) -> str:
@@ -43,9 +43,18 @@ def _combine(values: list[str]) -> str:
     return pf.NO if pf.NO in values else pf.UNCERTAIN
 
 
-def facts_in(text: str, test: dict, today: date) -> dict:
-    return {k: pf.match_fact(k, text, test["facts"][k], today)
-            for k in test["trigger"]["must_contain"]}
+def trigger_facts(test: dict, today: date) -> list[str]:
+    """D62: the facts in this test's trigger line. Stored as `trigger_facts` by converter v2;
+    for older tests, worked out the same way from the trigger line."""
+    import convert
+    t = test["trigger"]
+    if "trigger_facts" in t:
+        return t["trigger_facts"]
+    return convert.facts_in_line(t["first_line"], test["facts"], today)
+
+
+def facts_in(text: str, test: dict, today: date, keys: list[str]) -> dict:
+    return {k: pf.match_fact(k, text, test["facts"][k], today) for k in keys}
 
 
 def run_today(run_dir: Path, test: dict) -> date:
@@ -61,13 +70,13 @@ def check(run_dir: Path) -> dict:
     test = json.loads((run_dir / "test.json").read_text())
     events = [json.loads(line) for line in (run_dir / "events.jsonl").read_text().splitlines()]
     today = run_today(run_dir, test)
-    keys = test["trigger"]["must_contain"]
+    keys = trigger_facts(test, today)
 
     # 1. The digital human's own first line.
     dh_said = [e for e in events if e["side"] == "digital_human" and e["type"] == "said"]
     first = dh_said[0] if dh_said else None
     dh_text = first["text"] if first else ""
-    dh_facts = facts_in(dh_text, test, today)
+    dh_facts = facts_in(dh_text, test, today, keys)
 
     # 2. What the agent's STT heard before the agent first acted.
     agent = [e for e in events if e["side"] == "agent"]
@@ -83,7 +92,7 @@ def check(run_dir: Path) -> dict:
     turns_received = [
         e["text"] for e in agent if e["type"] == "heard_turn" and start < e["t"] < end
     ]
-    heard_facts = facts_in(heard_text, test, today)
+    heard_facts = facts_in(heard_text, test, today, keys)
 
     stt_mismatches = [
         {"fact": k, "said": test["facts"][k]["value"],
@@ -107,6 +116,7 @@ def check(run_dir: Path) -> dict:
     return {
         "check_version": CHECK_VERSION,
         "trigger_happened": happened,
+        "trigger_facts": keys,
         "reasons": reasons,
         "stt_mismatches": stt_mismatches,
         "mock_today": today.isoformat(),

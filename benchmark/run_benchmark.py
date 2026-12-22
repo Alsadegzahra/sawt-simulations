@@ -6,6 +6,9 @@
     uv run python -m benchmark.run_benchmark level2     run each converted test on v1 and v2
     uv run python -m benchmark.run_benchmark rescore    re-evaluate the saved Level 2 runs with the
                                                         current evaluator (no new calls, D3)
+    uv run python -m benchmark.run_benchmark review     reviewer-type edits from the answer key:
+                                                        accepted name spellings (D64)
+    uv run python -m benchmark.run_benchmark level2-reviewed   Level 2 on the reviewed tests
     uv run python -m benchmark.run_benchmark sheet      the sheet Zahra scores by hand
 
 What each step does:
@@ -214,6 +217,44 @@ def level1(key: dict, conv: dict) -> dict:
     return {"cases": rows, "totals": totals}
 
 
+# --- review (D64) -------------------------------------------------------------------
+
+def key_spellings(case: dict) -> list[str]:
+    """The name and the other spellings of it that the answer key quotes in its notes
+    (e.g. "the agent booked the name as 'Sarah'")."""
+    name = case["YOU_FILL"]["facts"]["name"]["value"]
+    if not name:
+        return []
+    quoted = re.findall(r"'([A-Z][a-z]+)'", case["YOU_FILL"].get("notes", ""))
+    import difflib
+    close = [q for q in quoted if difflib.SequenceMatcher(None, q.lower(), name.lower()).ratio() >= 0.6]
+    return sorted({name.lower(), *[q.lower() for q in close]})
+
+
+def review_all(key: dict, conv: dict) -> dict:
+    """Only reviewer-type edits: add the answer key's accepted spellings to fact.name. Each is
+    saved as a reviewer edit (a new test version, D33). Nothing else is changed."""
+    import review
+    conn = db.connect()
+    by_case = {c["case_id"]: c for c in key["cases"]}
+    out = {"cases": []}
+    for m in conv["cases"]:
+        spellings = key_spellings(by_case[m["case_id"]])
+        v = db.get_version(conn, m["test_id"], m["test_version"])
+        name = v["fields"]["fact.name"]["value"]
+        new_version = m["test_version"]
+        if spellings and set(spellings) - set(name.get("accept", [])):
+            value = {**name, "accept": sorted(set(name.get("accept", [])) | set(spellings))}
+            r = review.set_field(conn, m["test_id"], "fact.name", value,
+                                 note="benchmark: accepted spellings from the answer key")
+            new_version = r["version"]
+        out["cases"].append({**m, "test_version": new_version, "reviewed_from": m["test_version"],
+                             "accept_added": sorted(set(spellings) - set(name.get("accept", [])))})
+        print(f"{m['case_id']:<11} test {m['test_id']} v{new_version}: "
+              f"{out['cases'][-1]['accept_added'] or 'no edit'}")
+    return out
+
+
 # --- level 2 ---------------------------------------------------------------------
 
 def _evaluate(run_id: str | None) -> dict:
@@ -371,6 +412,12 @@ def main() -> None:
         print("saved:", _save("level2", rescore(_latest("level2"))))
     elif step == "rerun":  # e.g. rerun C4:v2 C6:v2 (a run hit a simulator bug)
         print("saved:", _save("level2", asyncio.run(rerun(_latest("level2"), sys.argv[2:]))))
+    elif step == "review":
+        print("saved:", _save("reviewed", review_all(key, _latest("conversions"))))
+    elif step == "level2-reviewed":
+        r = asyncio.run(level2(key, _latest("reviewed")))
+        r["note"] = "one run per agent version per test; converter v2 + accepted spellings from the answer key (D64)"
+        print("saved:", _save("level2_reviewed", r))
     elif step == "sheet":
         print("saved:", _save("human_sheet", sheet(key, _latest("conversions"))))
     else:

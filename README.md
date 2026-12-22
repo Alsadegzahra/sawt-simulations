@@ -163,6 +163,7 @@ uv run uvicorn web.app:app --port 8000      # then open http://127.0.0.1:8000
 | `review.py` | Reviewer actions (show, confirm, edit, approve variants, export). Each one saves a new test version. |
 | `db.py`, `schema.sql` | SQLite storage for source conversations and versioned tests (append-only). |
 | `parse_facts.py` | Reads dates, times, party sizes, names and phone numbers out of a sentence as values, and says when it isn't sure. |
+| `reevaluate.py` | Re-evaluates every saved simulation run with the current trigger check and evaluator, from the records only (D3); older results are kept. |
 | `policy_check.py` | The basic evaluator: from the saved record, did the agent book without a read-back and a yes? Gives one of the 4 outcomes with the evidence (D20, D53). `uv run python policy_check.py runs/<id>`. |
 | `history.py` | A test's results per agent version, with the flaky flag (D35). |
 | `run_engine.py` | The website's run engine: one `simulate.py` process per run, up to 3 at once (D47). |

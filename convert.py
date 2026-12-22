@@ -44,6 +44,7 @@ FROM_EVIDENCE, AI_INFERRED, DEFAULT = "from_evidence", "ai_inferred", "default"
 FROM_POLICY, REVIEWER_CONFIRMED, NOT_SET = "from_policy", "reviewer_confirmed", "not_set"
 CONFIRMED = {REVIEWER_CONFIRMED, FROM_POLICY}
 FACT_KEYS = ["name", "people", "date", "time", "phone"]
+CONVERTER_VERSION = 2  # 1 = first value the caller said; 2 = final value, trigger_facts (D61, D62)
 REQUIRED = (["trigger"] + [f"fact.{k}" for k in FACT_KEYS] +
             ["goal", "persona", "what_went_wrong", "policy", "expected_behaviour",
              "mock_today", "seed_bookings", "stop_rule"])
@@ -134,23 +135,42 @@ def fact_spec(key: str, value, line: str = "") -> dict:
 
 def caller_facts(transcript: list[dict], today: date) -> dict:
     """{key: (spec, line_index, line, certain)} for facts code finds in the caller's lines.
-    The first certain mention wins; otherwise the first uncertain one."""
+    Converter v2 (D61): the caller's FINAL value wins (the last certain mention), because a
+    caller can change a detail during the call ("actually, make it 6"). Otherwise the last
+    uncertain mention."""
     lines = caller_lines(transcript)
     found = {}
     for key in FACT_KEYS:
-        uncertain = None
+        certain_hit = uncertain = None
         for i, line in enumerate(lines):
             got = pf.extract(key, line, today)
             if not got:
                 continue
             value, certain = got
             if certain:
-                found[key] = (fact_spec(key, value, line), i, line, True)
-                break
-            uncertain = uncertain or (fact_spec(key, value, line), i, line, False)
-        if key not in found and uncertain:
-            found[key] = uncertain
+                certain_hit = (fact_spec(key, value, line), i, line, True)
+            else:
+                uncertain = (fact_spec(key, value, line), i, line, False)
+        if certain_hit or uncertain:
+            found[key] = certain_hit or uncertain
     return found
+
+
+def trigger_keys(trigger: dict) -> list[str]:
+    """The facts a test's trigger line must carry (D62): `trigger_facts`; older tests stored
+    `must_contain`."""
+    return trigger.get("trigger_facts", trigger.get("must_contain", FACT_KEYS))
+
+
+def facts_in_line(line: str, facts: dict, today: date) -> list[str]:
+    """Which of the test's facts the trigger line contains (said as the fact's value)."""
+    return [k for k in FACT_KEYS if k in facts and not _empty_fact(facts[k])
+            and pf.match_fact(k, line, facts[k], today) != pf.NO]
+
+
+def _empty_fact(spec: dict) -> bool:
+    v = spec.get("value")
+    return v is None or (isinstance(v, str) and v.strip().lower() in ("", "none", "null", "unknown"))
 
 
 def compare_booking_args(args: dict, facts: dict, today: date) -> list[str]:
@@ -460,12 +480,12 @@ def assess(fields: dict) -> tuple[str, dict]:
     facts = facts_from_fields(fields)
     today = date.fromisoformat(fields["mock_today"]["value"])
     trigger = fields["trigger"]["value"]
-    tl = line_check(trigger["first_line"], facts, trigger["must_contain"], today)
+    tl = line_check(trigger["first_line"], facts, trigger_keys(trigger), today)
     required = REQUIRED + (["observed_tool_calls"] if "observed_tool_calls" in fields else [])
     missing = [f for f in required if fields.get(f, {}).get("label") not in CONFIRMED]
     variants = [
         {"id": v["id"], "approved": v["approved"],
-         **variant_check(v["text"], trigger["first_line"], facts, trigger["must_contain"], today)}
+         **variant_check(v["text"], trigger["first_line"], facts, trigger_keys(trigger), today)}
         for v in fields.get("trigger_variants", {}).get("value", [])
     ]
     checks = {
@@ -494,9 +514,6 @@ def build_fields(transcript: list[dict], evidence: dict | None, draft: dict,
     callers, all_lines = caller_lines(transcript), [t["text"] for t in transcript]
     fields: dict = {}
 
-    fields["trigger"] = _field({"first_line": callers[0], "must_contain": FACT_KEYS},
-                               FROM_EVIDENCE, "first caller line of the source conversation")
-
     parsed = caller_facts(transcript, today)
     for k in FACT_KEYS:
         if k in parsed:
@@ -513,6 +530,14 @@ def build_fields(transcript: list[dict], evidence: dict | None, draft: dict,
                                          quote=d["quote"],
                                          quote_status=quote_status(d["quote"], callers),
                                          certain=False)
+
+    # D62: the trigger line must carry only the facts it actually contains; the others may come
+    # later in the call.
+    facts_now = {k: fields[f"fact.{k}"]["value"] for k in FACT_KEYS}
+    fields = {"trigger": _field(
+        {"first_line": callers[0], "trigger_facts": facts_in_line(callers[0], facts_now, today)},
+        FROM_EVIDENCE, "first caller line of the source conversation; trigger_facts = the "
+                       "facts that line contains"), **fields}
 
     for k in ["goal", "persona"]:
         fields[k] = _field(draft[k]["value"], AI_INFERRED, f"drafted by {config.DRAFT_LLM_MODEL}",
@@ -580,7 +605,8 @@ def convert(conn, *, run_dir: Path | None = None, transcript_text: str | None = 
     checks["can_mark_ready"] = checks_pass == "ready"
     # Always a draft: only the reviewer's "Mark ready" makes a version ready (D46).
     return db.create_test(conn, slug, source_id, fields, "draft", checks,
-                          created_by=f"convert ({config.DRAFT_LLM_MODEL})", note="initial draft")
+                          created_by=f"convert v{CONVERTER_VERSION} ({config.DRAFT_LLM_MODEL})",
+                          note="initial draft")
 
 
 # --- Runnable test (for simulate.py) ------------------------------------------------

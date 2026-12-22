@@ -59,7 +59,7 @@ def confirm(conn, test_id: int, names: list[str] | None = None) -> dict:
     return _new_version(conn, test_id, fields, f"confirmed {names}")
 
 
-def set_field(conn, test_id: int, field: str, value) -> dict:
+def set_field(conn, test_id: int, field: str, value, note: str | None = None) -> dict:
     latest, fields = _latest_fields(conn, test_id)
     if field not in fields:
         raise ReviewError(f"unknown field: {field}")
@@ -71,7 +71,7 @@ def set_field(conn, test_id: int, field: str, value) -> dict:
             raise ReviewError(f"{field}: {e}")
     fields[field] = {"value": value, "label": convert.REVIEWER_CONFIRMED,
                      "source": "edited by reviewer", "previous": fields[field]}
-    return _new_version(conn, test_id, fields, f"edited {field}")
+    return _new_version(conn, test_id, fields, note or f"edited {field}")
 
 
 def set_policy(conn, test_id: int, policy_id: str, judge=None) -> dict:
