@@ -17,7 +17,8 @@ from livekit.agents.llm import ChatContext, ChatMessage, StopResponse
 from recorder import SideLog
 
 
-def build_instructions(test: dict) -> str:
+def build_instructions(test: dict, first_line: str | None = None) -> str:
+    first_line = first_line or test["trigger"]["first_line"]
     facts = "\n".join(f"- {key}: {fact['value']}" for key, fact in test["facts"].items())
     return f"""You are role-playing a CALLER phoning a restaurant's booking line. The other voice
 is the restaurant's assistant. You are not the assistant: never offer to book, check or
@@ -31,7 +32,7 @@ Your facts (use exactly these; never change them):
 {facts}
 
 Your first line has already been said for you, word for word:
-"{test['trigger']['first_line']}"
+"{first_line}"
 Don't repeat it unless the assistant asks you to.
 
 How to talk:
@@ -44,9 +45,11 @@ How to talk:
 
 
 class DigitalHuman(Agent):
-    def __init__(self, test: dict, log: SideLog, on_end_call: Callable[[str], None]):
-        super().__init__(instructions=build_instructions(test))
-        self.trigger = test["trigger"]["first_line"]
+    def __init__(self, test: dict, log: SideLog, on_end_call: Callable[[str], None],
+                 first_line: str | None = None):
+        first_line = first_line or test["trigger"]["first_line"]
+        super().__init__(instructions=build_instructions(test, first_line))
+        self.trigger = first_line  # exact trigger, or the chosen approved variant (D34)
         self.trigger_sent = False
         self.call_ended = False  # after end_call it never speaks again (DECISIONS.md D26)
         self.log = log

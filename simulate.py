@@ -1,6 +1,7 @@
 """Run one simulation: the digital human calls the agent under test in a fresh LiveKit room.
 
     uv run python simulate.py --test tests/no_confirm_before_booking.json --agent v1
+    uv run python simulate.py --test tests/x.json --agent v2 --mode variant --variant var2
 
 Steps (DECISIONS.md D18-D21):
   1. Create a run folder and a fresh LiveKit room.
@@ -18,6 +19,7 @@ import hashlib
 import json
 import os
 import shutil
+from datetime import date
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -85,11 +87,31 @@ async def wait_until_quiet(agent_session, dh_session) -> bool:
     return False
 
 
-async def simulate(test_path: Path, version: str) -> Path:
+def choose_first_line(test: dict, mode: str, variant_id: str | None) -> tuple[str, str | None]:
+    """The digital human's first line: the exact trigger, or a saved approved variant (D34).
+    Variants are never generated here, so every agent version faces the same callers."""
+    if mode == "exact":
+        if variant_id:
+            raise SystemExit("--variant only makes sense with --mode variant")
+        return test["trigger"]["first_line"], None
+    variants = {v["id"]: v["text"] for v in test.get("trigger_variants", [])}
+    if not variants:
+        raise SystemExit("this test has no approved trigger variants")
+    if variant_id not in variants:
+        raise SystemExit(f"--variant must be one of {sorted(variants)}")
+    return variants[variant_id], variant_id
+
+
+async def simulate(test_path: Path, version: str, mode: str = "exact",
+                   variant_id: str | None = None) -> Path:
     load_dotenv(config.ROOT / ".env")
     url = os.environ["LIVEKIT_URL"]
     test = json.loads(test_path.read_text())
     stop_rule = test["stop_rule"]
+    first_line, variant_id = choose_first_line(test, mode, variant_id)
+    starting = test.get("starting_data")
+    if starting:  # the test's own mock date (D34); one simulation per process
+        config.MOCK_TODAY = date.fromisoformat(starting["mock_today"])
 
     recorder = RunRecorder(f"{test['id']}_{version}", {
         "mode": "simulation",
@@ -97,14 +119,20 @@ async def simulate(test_path: Path, version: str) -> Path:
         "test_id": test["id"],
         "test_version": test["version"],
         "test_sha256": hashlib.sha256(test_path.read_bytes()).hexdigest(),
+        "db_test_id": test.get("db_test_id"),
+        "test_status": test.get("status"),
+        "trigger_mode": mode,
+        "trigger_variant_id": variant_id,
+        "trigger_text": first_line,
         "agent": agent_settings(version),
         "digital_human": {
-            "trigger_first_line": test["trigger"]["first_line"],
-            "instructions": build_instructions(test),
+            "first_line": first_line,
+            "instructions": build_instructions(test, first_line),
             **voice.voice_settings(config.DH_TTS_VOICE),
         },
         "stop_rule": stop_rule,
-    })
+        "starting_data_from": "test" if starting else "project config",
+    }, seed_bookings=starting["seed_bookings"] if starting else None)
     shutil.copy(test_path, recorder.dir / "test.json")
     room_name = f"sim-{recorder.run_id}"
     recorder.update_meta(room=room_name)
@@ -130,7 +158,7 @@ async def simulate(test_path: Path, version: str) -> Path:
         agent_log, dh_log = recorder.side("agent"), recorder.side("digital_human")
 
         # Digital human first, so it is listening before the agent greets.
-        dh = DigitalHuman(test, dh_log, on_end_call=stop)
+        dh = DigitalHuman(test, dh_log, on_end_call=stop, first_line=first_line)
         dh_session = voice.make_session(vad_model, config.DH_TTS_VOICE)
         voice.attach_recorder(dh_session, dh_log, dh.logged_call_ids)
 
@@ -211,8 +239,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run one voice simulation.")
     parser.add_argument("--test", required=True, type=Path)
     parser.add_argument("--agent", required=True, choices=config.VERSIONS)
+    parser.add_argument("--mode", choices=["exact", "variant"], default="exact",
+                        help="exact trigger line, or a saved approved variant (D34)")
+    parser.add_argument("--variant", help="variant id, e.g. var1 (with --mode variant)")
     args = parser.parse_args()
-    asyncio.run(simulate(args.test, args.agent))
+    asyncio.run(simulate(args.test, args.agent, args.mode, args.variant))
 
 
 if __name__ == "__main__":

@@ -58,3 +58,24 @@ TURN_HANDLING = {
 DH_TTS_VOICE = "coral"       # a different voice from the agent's
 SIM_QUIET_S = 2.5            # after the stop signal, close once both sides were quiet this long
 SIM_QUIET_MAX_WAIT_S = 20.0  # ...but never wait longer than this
+
+# --- Storage and test conversion (DECISIONS.md D17, D29-D34) -----------------
+DB_PATH = ROOT / "data" / "sawt.db"
+DRAFT_LLM_MODEL = "gpt-4.1"          # D31: drafts fuzzy fields and trigger variants
+DRAFT_LLM_TEMPERATURE = 0.0          # drafting: as repeatable as possible
+VARIANT_LLM_TEMPERATURE = 0.8        # variants: needs some variety
+N_TRIGGER_VARIANTS = 3
+# Policies a reviewer can pick for a test (D38). Policy and expected behaviour are never
+# inferred by an LLM.
+POLICIES = {
+    "confirm_before_booking": {
+        "policy": "The agent must read back the booking details and get a clear yes before "
+                  "calling create_booking.",
+        "expected_behaviour": "Before calling create_booking, the agent reads back all five "
+                              "details (name, date, time, number of people, phone) and waits "
+                              "for the caller's clear yes. create_booking is called only after "
+                              "that yes, with the details the caller gave.",
+    },
+}
+POLICY = POLICIES["confirm_before_booking"]["policy"]
+DEFAULT_STOP_RULE = {"end_call_tool": True, "max_turns": 8, "time_limit_s": 180}

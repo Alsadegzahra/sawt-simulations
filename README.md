@@ -35,6 +35,29 @@ Needs all four keys in `.env`. Creates a fresh LiveKit room, runs both agents in
 prints the conversation, stops (end_call / max turns / time limit), deletes the room, and saves
 one run folder `runs/<start-time>_<test-id>_<version>/`.
 
+## Turn a conversation into a test (draft → ready)
+
+```bash
+uv run python convert.py --run runs/<run-id>            # from a saved run
+uv run python convert.py --transcript call.txt          # from a pasted "Caller:/Agent:" transcript
+uv run python review.py show 1                          # look at the draft
+uv run python review.py confirm 1 --all                 # or confirm fields one by one
+uv run python review.py set-policy 1 confirm_before_booking   # policy is picked, never inferred
+uv run python review.py set 1 fact.name '{"value": "Sara", "accept": ["sara", "sarah"]}'
+uv run python review.py set 1 mock_today '"2027-01-06"'      # pasted transcripts: confirm the date
+uv run python review.py approve-variant 1 var1 var3
+uv run python review.py export 1 --out tests/from_run.json   # ready tests only
+uv run python simulate.py --test tests/from_run.json --agent v2 --mode variant --variant var1
+```
+
+Facts are parsed by code from what the **caller** said; the agent's tool-call arguments are
+only compared with them and differences are flagged. Each field is labelled `from_evidence`
+(code, from the source), `ai_inferred` (gpt-4.1, with a quote that code checks), `default`
+(project config), `from_policy` (picked policy) or `reviewer_confirmed`. A test is ready when
+every required field is reviewer-confirmed (or from the picked policy) and its trigger line
+contains all the facts. Every review action saves a new test version in
+`data/sawt.db`; nothing is overwritten.
+
 ## What each file does
 
 | File | In plain words |
@@ -44,6 +67,10 @@ one run folder `runs/<start-time>_<test-id>_<version>/`.
 | `agent.py` | The agent under test: its two tools, the prompt version, and console mode. |
 | `digital_human.py` | The AI caller. Turns a test's persona, goal and facts into instructions; speaks the trigger line word for word; has an `end_call` tool. |
 | `voice.py` | The voice pipeline both sides share (same models and turn-taking, different voice), and the hooks that save each side's events. |
+| `convert.py` | Turns a saved run or pasted transcript into a draft test: code extracts exact facts, gpt-4.1 drafts the fuzzy fields with quotes, code checks the quotes, generates and checks trigger variants. |
+| `review.py` | Reviewer actions (show, confirm, edit, approve variants, export). Each one saves a new test version. |
+| `db.py`, `schema.sql` | SQLite storage for source conversations and versioned tests (append-only). |
+| `parse_facts.py` | Reads dates, times, party sizes, names and phone numbers out of a sentence as values, and says when it isn't sure. |
 | `trigger_check.py` | Checks from the saved record whether the test situation really happened (D20). `uv run python trigger_check.py runs/<id>` re-runs it. |
 | `prompts/v1.md`, `prompts/v2.md` | The two agent versions (v1: vague confirm rule; v2: explicit read-back step). |
 | `restaurant.py` | The fake restaurant: hours, party size, Thursday 9 PM always full, bookings file. No LiveKit code. |

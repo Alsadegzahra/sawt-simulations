@@ -1,89 +1,75 @@
 """Trigger check (DECISIONS.md D20): did the test situation actually happen?
 
-Reads only the saved run record (test.json + events.jsonl) and checks two sides:
+Reads only the saved run record (test.json, events.jsonl, meta.json) and checks two sides:
   1. digital_human_said: did the digital human's own first line contain every trigger fact?
   2. agent_heard: did the agent's STT hear every trigger fact before the agent first acted on
      it (STT finals after the greeting, up to the agent's first tool call or spoken reply)?
      The STT may split one sentence into several turns; that's fine as long as all of them
      reached the agent before it acted.
 
+Facts are matched as values (D37): dates, times and party sizes are parsed ("tomorrow at
+8 PM" -> 2027-01-07, 20:00, using the run's mock date), names against accepted spellings,
+phones by digits. Each fact is "yes", "no" or "uncertain" (parsed, but not sure, e.g.
+"8 o'clock").
+
 Output:
-  trigger_happened  true only if every fact was both said and heard.
-  stt_mismatches    one flag per fact the digital human said but the agent's STT didn't
-                    hear as accepted, with both values. These are flags, not a verdict.
+  trigger_happened  "yes" if every fact was said and heard; "uncertain" if nothing is missing
+                    but some match is uncertain (reviewer decides); "no" otherwise.
+  stt_mismatches    facts the digital human said but the agent's STT didn't hear, with both
+                    values. Flags, not a verdict.
+No pass/fail here: under D20 that's the evaluator's job (Task 2).
 
-This file gives no pass/fail. Under D20 the verdict (evaluator, Task 2) is: a policy violation
-in the evidence is a failure even with mismatches; a pass needs trigger_happened; otherwise
-the run is inconclusive.
-
-Matching ignores case and extra spaces; phone numbers ignore formatting
-(055-123-4567 = 0551234567, +966 55 123 4567 = 0551234567). Accepted spellings are the
-editable `accept` list of each fact in the test file.
-
-Versions (DECISIONS.md D28): results are never overwritten. Each result is saved as
-trigger_check_v<CHECK_VERSION>.json and tagged with `check_version`. Runs from before
-versioning have trigger_check.json, which is check version 1 (it stopped at the agent's
-first turn instead of its first action) and is kept as history.
+Versions (D28): results are never overwritten. Saved as trigger_check_v<CHECK_VERSION>.json
+with `check_version`. Version history: 1 = trigger_check.json (stopped at the agent's first
+turn); 2 = first-action window, phrase lists; 3 = value matching (D37).
 
 Re-run on a saved run:  uv run python trigger_check.py runs/<run-id>
 """
 
 import json
-import re
 import sys
+from datetime import date
 from pathlib import Path
 
-CHECK_VERSION = 2
+import config
+import parse_facts as pf
+
+CHECK_VERSION = 3
 
 
-def _norm_text(text: str) -> str:
-    return re.sub(r"\s+", " ", text.lower()).strip()
+def _combine(values: list[str]) -> str:
+    if all(v == pf.YES for v in values):
+        return pf.YES
+    return pf.NO if pf.NO in values else pf.UNCERTAIN
 
 
-def _phone_numbers(text: str) -> list[str]:
-    """Every phone-like number in the text, as digits only, with +966 turned into 0."""
-    found = []
-    for run in re.findall(r"\+?\d[\d\s\-().]*\d", text):
-        digits = re.sub(r"\D", "", run)
-        if digits.startswith("966"):
-            digits = "0" + digits[3:]
-        found.append(digits)
-    return found
+def facts_in(text: str, test: dict, today: date) -> dict:
+    return {k: pf.match_fact(k, text, test["facts"][k], today)
+            for k in test["trigger"]["must_contain"]}
 
 
-def _find(text: str, fact: dict) -> str | None:
-    """The value of this fact found in the text (normalised), or None."""
-    if "digits" in fact:
-        numbers = _phone_numbers(text)
-        if fact["digits"] in numbers:
-            return fact["digits"]
-        return max(numbers, key=len) if numbers else None  # what was heard instead
-    norm = _norm_text(text)
-    for variant in fact["accept"]:
-        if re.search(r"(?<![a-z0-9])" + re.escape(variant.lower()) + r"(?![a-z0-9])", norm):
-            return variant.lower()
-    return None
-
-
-def _matches(text: str, fact: dict) -> bool:
-    found = _find(text, fact)
-    if "digits" in fact:
-        return found == fact["digits"]
-    return found is not None
+def run_today(run_dir: Path, test: dict) -> date:
+    meta = run_dir / "meta.json"
+    if meta.exists():
+        return date.fromisoformat(json.loads(meta.read_text())["mock_today"])
+    if test.get("starting_data"):
+        return date.fromisoformat(test["starting_data"]["mock_today"])
+    return config.MOCK_TODAY
 
 
 def check(run_dir: Path) -> dict:
     test = json.loads((run_dir / "test.json").read_text())
     events = [json.loads(line) for line in (run_dir / "events.jsonl").read_text().splitlines()]
+    today = run_today(run_dir, test)
     keys = test["trigger"]["must_contain"]
 
     # 1. The digital human's own first line.
     dh_said = [e for e in events if e["side"] == "digital_human" and e["type"] == "said"]
     first = dh_said[0] if dh_said else None
     dh_text = first["text"] if first else ""
-    dh_facts = {k: _matches(dh_text, test["facts"][k]) for k in keys}
+    dh_facts = facts_in(dh_text, test, today)
 
-    # 2. What the agent's STT heard of the caller's first turn.
+    # 2. What the agent's STT heard before the agent first acted.
     agent = [e for e in events if e["side"] == "agent"]
     greeting = next((e for e in agent if e["type"] == "said"), None)
     start = greeting["t"] if greeting else 0.0
@@ -97,34 +83,33 @@ def check(run_dir: Path) -> dict:
     turns_received = [
         e["text"] for e in agent if e["type"] == "heard_turn" and start < e["t"] < end
     ]
-    heard_facts = {k: _matches(heard_text, test["facts"][k]) for k in keys}
+    heard_facts = facts_in(heard_text, test, today)
 
     stt_mismatches = [
-        {
-            "fact": k,
-            "said": test["facts"][k]["value"],
-            "heard": _find(heard_text, test["facts"][k]),
-            "stt_text": heard_text,
-        }
-        for k in keys
-        if dh_facts[k] and not heard_facts[k]
+        {"fact": k, "said": test["facts"][k]["value"],
+         "heard": pf.heard_value(k, heard_text, today), "match": heard_facts[k],
+         "stt_text": heard_text}
+        for k in keys if dh_facts[k] != pf.NO and heard_facts[k] != pf.YES
     ]
 
-    trigger_happened = bool(first) and all(dh_facts.values()) and all(heard_facts.values())
+    happened = _combine(list(dh_facts.values()) + list(heard_facts.values())) if first else pf.NO
     reasons = []
     if not first:
         reasons.append("the digital human never spoke")
-    elif not all(dh_facts.values()):
-        reasons.append(f"the digital human's first line is missing "
-                       f"{[k for k, v in dh_facts.items() if not v]}")
-    if not all(heard_facts.values()):
-        reasons.append(f"the agent's STT didn't hear {[k for k, v in heard_facts.items() if not v]} "
-                       f"before it first acted")
+    for side, facts in (("the digital human's first line", dh_facts),
+                        ("what the agent's STT heard before it acted", heard_facts)):
+        missing = [k for k, v in facts.items() if v == pf.NO]
+        unsure = [k for k, v in facts.items() if v == pf.UNCERTAIN]
+        if first and missing:
+            reasons.append(f"{side} is missing {missing}")
+        if first and unsure:
+            reasons.append(f"{side}: uncertain match for {unsure} (reviewer decides)")
     return {
         "check_version": CHECK_VERSION,
-        "trigger_happened": trigger_happened,
+        "trigger_happened": happened,
         "reasons": reasons,
         "stt_mismatches": stt_mismatches,
+        "mock_today": today.isoformat(),
         "digital_human_said": {
             "text": dh_text,
             "interrupted": first["interrupted"] if first else None,
@@ -138,7 +123,7 @@ def check(run_dir: Path) -> dict:
             ),
             "facts": heard_facts,
         },
-        "computed_from": ["test.json", "events.jsonl"],
+        "computed_from": ["test.json", "events.jsonl", "meta.json"],
     }
 
 

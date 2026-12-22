@@ -25,13 +25,16 @@ import config
 
 
 class RunRecorder:
-    def __init__(self, label: str, meta: dict):
+    def __init__(self, label: str, meta: dict, seed_bookings: list | None = None):
         started = datetime.now(timezone.utc)
         self.run_id = f"{started.strftime('%Y-%m-%dT%H-%M-%S')}_{label}"
         self.dir = config.RUNS_DIR / self.run_id
         self.dir.mkdir(parents=True, exist_ok=True)
         self.bookings_file = self.dir / "bookings.json"
-        shutil.copy(config.SEED_BOOKINGS, self.bookings_file)
+        if seed_bookings is None:
+            shutil.copy(config.SEED_BOOKINGS, self.bookings_file)
+        else:  # the test's own starting data (D34)
+            self.bookings_file.write_text(json.dumps({"bookings": seed_bookings}, indent=2))
         self.events_file = self.dir / "events.jsonl"
         self._t0 = time.monotonic()
         self._finished = False

@@ -292,6 +292,148 @@ Each entry: options considered, the choice, why, and what would change our mind.
 - **Why:** same as D17's append-only rule: a later recomputation must not erase an earlier
   result. When the evaluator recomputes, it saves a new result with the new check version.
 
+## D29 (T1a). Conversion input: a saved run or a pasted transcript
+
+- **Options:** pick a saved run from `runs/`; paste a transcript ("Caller: … / Agent: …");
+  upload audio.
+- **Choice:** a reviewer can either pick a saved run or paste a transcript.
+- **Why (user):** saved runs give full evidence (tool calls, timing, what each side heard);
+  pasted transcripts cover real customer calls from outside the simulator.
+- **Rejected for now:** audio upload (needs transcription, and has no tool calls).
+- **Would change my mind if:** reviewers mainly have call recordings, not transcripts.
+
+## D30 (T1b). Conversion is hybrid: code for exact facts, an LLM for fuzzy fields
+
+- **Choice:**
+  - Code extracts exact facts from evidence when it exists: `create_booking` arguments, the
+    caller's first lines (trigger), tool-call order (the failure).
+  - An LLM drafts the fuzzy fields (caller goal, what went wrong, expected behaviour) as
+    structured output, quoting the source line for each field.
+  - Code checks every quote appears in the transcript; if not, the field is flagged
+    "unsupported".
+  - Every field is labelled `from_evidence`, `ai_inferred` or `reviewer_confirmed`.
+  - A test is a **draft** until all required fields are reviewer-confirmed and the trigger
+    check passes on the test's own trigger line; then it becomes **ready**.
+- **Why (user):** exact facts shouldn't depend on an LLM; the LLM only drafts what needs
+  judgement, and every claim is traceable to a quote the reviewer can check.
+- **Would change my mind if:** the quote check flags too many fields as unsupported to be
+  useful, or reviewers find code-extracted facts wrong in practice.
+
+## D31. Drafting LLM: OpenAI gpt-4.1 with strict structured output
+
+- **Options:** OpenAI gpt-4.1; Claude via the Anthropic API.
+- **Choice:** gpt-4.1, JSON-schema strict output, temperature 0.
+- **Why:** same key and SDK already in the project, strict schemas, cheap and fast.
+- **Trade-off accepted:** same model family as the agent under test, so it may share the
+  agent's blind spots when judging what went wrong. The quote check (D30) and reviewer
+  confirmation limit the damage.
+- **Would change my mind if:** drafts often miss or excuse the agent's mistakes (then try a
+  different model family, e.g. Claude).
+
+## D32. SQLite through Python's built-in sqlite3, schema in plain SQL
+
+- **Options:** plain sqlite3; SQLModel/SQLAlchemy.
+- **Choice:** plain sqlite3, schema in `schema.sql`.
+- **Why:** no new dependency, easy to read.
+- **Trade-off accepted:** schema changes are done by hand (no migration tool).
+- **Would change my mind if:** the schema changes often, or FastAPI code gets heavy with
+  hand-written SQL.
+
+## D33. One row per test version, full test as JSON
+
+- **Options:** one `test_versions` row per version with the full test JSON (each field's
+  value, label, quote, quote status); one row per field per version.
+- **Choice:** one row per version. `tests` holds the stable ID and the link to the source
+  conversation; editing inserts a new `test_versions` row; old rows are never changed
+  (enforced by SQLite triggers, in line with D17).
+- **Why:** a version is always complete in one row; simple.
+- **Trade-off accepted:** querying one field across tests means reading JSON.
+
+## D34 (T1c). What a test fixes and what may vary; exact and variant trigger modes
+
+- **Fixed in a test:** goal, facts, trigger (all details in one turn), starting data (seed
+  bookings, mock date), policy and expected outcome, stop rule.
+- **May vary:** wording after the trigger, tone, answers to follow-ups, small talk.
+- **Two modes (both built):**
+  - **Exact:** the digital human's first line is the trigger sentence word for word.
+  - **Variants:** 2-3 rewordings of the trigger with the same facts in one turn, generated
+    once when the test is created, trigger-checked (any that lose a fact are rejected),
+    approved by the reviewer and saved in the test version. Runs use only saved, approved
+    variants, never newly generated ones, so every agent version faces the same callers.
+- A run records which mode and which variant it used.
+- **Why (user):** keeps runs comparable across agent versions while still testing that the
+  agent copes with different phrasings of the same situation.
+
+## D35 (T1f). Links, locking, status history and comparability
+
+- **Links:** source conversation → test version → run (stores test version, agent version,
+  trigger mode/variant, all settings) → evidence folder → result (stores evaluator version).
+  Every result must link back to its source conversation.
+- **Locking:** a test version is locked once it has runs; editing creates a new version. Old
+  versions and runs are kept.
+- **Status:** a test shows the latest result AND the history per agent version (e.g. "fail,
+  fail, pass: 1 of 3 passed on v2"), with a "flaky" flag when results are mixed. Never only
+  the latest.
+- **Comparing runs:** only within the same test version; otherwise show "not directly
+  comparable: test changed".
+- **Why (user):** results must stay traceable and honest: no silent edits under existing runs,
+  no single lucky pass hiding earlier failures.
+- **Status of the build:** test versions are already append-only (every edit is a new
+  version, so a version with runs can never change). Runs and results in SQLite, per-version
+  history, the flaky flag and the comparability rule come with the evaluator. Today a run's
+  meta.json records the DB test ID and version when the test came from the database.
+
+## D36. Facts come from what the caller said; tool arguments are only compared
+
+- **Choice (user):** a test's facts come from the caller's own text (the digital human's
+  `said` text in a run, the "Caller:" lines in a transcript), parsed by code. The agent's
+  `create_booking` arguments are evidence of what the agent did: they're compared with the
+  caller's facts and every difference is flagged (e.g. "agent booked a different phone than
+  the caller gave"). If code can't find a fact in the caller's lines, the LLM drafts it with
+  a quote that must come from a caller line (label ai_inferred).
+- **Why (user):** the agent may mishear, so its tool arguments can't define the test.
+- **Replaces:** D30's "code extracts create_booking arguments" as the source of facts.
+
+## D37. Dates, times and party sizes are matched as values
+
+- **Choice (user):** expressions are parsed into values ("tomorrow at 8 PM" → 2027-01-07,
+  20:00) and compared as values, instead of accepted-phrase lists (`parse_facts.py`). If a
+  parse is uncertain ("8 o'clock": am or pm?; "next Thursday"), it's flagged for the reviewer,
+  not rejected. Names still use accepted spellings (D23); phones compare digits.
+- **Applies to:** the trigger check (check version 3: `trigger_happened` is yes / uncertain /
+  no), the test's own trigger line, and trigger variants.
+- **Why (user):** phrase lists rejected correct variants ("8 o'clock in the evening").
+
+## D38. Policy and expected behaviour are picked, not inferred
+
+- **Choice (user):** the reviewer picks the policy from a list (`config.POLICIES`, starting
+  with `confirm_before_booking`). Policy and expected behaviour are then labelled
+  `from_policy`. No LLM drafts them and there's no quote or "unsupported" flag for them.
+  The expected outcome is computed from the picked policy and the caller's facts.
+- **Why (user):** a call never states the rule, so a quote can't support it; the rule is a
+  product decision, not something to infer.
+
+## D39. Variants keep the caller's relative date words and name spelling
+
+- **Choice (user):** a variant must keep relative date words the caller used ("tomorrow") and
+  the caller's own spelling of the name. Code rejects variants that don't, with the reason
+  ("dropped the caller's 'tomorrow'", "doesn't use the caller's spelling 'Sara'").
+
+## D40. For saved runs, "what went wrong" is stated by code from the evidence
+
+- **Choice (user):** e.g. "create_booking called with no agent turn between the trigger and
+  the booking". Code looks at the tool-call order, whether an agent line read back all five
+  details, and whether the caller said yes after it. The LLM's wording is kept as a secondary
+  note (`ai_note`). For pasted transcripts (no tool calls) the LLM still drafts it, with a
+  checked quote.
+
+## D41. For pasted transcripts, the reviewer must confirm the mock "today" date
+
+- **Choice (user):** `mock_today` is its own required field. For runs it comes from the run's
+  meta.json (from_evidence); for pasted transcripts it defaults to the project's mock date
+  (label default) and the test can't become ready until the reviewer confirms or sets it.
+  Dates like "tomorrow" are parsed against it.
+
 ---
 
 # Known issues (not fixed yet)
