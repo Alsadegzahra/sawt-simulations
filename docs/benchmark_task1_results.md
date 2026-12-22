@@ -8,9 +8,8 @@ situation, and does it still catch the failure?
 - **Code:** `benchmark/run_benchmark.py`.
 - **Results:** `benchmark/results/`, versioned and never overwritten.
 
-**Not yet scored:** goal and situation preservation (Zahra's sheet,
-`benchmark/results/human_sheet_v1.json`, made from the converter v1 tests) and reviewer
-effort.
+**Not scored:** reviewer effort (how many fields a reviewer had to change). Goal and situation
+preservation are scored (Zahra's sheet, below).
 
 ## Answer key
 
@@ -177,7 +176,7 @@ main test's results are unchanged: v1 failed 3 of 3 and v2 passed 3 of 3.
 - The source conversations come from our own LLM source caller against v1, not from real
   customers.
 - The "after review" edits are only the accepted spellings the answer key quotes. A real
-  review could change more (Zahra's reviewer-effort count will show how much).
+  review could change more; reviewer effort wasn't counted.
 - The "before" and "after" columns differ in several things at once (converter, trigger rule,
   spellings), so the gain can't be credited to one change alone.
 - Goal and situation were scored by one person (Zahra), on the converter v1 drafts.

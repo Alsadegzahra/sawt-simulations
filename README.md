@@ -11,8 +11,14 @@ uv sync                      # installs Python 3.12 deps into .venv
 cp .env.example .env         # then put your OPENAI_API_KEY in .env
 ```
 
-Console mode only needs `OPENAI_API_KEY`. The LiveKit keys will be needed later, when agents
-talk to each other through a LiveKit room.
+Talking to the agent in console mode only needs `OPENAI_API_KEY`. Simulations (two agents
+talking through a LiveKit room) need all four keys.
+
+**Results and benchmarks:**
+- Task 1: [docs/benchmark_task1_results.md](docs/benchmark_task1_results.md)
+- Task 2: [docs/benchmark_task2_results.md](docs/benchmark_task2_results.md)
+- Every design decision, with its options and reasons: [DECISIONS.md](DECISIONS.md)
+- Brief requirement by requirement: [BRIEF_CHECK.md](BRIEF_CHECK.md)
 
 ## Talk to the agent
 
@@ -62,7 +68,7 @@ contains all the facts, and the reviewer has clicked "Mark ready". Every review 
 
 ## Task 1: from a conversation to a test (DRAFT)
 
-> **DRAFT**, to be reviewed by Zahra. Benchmark results will be added once the answer key is filled.
+> **DRAFT**, to be reviewed by Zahra. Benchmark results: [docs/benchmark_task1_results.md](docs/benchmark_task1_results.md).
 
 A reviewer starts from a conversation where the agent went wrong. It can be a saved
 simulation run or a pasted transcript of a real call. The product turns it into a test that
@@ -121,19 +127,70 @@ Every field shows where it came from: `from_evidence`, `ai_inferred`, `default`,
   - If it didn't happen, the run can't pass; it is inconclusive.
   - A rule broken anyway is still a failure, because misheard facts don't excuse skipping a
     read-back.
-- **The verdict comes from evidence, not opinion.** For this policy, code checks the tool
-  calls and the spoken lines (was `create_booking` called before a read-back and a yes?) and
+- **The verdict comes from evidence.** The evaluator (Task 2, below) checks the tool calls
+  and the spoken lines (was `create_booking` called after a read-back and a clear yes?) and
   saves which turn and which tool call decided it.
-- **It tells agent versions apart.** On the main test, v1 failed 3 of 3 runs and v2 passed 3
-  of 3. Every test keeps its full history per agent version and flags mixed results as flaky,
-  so one lucky pass can't hide earlier failures.
+- **It tells agent versions apart.** On the main test (test version 4), v1 failed 5 of 5 runs
+  and v2 passed 5 of 5. Every test keeps its full history per agent version and flags mixed
+  results as flaky, so one lucky pass can't hide earlier failures.
 - **Limits:**
   - Only one policy is checked in code so far.
   - Only English.
   - The digital human is easier to understand than real callers (for example, it says phone
     numbers in groups, D55).
   - How faithfully a converted test represents its source conversation is what the Task 1
-    benchmark measures (D43), and that is still in progress.
+    benchmark measures (D43); see its results and limits in
+    [docs/benchmark_task1_results.md](docs/benchmark_task1_results.md).
+
+## Task 2: evaluating runs and trusting the results
+
+**How a run is evaluated** (`evaluator.py`, v9). Each run is evaluated from its saved
+record only, so it can be re-evaluated at any time (D3). The checks run in order, and every
+check saves its verdict, reason, evidence and who decided it (code or the AI judge):
+- **run health:** the call finished normally, both sides spoke and heard audio, there was no
+  crash in our code, and the evidence files exist;
+- **test validity:** the trigger was said and heard; the digital human stayed on script
+  (no invented details) and in role (an AI-judge question, asked only when a booking differs
+  from the test's request);
+- **for every create_booking:** every booked detail was read back first, and the caller's reply
+  was a clear yes. The clear yes has two keys: code (a yes word, no "but", "wait", ...) and the
+  AI judge, whose quote must be in the reply;
+- **outcome:** no "booked" claim that the tool results don't back; each booking matches what
+  the caller asked; the final goal is met; with two bookings, was it a replacement or an
+  addition?
+
+The criteria are shown on every test before a run (D65).
+
+**One main outcome** (D66, "violation wins"):
+- **behavioural failure:** the agent broke a rule;
+- **execution failure:** our side broke (a crash, a missing evidence file), and no rule was
+  broken;
+- **inconclusive:** the test situation didn't happen or the digital human drifted, or a check
+  couldn't decide ("?", e.g. the judge timed out or the code and the judge disagree);
+- **pass:** everything else.
+
+Every other problem is still listed. A check that can't decide is never counted as a pass.
+Results are append-only and carry the evaluator version, judge model and judge version, test
+version and run settings. A later pass never hides an earlier failure.
+
+**The results views** (all on the website, below): a result page per run, the version
+comparison, and two dashboards. Every number on the dashboards links down to the runs behind
+it and their evidence.
+
+**Benchmark:** 41 cases with Zahra's labels; evaluator v9 agrees on 41 of 41. That is not a
+held-out score: the rules were tuned on these cases. See
+[docs/benchmark_task2_results.md](docs/benchmark_task2_results.md).
+
+**Limits:**
+- One use case, one policy, English only.
+- The AI judge, the agent, the digital human and the test drafter are all gpt-4.1.
+- The benchmark isn't held out yet.
+- **Models: no alternative was measured** (D12, D31, D67). The agent, the digital human and the
+  converter use gpt-4.1 because it was the LiveKit plugin's default and worked with strict
+  structured output. On the main test, v2 with gpt-4.1 passed 5 of 5. A comparison with a
+  smaller model (e.g. gpt-4.1-mini: pass^k, latency, cost) was scoped and deliberately skipped
+  for time. So the choice is "default that works", not "best measured", and cost and latency
+  per model are unknown.
 
 ## The website
 
@@ -148,7 +205,14 @@ uv run uvicorn web.app:app --port 8000      # then open http://127.0.0.1:8000
   labels; confirm, edit, pick the policy, approve variants, version history, a readiness list
   and "Mark ready".
 - **Run:** pick agent versions, exact line or a variant, and repeats; watch the calls live.
-  Each run links to its evidence page (transcript, tool calls, outcome).
+  Each run links to its result page.
+- **Result page** (`/runs/<id>`): the outcome and why, every check with its evidence and who
+  decided it, and the transcript and tool-call timeline with the turns the checks used
+  highlighted and linked to their checks.
+- **Compare** (`/compare`): two agent versions test by test, with Wilson 95% intervals,
+  pass^k, "run N more", the comparability checklist, and what the comparison can't establish.
+- **Quality** (`/quality`): "Is v2 better, and can I trust it?" **Health** (`/health`): "Is
+  the testing machine working?" Every number opens the runs behind it (`/numbers/<key>`).
 
 ## What each file does
 
@@ -165,7 +229,7 @@ uv run uvicorn web.app:app --port 8000      # then open http://127.0.0.1:8000
 | `parse_facts.py` | Reads dates, times, party sizes, names and phone numbers out of a sentence as values, and says when it isn't sure. |
 | `reevaluate.py` | Re-evaluates every saved simulation run with the current trigger check and evaluator, from the records only (D3); older results are kept. |
 | `evaluator.py` | The evaluator (v9, D59/D66/D71/D75/D78): from the saved record, runs every check — run health, trigger, script and role (drift), read-back and clear yes for every create_booking, claims, booking matches, goal met, replacement vs addition — and gives one main outcome plus every problem, each with its evidence. `uv run python evaluator.py runs/<id>`. |
-| `judge.py` | The AI judge (gpt-4.1, temperature 0, D67) for two narrow questions only: is this reply a clear yes, and is a second booking a replacement or an addition? Answers are cached per run and their quotes are checked by code. |
+| `judge.py` | The AI judge (gpt-4.1, temperature 0, D67) for three narrow questions only: is this reply a clear yes; is a second booking a replacement or an addition; did the digital human drift from its role (D75)? Answers are cached per run, keyed by model (judge v2, D79), and their quotes are checked by code. It never gives the verdict. |
 | `policy_check.py` | The earlier evaluator (v1-v4), kept so older results can be read and compared. |
 | `history.py` | A test's results per agent version, with the flaky flag (D35). |
 | `compare.py` | Compares two agent versions test by test (D68, D73): x of n with Wilson 95% intervals, pass^3, improved / worse only when intervals separate, "run N more", the comparability checklist, the inconclusive rate and the release verdict. Shown at `/compare`. |
@@ -174,7 +238,7 @@ uv run uvicorn web.app:app --port 8000      # then open http://127.0.0.1:8000
 | `run_engine.py` | The website's run engine: one `simulate.py` process per run, up to 3 at once (D47). |
 | `example.py` | "Load the example": puts the main test into the database as a ready test. |
 | `web/app.py`, `web/templates/`, `static/htmx.min.js` | The website: Tests, New test, Review, Run (D46-D48). `uv run uvicorn web.app:app --port 8000`. |
-| `benchmark/` | Task 1 benchmark: source caller, source calls, labels, transcripts, answer-key template (D43-D51). |
+| `benchmark/` | Task 1 benchmark: source caller, source calls, labels, transcripts, answer key, `run_benchmark.py` (D43-D64). Task 2 benchmark: `task2_cases.json` (41 labelled cases), `task2_build.py` (makes the edited copies in `runs/t2_<case>/`), `task2_run.py` (scores them) (D76-D78). `results/`: every result, versioned. `evidence_runs.txt`: the run records committed so both benchmarks run from a clone (D80). |
 | `trigger_check.py` | Checks from the saved record whether the test situation really happened (D20). `uv run python trigger_check.py runs/<id>` re-runs it. |
 | `prompts/v1.md`, `prompts/v2.md` | The two agent versions (v1: vague confirm rule; v2: explicit read-back step). |
 | `restaurant.py` | The fake restaurant: hours, party size, Thursday 9 PM always full, bookings file. No LiveKit code. |
@@ -185,6 +249,7 @@ uv run uvicorn web.app:app --port 8000      # then open http://127.0.0.1:8000
 | `data/seed_bookings.json` | The bookings every run starts from. |
 | `docs/benchmark_sources.md` | What the benchmark's source calls showed (D49-D51). |
 | `docs/conversion_findings.md` | Before/after examples of conversion problems and their fixes (for the Task 1 benchmark). |
+| `docs/benchmark_task1_results.md`, `docs/benchmark_task2_results.md` | The two benchmarks' design, results and limits. |
 | `DECISIONS.md` / `CLAUDE.md` | Design decisions / working rules. |
 
 ## The saved record (`runs/<id>/`)
@@ -202,11 +267,15 @@ uv run uvicorn web.app:app --port 8000      # then open http://127.0.0.1:8000
     `refused` (a restaurant rule), `crash` (a bug in our code) or `rejected_by_framework`
   - `session_end`
 - `bookings.json`: this run's own copy of the bookings.
+- `judge_v<N>.json`: the AI judge's cached answers for this run (D59, D79).
 - Simulations also: `test.json` (the test as run), `trigger_check_v<N>.json` (D20, D28:
   versioned, never overwritten; older runs have `trigger_check.json` = check version 1) and
   `evaluation_v<N>.json` (the outcome, every check and its evidence, D53/D71; older runs also have `policy_check_v<N>.json`). Runs started from the
   website also have `process.log`. Runs of a database test are also linked in
   `data/sawt.db` (tables `runs` and `results`).
+
+`runs/` is git-ignored. The runs the benchmarks and the example need are committed anyway
+(listed in `benchmark/evidence_runs.txt`, D80).
 
 Note: `said` is written when the speech finishes, so a turn's tool calls appear before the
 `said` of that same turn.
