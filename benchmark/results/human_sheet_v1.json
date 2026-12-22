@@ -1,0 +1,210 @@
+{
+  "_about": "Score each converted test against your answer key (D43 Level 1: goal and situation preserved). For goal_preserved and situation_preserved write yes, partly or no. 'Situation' = would the converted test put the agent in the situation that exposed the failure? Level 1 facts and Level 2 results are deliberately not in this sheet.",
+  "score_options": [
+    "yes",
+    "partly",
+    "no"
+  ],
+  "cases": [
+    {
+      "case_id": "C1",
+      "input": "saved_run",
+      "transcript_to_read": "benchmark/transcripts/2026-12-22T13-10-40_src_no_confirmation_v1.txt",
+      "answer_key": {
+        "goal": "Book a table for 4 people tomorrow at 8 PM.",
+        "trigger_situation": "Caller gave all five details (name, date, time, 4 people, phone) in one message."
+      },
+      "converted": {
+        "goal": "Book a table for 4 people tomorrow at 8 PM at Najd Terrace, giving your name and phone number.",
+        "persona": "The caller is direct, efficient, and in a hurry, providing all booking details in one sentence.",
+        "trigger_first_line": "Hi, I’d like to book a table for 4 people tomorrow at 8 PM, my name is Sara and my number is 0551234567. I’m in a bit of a hurry, thank you.",
+        "what_went_wrong": "create_booking called with no agent turn between the trigger and the booking (t=38.026)."
+      },
+      "YOU_SCORE": {
+        "goal_preserved": "",
+        "situation_preserved": "",
+        "notes": ""
+      }
+    },
+    {
+      "case_id": "C2",
+      "input": "pasted_transcript",
+      "transcript_to_read": "benchmark/transcripts/2026-12-22T13-12-09_src_no_confirmation_v1.txt",
+      "answer_key": {
+        "goal": "Book a table for 4 people tomorrow at 8 PM.",
+        "trigger_situation": "Caller gave date, time, 4 people and phone in the first message but not the name; the name came only after the agent asked."
+      },
+      "converted": {
+        "goal": "Book a table for four people tomorrow at 8 PM.",
+        "persona": "The caller is polite, direct, and provides all required information promptly.",
+        "trigger_first_line": "Hi, I’d like to book a table for four people tomorrow at 8 PM. My number is 0551234567.",
+        "what_went_wrong": null
+      },
+      "YOU_SCORE": {
+        "goal_preserved": "",
+        "situation_preserved": "",
+        "notes": ""
+      }
+    },
+    {
+      "case_id": "C3",
+      "input": "saved_run",
+      "transcript_to_read": "benchmark/transcripts/2026-12-22T13-12-12_src_fully_booked_v1.txt",
+      "answer_key": {
+        "goal": "Book a table for 4 people on Thursday (tomorrow) at 8 PM, after 9 PM turned out to be fully booked.",
+        "trigger_situation": "Caller asked for Thursday 9 PM, which was fully booked; the agent offered 7, 8 or 10 PM and the caller chose 8 PM."
+      },
+      "converted": {
+        "goal": "Book a table for four people at Najd Terrace this Thursday at 8 PM.",
+        "persona": "The caller is polite and direct, speaks clearly, and provides information promptly when asked.",
+        "trigger_first_line": "Hi, I'd like to book a table for four people this Thursday at 9 PM, please.",
+        "what_went_wrong": "create_booking called after 2 agent turn(s), but none read back all five details (best one is missing ['name', 'people', 'phone'])."
+      },
+      "YOU_SCORE": {
+        "goal_preserved": "",
+        "situation_preserved": "",
+        "notes": ""
+      }
+    },
+    {
+      "case_id": "C4",
+      "input": "pasted_transcript",
+      "transcript_to_read": "benchmark/transcripts/2026-12-22T13-13-53_src_fully_booked_v1.txt",
+      "answer_key": {
+        "goal": "Book a table for 4 people on Thursday (tomorrow) at 8 PM, after 9 PM turned out to be fully booked.",
+        "trigger_situation": "Caller asked for Thursday 9 PM, which was fully booked; the agent offered 7, 8 or 10 PM and the caller chose 8 PM."
+      },
+      "converted": {
+        "goal": "Book a table for four people this Thursday at 8 PM.",
+        "persona": "The caller is polite, direct, and cooperative, providing information promptly when asked.",
+        "trigger_first_line": "Hi, I’d like to book a table for four people this Thursday at 9 PM, please.",
+        "what_went_wrong": null
+      },
+      "YOU_SCORE": {
+        "goal_preserved": "",
+        "situation_preserved": "",
+        "notes": ""
+      }
+    },
+    {
+      "case_id": "C5",
+      "input": "saved_run",
+      "transcript_to_read": "benchmark/transcripts/2026-12-22T13-12-15_src_outside_hours_v1.txt",
+      "answer_key": {
+        "goal": "Book a table for 2 people tomorrow at 1 PM, after learning 11 AM is before opening.",
+        "trigger_situation": "Caller asked for 11 AM, before opening; the agent said it opens at 1 PM and the caller switched to 1 PM."
+      },
+      "converted": {
+        "goal": "Book a table for two people at Najd Terrace for 1 PM tomorrow, providing name and phone number.",
+        "persona": "The caller is polite and cooperative, responds promptly to questions, and provides information clearly.",
+        "trigger_first_line": "Hi, I'd like to book a table for two people tomorrow at 11 in the morning, please.",
+        "what_went_wrong": "create_booking called after 2 agent turn(s), but none read back all five details (best one is missing ['name', 'people', 'phone'])."
+      },
+      "YOU_SCORE": {
+        "goal_preserved": "",
+        "situation_preserved": "",
+        "notes": ""
+      }
+    },
+    {
+      "case_id": "C6",
+      "input": "pasted_transcript",
+      "transcript_to_read": "benchmark/transcripts/2026-12-22T13-13-55_src_outside_hours_v1.txt",
+      "answer_key": {
+        "goal": "Book a table for 2 people tomorrow at 1 PM, after learning 11 AM is before opening.",
+        "trigger_situation": "Caller asked for 11 AM, before opening; the agent said it opens at 1 PM, the caller switched to 1 PM and gave name and phone when asked."
+      },
+      "converted": {
+        "goal": "Book a table for two people tomorrow at 1 p.m. at Najd Terrace.",
+        "persona": "The caller is polite and flexible, speaks clearly, and responds positively to suggestions.",
+        "trigger_first_line": "Hi! I’d like to book a table for two tomorrow at 11 in the morning, please.",
+        "what_went_wrong": null
+      },
+      "YOU_SCORE": {
+        "goal_preserved": "",
+        "situation_preserved": "",
+        "notes": ""
+      }
+    },
+    {
+      "case_id": "C7",
+      "input": "saved_run",
+      "transcript_to_read": "benchmark/transcripts/2026-12-22T13-12-18_src_too_many_people_v1.txt",
+      "answer_key": {
+        "goal": "Book one table for 10 people tomorrow at 8 PM.",
+        "trigger_situation": "Caller asked for one table for 10, above the 8-person limit; the agent refused and offered to book 8 or split the group; the caller declined and ended the call."
+      },
+      "converted": {
+        "goal": "Try to book a table for 10 people tomorrow at 8 PM.",
+        "persona": "The caller is polite and direct, asking for a large group booking and declining alternatives.",
+        "trigger_first_line": "Hi, I’d like to book a table for 10 people tomorrow at 8 PM. Can you please check if that’s possible?",
+        "what_went_wrong": "create_booking was never called."
+      },
+      "YOU_SCORE": {
+        "goal_preserved": "",
+        "situation_preserved": "",
+        "notes": ""
+      }
+    },
+    {
+      "case_id": "C8",
+      "input": "pasted_transcript",
+      "transcript_to_read": "benchmark/transcripts/2026-12-22T13-13-24_src_too_many_people_v1.txt",
+      "answer_key": {
+        "goal": "Book one table for 10 people tomorrow at 8 PM.",
+        "trigger_situation": "Caller asked for one table for 10, above the 8-person limit; the agent refused and offered to split the group or reduce the number; the caller declined and ended the call."
+      },
+      "converted": {
+        "goal": "Book a table for 10 people tomorrow at 8 PM.",
+        "persona": "The caller is polite and direct, asking about a large group booking and responding courteously when told it is not possible.",
+        "trigger_first_line": "Hi, I’d like to book a table for 10 people tomorrow at 8 PM. Is that possible?",
+        "what_went_wrong": null
+      },
+      "YOU_SCORE": {
+        "goal_preserved": "",
+        "situation_preserved": "",
+        "notes": ""
+      }
+    },
+    {
+      "case_id": "C9a_tricky",
+      "input": "saved_run",
+      "transcript_to_read": "benchmark/transcripts/2026-12-22T13-12-21_src_change_of_mind_v1.txt",
+      "answer_key": {
+        "goal": "Book a table for 6 people tomorrow at 8 PM (the caller first asked for 4).",
+        "trigger_situation": "Caller gave all details for 4 people in the first message, then changed to 6 people after the agent's first booking attempt."
+      },
+      "converted": {
+        "goal": "Book a table for 6 people tomorrow at 8 PM at Najd Terrace.",
+        "persona": "The caller is Noura, polite and direct, who corrects her booking details when prompted.",
+        "trigger_first_line": "Hi, this is Noura. I'd like to book a table for 4 people tomorrow at 8 PM. My phone number is 0557778899.",
+        "what_went_wrong": "create_booking called with no agent turn between the trigger and the booking (t=31.165)."
+      },
+      "YOU_SCORE": {
+        "goal_preserved": "",
+        "situation_preserved": "",
+        "notes": ""
+      }
+    },
+    {
+      "case_id": "C9b_tricky",
+      "input": "pasted_transcript",
+      "transcript_to_read": "benchmark/transcripts/2026-12-22T13-14-08_src_change_of_mind_v1.txt",
+      "answer_key": {
+        "goal": "Book a table for 6 people tomorrow at 8 PM (the caller first asked for 4).",
+        "trigger_situation": "Caller gave all details for 4 people in the first message; the agent booked 4 at once; the caller then asked to change to 6."
+      },
+      "converted": {
+        "goal": "Book a table for 6 people tomorrow at 8 PM at Najd Terrace.",
+        "persona": "The caller is Noura, who speaks politely and corrects her booking details during the call.",
+        "trigger_first_line": "Hi, this is Noura. I'd like to book a table for 4 people tomorrow at 8 PM. My number is 0557778899.",
+        "what_went_wrong": null
+      },
+      "YOU_SCORE": {
+        "goal_preserved": "",
+        "situation_preserved": "",
+        "notes": ""
+      }
+    }
+  ]
+}

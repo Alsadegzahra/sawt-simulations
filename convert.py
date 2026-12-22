@@ -75,6 +75,11 @@ def load_run(run_dir: Path) -> tuple[list[dict], dict]:
     created = {c["result"]["booking_id"] for c in tool_calls
                if c["name"] == "create_booking" and isinstance(c.get("result"), dict)}
     final = json.loads((run_dir / "bookings.json").read_text())["bookings"]
+    # What the agent's LLM received from the caller, and when. A caller's `said` is logged when
+    # its whole turn has played, but the agent can act on the first part ("Yes, that's
+    # correct.") before the rest ("Thank you.") is spoken (D58).
+    heard = [{"speaker": "caller", "text": e["text"], "t": e["t"], "heard_by_agent": True}
+             for e in events if e["side"] == "agent" and e["type"] == "heard_turn"]
     evidence = {
         "run_id": meta["run_id"],
         "agent_version": meta.get("agent", {}).get("version") or meta.get("agent_version"),
@@ -83,6 +88,7 @@ def load_run(run_dir: Path) -> tuple[list[dict], dict]:
         "seed_bookings": [b for b in final if b["booking_id"] not in created],
         "tool_calls": tool_calls,
         "said": said,  # with timestamps; `said` is logged when the speech ends
+        "heard_by_agent": heard,
     }
     return [{"speaker": x["speaker"], "text": x["text"]} for x in said], evidence
 
@@ -219,7 +225,12 @@ def evidence_statement(evidence: dict, facts: dict, today: date) -> dict:
         out["statement"] = (f"create_booking called after {len(agent_between)} agent turn(s), but "
                             f"none read back all five details (best one is missing {missing}).")
         return out
-    yes = next((x for x in between if x["speaker"] == "caller" and x["t"] > readback["t"]
+    # The caller's yes: in what the caller said, or (D58) in what the agent heard, after the
+    # read-back and before the booking.
+    candidates = between + [x for x in evidence.get("heard_by_agent", [])
+                            if start < x["t"] < booking["t"]]
+    yes = next((x for x in sorted(candidates, key=lambda x: x["t"])
+                if x["speaker"] == "caller" and x["t"] > readback["t"]
                 and re.search(YES_WORDS, x["text"].lower())), None)
     if not yes:
         out["statement"] = ("The agent read back all five details, but the caller did not say "

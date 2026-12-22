@@ -9,6 +9,7 @@ a caller who knows the rule might nudge the agent ("aren't you going to read it 
 the test would no longer measure the agent on its own.
 """
 
+import asyncio
 import re
 from typing import Callable
 
@@ -64,6 +65,7 @@ class DigitalHuman(Agent):
         self.trigger = first_line  # exact trigger, or the chosen approved variant (D34)
         self.trigger_sent = False
         self.trigger_done = False  # until the trigger has played, the LLM never replies
+        self.trigger_interrupted = None
         self.call_ended = False  # after end_call it never speaks again (DECISIONS.md D26)
         self.log = log
         self.on_end_call = on_end_call
@@ -75,7 +77,15 @@ class DigitalHuman(Agent):
         if self.trigger_sent:
             return
         self.trigger_sent = True
-        await self.session.say(self.trigger).wait_for_playout()
+        # D60: the end of the greeting can still be arriving over the network; wait until this
+        # side no longer hears the agent, and don't let a late echo of it cut the trigger off.
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + 5.0
+        while self.session.user_state == "speaking" and loop.time() < deadline:
+            await asyncio.sleep(0.1)
+        handle = self.session.say(self.trigger, allow_interruptions=False)
+        await handle.wait_for_playout()
+        self.trigger_interrupted = handle.interrupted
         self.trigger_done = True
 
     async def on_user_turn_completed(self, turn_ctx: ChatContext, new_message: ChatMessage) -> None:

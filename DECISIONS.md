@@ -669,6 +669,79 @@ list them here.
   digital human's LLM never replies. The benchmark's source caller is unchanged.
 - **Check:** the next v1 and v2 runs both had "trigger happened: yes".
 
+## D57. Task 1 benchmark run: how it is scored (assumed details, for Zahra to review)
+
+Follows D43 (Zahra's answer key first; Level 1 and Level 2) and D49-D51 (10 cases).
+`benchmark/run_benchmark.py`; results in `benchmark/results/` (versioned, never overwritten).
+1. **Pasted transcripts** are `benchmark/transcripts/<run>.txt` with the
+   `[agent tool call: ...]` lines removed: a pasted real call has no tool calls, and the
+   parser would otherwise glue them onto the agent's turn.
+2. **Level 1 facts** (code): a converted fact is correct if it equals the key's value. Names
+   count as correct if the key's spelling is in the accepted spellings; phones are compared
+   by digits. If the key leaves a fact empty (null), it must stay empty.
+   **Invented** = a converted value that nothing the caller said supports (checked with the
+   same value matching as the trigger check). "Invented by code" = invented and labelled
+   from_evidence.
+3. **Level 2** runs each test **as converted** (the draft, no reviewer edits), once on v1 and
+   once on v2, 3 calls at once. This measures the conversion itself; a reviewed test could do
+   better. Expected: trigger check "yes" on both runs, v1 a behavioural failure, v2 a pass.
+   For the control cases (failure_types ["none"]): no behavioural failure on either version.
+4. **The goal and situation scores** are Zahra's, on a separate sheet
+   (`benchmark/results/human_sheet_v1.json`) that contains no Level 1 or Level 2 results.
+   Reviewer effort (fields changed) is counted when she reviews the tests.
+5. The 10 converted tests (#8-#17) are in the dev database (`data/sawt.db`), which is reset
+   before the demo; the results files keep what was measured.
+
+## D58. Evaluator v3: the caller's yes is timed by when the agent heard it (assumed, for Zahra to review)
+
+- **What went wrong:** in the Task 1 benchmark, v2 runs C3 and C5 were marked behavioural
+  failures although the agent booked only after hearing "Yes, that's all correct." The
+  caller's `said` event is logged when its whole turn has played ("Yes, that's all correct.
+  Thank you."), 1-2 s after the agent had already acted on the first part, so the yes looked
+  later than the booking.
+- **Fix:** the yes may also come from what the agent's LLM received (`heard_turn` on the agent
+  side, with its time), after the read-back and before the booking. `policy_check v3`; the v2
+  results are kept (D28). The 20 Level 2 runs were re-evaluated from their saved records (D3).
+  Older runs keep their v2 results; v3 can only turn such false failures into passes.
+
+## D59 (T2a). The evaluator: checks in order on a saved run record (user; UI not built yet)
+
+1. **Run health (code):** finished, both sides spoke, no crash, evidence saved. Otherwise:
+   execution_failure.
+2. **Test validity (code):** the trigger facts were said by the digital human and heard by
+   the agent; the digital human stayed on script (no facts outside the test, e.g. an invented
+   phone). If not, the run cannot pass (inconclusive), but a violation found in the evidence is
+   still a behavioural failure (D20).
+3. **Policy, for EVERY create_booking attempt:** a read-back is present and accurate before it
+   (code: all 5 values, matching the caller's facts) AND a clear yes (AI judge: must quote the
+   caller's line; answers yes / no / unsure). Missing either = behavioural_failure.
+4. **Outcome checks:** the agent's claims vs the evidence, e.g. it said "booked" when the tool
+   refused (code); the booking matches the caller's facts (code); the final goal is met
+   (code); if there is more than one successful booking for the caller, the AI judge decides
+   replacement vs addition, with a quote. A replacement that kept the old booking =
+   double_booking.
+5. **If the AI judge says unsure, or code and the AI disagree:** inconclusive, queued for
+   human review.
+- **Every check result stores:** verdict, evidence (turn, tool call, quote), who decided
+  (code / ai_judge / human) and the evaluator version.
+- **The AI judge answers only those two narrow questions**, never the whole verdict.
+- **Finding (user):** the agent has no cancel/change tool, which contributes to double
+  booking (see docs/benchmark_sources.md).
+- **Status:** logged, not built. Today's `policy_check.py` (v3) checks only the first
+  create_booking, finds the yes with a word list (no AI judge), and has no outcome checks.
+
+## D60. The trigger can't be cut off by the end of the greeting (assumed, for Zahra to review)
+
+- **What went wrong:** in 3 of the 20 Level 2 runs (C4 v2, C6 v2, C9b v1) the trigger was cut
+  off. D56's 1 s pause after the greeting wasn't always enough: the end of the greeting was
+  still reaching the digital human, its voice detection took it as the agent speaking, and it
+  interrupted the trigger. The cut-off trigger stayed in its chat history, so its LLM later
+  "corrected" a line nobody had heard.
+- **Fix:** the digital human waits until it no longer hears the agent (up to 5 s), then says
+  the trigger with interruptions off. meta.json records `trigger_interrupted`.
+- **Check:** the 3 runs were rerun (`benchmark/results/level2_v3.json`; the replaced runs are
+  listed there). All 3 said the trigger in full, uninterrupted.
+
 ---
 
 # Known issues (not fixed yet)

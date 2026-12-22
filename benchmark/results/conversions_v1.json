@@ -1,0 +1,74 @@
+{
+  "cases": [
+    {
+      "case_id": "C1",
+      "input": "saved_run",
+      "source_run": "2026-12-22T13-10-40_src_no_confirmation_v1",
+      "test_id": 8,
+      "test_version": 1
+    },
+    {
+      "case_id": "C2",
+      "input": "pasted_transcript",
+      "source_run": "2026-12-22T13-12-09_src_no_confirmation_v1",
+      "test_id": 9,
+      "test_version": 1
+    },
+    {
+      "case_id": "C3",
+      "input": "saved_run",
+      "source_run": "2026-12-22T13-12-12_src_fully_booked_v1",
+      "test_id": 10,
+      "test_version": 1
+    },
+    {
+      "case_id": "C4",
+      "input": "pasted_transcript",
+      "source_run": "2026-12-22T13-13-53_src_fully_booked_v1",
+      "test_id": 11,
+      "test_version": 1
+    },
+    {
+      "case_id": "C5",
+      "input": "saved_run",
+      "source_run": "2026-12-22T13-12-15_src_outside_hours_v1",
+      "test_id": 12,
+      "test_version": 1
+    },
+    {
+      "case_id": "C6",
+      "input": "pasted_transcript",
+      "source_run": "2026-12-22T13-13-55_src_outside_hours_v1",
+      "test_id": 13,
+      "test_version": 1
+    },
+    {
+      "case_id": "C7",
+      "input": "saved_run",
+      "source_run": "2026-12-22T13-12-18_src_too_many_people_v1",
+      "test_id": 14,
+      "test_version": 1
+    },
+    {
+      "case_id": "C8",
+      "input": "pasted_transcript",
+      "source_run": "2026-12-22T13-13-24_src_too_many_people_v1",
+      "test_id": 15,
+      "test_version": 1
+    },
+    {
+      "case_id": "C9a_tricky",
+      "input": "saved_run",
+      "source_run": "2026-12-22T13-12-21_src_change_of_mind_v1",
+      "test_id": 16,
+      "test_version": 1
+    },
+    {
+      "case_id": "C9b_tricky",
+      "input": "pasted_transcript",
+      "source_run": "2026-12-22T13-14-08_src_change_of_mind_v1",
+      "test_id": 17,
+      "test_version": 1
+    }
+  ]
+}

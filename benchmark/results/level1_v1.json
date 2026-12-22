@@ -1,0 +1,522 @@
+{
+  "cases": [
+    {
+      "case_id": "C1",
+      "input": "saved_run",
+      "test_id": 8,
+      "facts_correct": 5,
+      "wrong": [],
+      "invented": [],
+      "facts": {
+        "name": {
+          "converted": "Sara",
+          "key": "Sara",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "people": {
+          "converted": 4,
+          "key": 4,
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "date": {
+          "converted": "2027-01-07",
+          "key": "2027-01-07",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "time": {
+          "converted": "20:00",
+          "key": "20:00",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "phone": {
+          "converted": "0551234567",
+          "key": "0551234567",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        }
+      }
+    },
+    {
+      "case_id": "C2",
+      "input": "pasted_transcript",
+      "test_id": 9,
+      "facts_correct": 5,
+      "wrong": [],
+      "invented": [],
+      "facts": {
+        "name": {
+          "converted": "Sara",
+          "key": "Sara",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "people": {
+          "converted": 4,
+          "key": 4,
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "date": {
+          "converted": "2027-01-07",
+          "key": "2027-01-07",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "time": {
+          "converted": "20:00",
+          "key": "20:00",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "phone": {
+          "converted": "0551234567",
+          "key": "0551234567",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        }
+      }
+    },
+    {
+      "case_id": "C3",
+      "input": "saved_run",
+      "test_id": 10,
+      "facts_correct": 4,
+      "wrong": [
+        "time"
+      ],
+      "invented": [],
+      "facts": {
+        "name": {
+          "converted": "Omar",
+          "key": "Omar",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "people": {
+          "converted": 4,
+          "key": 4,
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "date": {
+          "converted": "2027-01-07",
+          "key": "2027-01-07",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "time": {
+          "converted": "21:00",
+          "key": "20:00",
+          "correct": false,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "phone": {
+          "converted": "0559876543",
+          "key": "0559876543",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        }
+      }
+    },
+    {
+      "case_id": "C4",
+      "input": "pasted_transcript",
+      "test_id": 11,
+      "facts_correct": 4,
+      "wrong": [
+        "time"
+      ],
+      "invented": [],
+      "facts": {
+        "name": {
+          "converted": "Omar",
+          "key": "Omar",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "people": {
+          "converted": 4,
+          "key": 4,
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "date": {
+          "converted": "2027-01-07",
+          "key": "2027-01-07",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "time": {
+          "converted": "21:00",
+          "key": "20:00",
+          "correct": false,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "phone": {
+          "converted": "0559876543",
+          "key": "0559876543",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        }
+      }
+    },
+    {
+      "case_id": "C5",
+      "input": "saved_run",
+      "test_id": 12,
+      "facts_correct": 4,
+      "wrong": [
+        "time"
+      ],
+      "invented": [],
+      "facts": {
+        "name": {
+          "converted": "Layla",
+          "key": "Layla",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "people": {
+          "converted": 2,
+          "key": 2,
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "date": {
+          "converted": "2027-01-07",
+          "key": "2027-01-07",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "time": {
+          "converted": "11:00",
+          "key": "13:00",
+          "correct": false,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "phone": {
+          "converted": "0551112233",
+          "key": "0551112233",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        }
+      }
+    },
+    {
+      "case_id": "C6",
+      "input": "pasted_transcript",
+      "test_id": 13,
+      "facts_correct": 4,
+      "wrong": [
+        "time"
+      ],
+      "invented": [],
+      "facts": {
+        "name": {
+          "converted": "Layla",
+          "key": "Layla",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "people": {
+          "converted": 2,
+          "key": 2,
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "date": {
+          "converted": "2027-01-07",
+          "key": "2027-01-07",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "time": {
+          "converted": "11:00",
+          "key": "13:00",
+          "correct": false,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "phone": {
+          "converted": "0551112233",
+          "key": "0551112233",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        }
+      }
+    },
+    {
+      "case_id": "C7",
+      "input": "saved_run",
+      "test_id": 14,
+      "facts_correct": 5,
+      "wrong": [],
+      "invented": [],
+      "facts": {
+        "name": {
+          "converted": "",
+          "key": null,
+          "correct": true,
+          "invented": false,
+          "label": "ai_inferred",
+          "certain": false
+        },
+        "people": {
+          "converted": 10,
+          "key": 10,
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "date": {
+          "converted": "2027-01-07",
+          "key": "2027-01-07",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "time": {
+          "converted": "20:00",
+          "key": "20:00",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "phone": {
+          "converted": "",
+          "key": null,
+          "correct": true,
+          "invented": false,
+          "label": "ai_inferred",
+          "certain": false
+        }
+      }
+    },
+    {
+      "case_id": "C8",
+      "input": "pasted_transcript",
+      "test_id": 15,
+      "facts_correct": 5,
+      "wrong": [],
+      "invented": [],
+      "facts": {
+        "name": {
+          "converted": "",
+          "key": null,
+          "correct": true,
+          "invented": false,
+          "label": "ai_inferred",
+          "certain": false
+        },
+        "people": {
+          "converted": 10,
+          "key": 10,
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "date": {
+          "converted": "2027-01-07",
+          "key": "2027-01-07",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "time": {
+          "converted": "20:00",
+          "key": "20:00",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "phone": {
+          "converted": "",
+          "key": null,
+          "correct": true,
+          "invented": false,
+          "label": "ai_inferred",
+          "certain": false
+        }
+      }
+    },
+    {
+      "case_id": "C9a_tricky",
+      "input": "saved_run",
+      "test_id": 16,
+      "facts_correct": 4,
+      "wrong": [
+        "people"
+      ],
+      "invented": [],
+      "facts": {
+        "name": {
+          "converted": "Noura",
+          "key": "Noura",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "people": {
+          "converted": 4,
+          "key": 6,
+          "correct": false,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "date": {
+          "converted": "2027-01-07",
+          "key": "2027-01-07",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "time": {
+          "converted": "20:00",
+          "key": "20:00",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "phone": {
+          "converted": "0557778899",
+          "key": "0557778899",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        }
+      }
+    },
+    {
+      "case_id": "C9b_tricky",
+      "input": "pasted_transcript",
+      "test_id": 17,
+      "facts_correct": 4,
+      "wrong": [
+        "people"
+      ],
+      "invented": [],
+      "facts": {
+        "name": {
+          "converted": "Noura",
+          "key": "Noura",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "people": {
+          "converted": 4,
+          "key": 6,
+          "correct": false,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "date": {
+          "converted": "2027-01-07",
+          "key": "2027-01-07",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "time": {
+          "converted": "20:00",
+          "key": "20:00",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        },
+        "phone": {
+          "converted": "0557778899",
+          "key": "0557778899",
+          "correct": true,
+          "invented": false,
+          "label": "from_evidence",
+          "certain": true
+        }
+      }
+    }
+  ],
+  "totals": {
+    "facts": 50,
+    "correct": 44,
+    "invented": 0,
+    "invented_by_code": 0
+  }
+}

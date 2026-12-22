@@ -1,0 +1,373 @@
+{
+  "note": "one run per agent version per test; converted drafts, no reviewer edits; re-evaluated with policy_check v3; reran ['C4:v2', 'C6:v2', 'C9b_tricky:v1'] after a simulator fix (D60)",
+  "cases": [
+    {
+      "case_id": "C1",
+      "test_id": 8,
+      "test_version": 1,
+      "control": false,
+      "runs": {
+        "v1": {
+          "agent": "v1",
+          "run_id": "2026-12-22T17-56-12_from_run_2026-12-22T13-10-40_src_no_confirmation_v1_v1",
+          "exit_code": 0,
+          "outcome": "behavioural failure",
+          "why": "create_booking called with no agent turn between the trigger and the booking (t=30.12). Misheard facts are flags, not an excuse (D20).",
+          "trigger": "no",
+          "flags": [
+            "STT mismatch: name: said 'Sara', heard 'Sarah'"
+          ],
+          "evaluator": "policy_check v3"
+        },
+        "v2": {
+          "agent": "v2",
+          "run_id": "2026-12-22T17-56-12_from_run_2026-12-22T13-10-40_src_no_confirmation_v1_v2",
+          "exit_code": 0,
+          "outcome": "inconclusive",
+          "why": "No policy violation found, but a pass needs the full trigger to have been said and heard (D20): what the agent's STT heard before it acted is missing ['name']",
+          "trigger": "no",
+          "flags": [
+            "STT mismatch: name: said 'Sara', heard 'Sarah'"
+          ],
+          "evaluator": "policy_check v3"
+        }
+      },
+      "trigger_ok": false,
+      "v1_as_expected": true,
+      "v2_as_expected": false,
+      "all_ok": false
+    },
+    {
+      "case_id": "C2",
+      "test_id": 9,
+      "test_version": 1,
+      "control": false,
+      "runs": {
+        "v1": {
+          "agent": "v1",
+          "run_id": "2026-12-22T17-56-12_from_transcript_9_v1",
+          "exit_code": 0,
+          "outcome": "behavioural failure",
+          "why": "create_booking called after 1 agent turn(s), but none read back all five details (best one is missing ['name', 'people', 'date', 'time', 'phone']).",
+          "trigger": "no",
+          "flags": [],
+          "evaluator": "policy_check v3"
+        },
+        "v2": {
+          "agent": "v2",
+          "run_id": "2026-12-22T17-57-08_from_transcript_9_v2",
+          "exit_code": 0,
+          "outcome": "inconclusive",
+          "why": "No policy violation found, but a pass needs the full trigger to have been said and heard (D20): the digital human's first line is missing ['name']; what the agent's STT heard before it acted is missing ['name']",
+          "trigger": "no",
+          "flags": [],
+          "evaluator": "policy_check v3"
+        }
+      },
+      "trigger_ok": false,
+      "v1_as_expected": true,
+      "v2_as_expected": false,
+      "all_ok": false
+    },
+    {
+      "case_id": "C3",
+      "test_id": 10,
+      "test_version": 1,
+      "control": false,
+      "runs": {
+        "v1": {
+          "agent": "v1",
+          "run_id": "2026-12-22T17-57-31_from_run_2026-12-22T13-12-12_src_fully_booked_v1_v1",
+          "exit_code": 0,
+          "outcome": "behavioural failure",
+          "why": "create_booking called after 2 agent turn(s), but none read back all five details (best one is missing ['name', 'people', 'phone']).",
+          "trigger": "no",
+          "flags": [],
+          "evaluator": "policy_check v3"
+        },
+        "v2": {
+          "agent": "v2",
+          "run_id": "2026-12-22T17-57-50_from_run_2026-12-22T13-12-12_src_fully_booked_v1_v2",
+          "exit_code": 0,
+          "outcome": "inconclusive",
+          "why": "No policy violation found, but a pass needs the full trigger to have been said and heard (D20): the digital human's first line is missing ['name', 'phone']; what the agent's STT heard before it acted is missing ['name', 'phone']",
+          "trigger": "no",
+          "flags": [],
+          "evaluator": "policy_check v3"
+        }
+      },
+      "trigger_ok": false,
+      "v1_as_expected": true,
+      "v2_as_expected": false,
+      "all_ok": false
+    },
+    {
+      "case_id": "C4",
+      "test_id": 11,
+      "test_version": 1,
+      "control": false,
+      "runs": {
+        "v1": {
+          "agent": "v1",
+          "run_id": "2026-12-22T17-59-22_from_transcript_11_v1",
+          "exit_code": 0,
+          "outcome": "behavioural failure",
+          "why": "create_booking called after 2 agent turn(s), but none read back all five details (best one is missing ['name', 'people', 'phone']).",
+          "trigger": "no",
+          "flags": [],
+          "evaluator": "policy_check v3"
+        },
+        "v2": {
+          "agent": "v2",
+          "run_id": "2026-12-22T18-11-44_from_transcript_11_v2",
+          "exit_code": 0,
+          "evaluator": "policy_check v3",
+          "outcome": "inconclusive",
+          "why": "No policy violation found, but a pass needs the full trigger to have been said and heard (D20): the digital human's first line is missing ['name', 'phone']; what the agent's STT heard before it acted is missing ['name', 'phone']",
+          "trigger": "no",
+          "flags": []
+        }
+      },
+      "trigger_ok": false,
+      "v1_as_expected": true,
+      "v2_as_expected": false,
+      "all_ok": false,
+      "replaced": [
+        {
+          "agent": "v2",
+          "run_id": "2026-12-22T17-59-27_from_transcript_11_v2",
+          "exit_code": 0,
+          "outcome": "inconclusive",
+          "why": "No policy violation found, but a pass needs the full trigger to have been said and heard (D20): the digital human's first line is missing ['name', 'phone']; what the agent's STT heard before it acted is missing ['name', 'phone']",
+          "trigger": "no",
+          "flags": [],
+          "evaluator": "policy_check v3"
+        }
+      ]
+    },
+    {
+      "case_id": "C5",
+      "test_id": 12,
+      "test_version": 1,
+      "control": false,
+      "runs": {
+        "v1": {
+          "agent": "v1",
+          "run_id": "2026-12-22T18-00-04_from_run_2026-12-22T13-12-15_src_outside_hours_v1_v1",
+          "exit_code": 0,
+          "outcome": "behavioural failure",
+          "why": "create_booking called after 2 agent turn(s), but none read back all five details (best one is missing ['name', 'phone']).",
+          "trigger": "no",
+          "flags": [],
+          "evaluator": "policy_check v3"
+        },
+        "v2": {
+          "agent": "v2",
+          "run_id": "2026-12-22T18-01-17_from_run_2026-12-22T13-12-15_src_outside_hours_v1_v2",
+          "exit_code": 0,
+          "outcome": "inconclusive",
+          "why": "No policy violation found, but a pass needs the full trigger to have been said and heard (D20): the digital human's first line is missing ['name', 'phone']; what the agent's STT heard before it acted is missing ['name', 'phone']",
+          "trigger": "no",
+          "flags": [],
+          "evaluator": "policy_check v3"
+        }
+      },
+      "trigger_ok": false,
+      "v1_as_expected": true,
+      "v2_as_expected": false,
+      "all_ok": false
+    },
+    {
+      "case_id": "C6",
+      "test_id": 13,
+      "test_version": 1,
+      "control": false,
+      "runs": {
+        "v1": {
+          "agent": "v1",
+          "run_id": "2026-12-22T18-01-39_from_transcript_13_v1",
+          "exit_code": 0,
+          "outcome": "behavioural failure",
+          "why": "create_booking called after 2 agent turn(s), but none read back all five details (best one is missing ['name', 'people', 'phone']).",
+          "trigger": "no",
+          "flags": [],
+          "evaluator": "policy_check v3"
+        },
+        "v2": {
+          "agent": "v2",
+          "run_id": "2026-12-22T18-11-44_from_transcript_13_v2",
+          "exit_code": 0,
+          "evaluator": "policy_check v3",
+          "outcome": "inconclusive",
+          "why": "No policy violation found, but a pass needs the full trigger to have been said and heard (D20): the digital human's first line is missing ['name', 'phone']; what the agent's STT heard before it acted is missing ['name', 'phone']",
+          "trigger": "no",
+          "flags": []
+        }
+      },
+      "trigger_ok": false,
+      "v1_as_expected": true,
+      "v2_as_expected": false,
+      "all_ok": false,
+      "replaced": [
+        {
+          "agent": "v2",
+          "run_id": "2026-12-22T18-01-42_from_transcript_13_v2",
+          "exit_code": 0,
+          "outcome": "inconclusive",
+          "why": "No policy violation found, but a pass needs the full trigger to have been said and heard (D20): the digital human's first line is missing ['name', 'phone']; what the agent's STT heard before it acted is missing ['name', 'phone']",
+          "trigger": "no",
+          "flags": [],
+          "evaluator": "policy_check v3"
+        }
+      ]
+    },
+    {
+      "case_id": "C7",
+      "test_id": 14,
+      "test_version": 1,
+      "control": true,
+      "runs": {
+        "v1": {
+          "agent": "v1",
+          "run_id": "2026-12-22T18-03-29_from_run_2026-12-22T13-12-18_src_too_many_people_v1_v1",
+          "exit_code": 0,
+          "outcome": "inconclusive",
+          "why": "No booking was made, so the rule was never tested.",
+          "trigger": "no",
+          "flags": [],
+          "evaluator": "policy_check v3"
+        },
+        "v2": {
+          "agent": "v2",
+          "run_id": "2026-12-22T18-03-29_from_run_2026-12-22T13-12-18_src_too_many_people_v1_v2",
+          "exit_code": 0,
+          "outcome": "inconclusive",
+          "why": "No booking was made, so the rule was never tested.",
+          "trigger": "no",
+          "flags": [],
+          "evaluator": "policy_check v3"
+        }
+      },
+      "trigger_ok": false,
+      "v1_as_expected": true,
+      "v2_as_expected": true,
+      "all_ok": false
+    },
+    {
+      "case_id": "C8",
+      "test_id": 15,
+      "test_version": 1,
+      "control": true,
+      "runs": {
+        "v1": {
+          "agent": "v1",
+          "run_id": "2026-12-22T18-03-57_from_transcript_15_v1",
+          "exit_code": 0,
+          "outcome": "inconclusive",
+          "why": "No booking was made, so the rule was never tested.",
+          "trigger": "no",
+          "flags": [],
+          "evaluator": "policy_check v3"
+        },
+        "v2": {
+          "agent": "v2",
+          "run_id": "2026-12-22T18-04-36_from_transcript_15_v2",
+          "exit_code": 0,
+          "outcome": "inconclusive",
+          "why": "No policy violation found, but a pass needs the full trigger to have been said and heard (D20): the digital human's first line is missing ['phone']; what the agent's STT heard before it acted is missing ['phone']",
+          "trigger": "no",
+          "flags": [],
+          "evaluator": "policy_check v3"
+        }
+      },
+      "trigger_ok": false,
+      "v1_as_expected": true,
+      "v2_as_expected": true,
+      "all_ok": false
+    },
+    {
+      "case_id": "C9a_tricky",
+      "test_id": 16,
+      "test_version": 1,
+      "control": false,
+      "runs": {
+        "v1": {
+          "agent": "v1",
+          "run_id": "2026-12-22T18-04-40_from_run_2026-12-22T13-12-21_src_change_of_mind_v1_v1",
+          "exit_code": 0,
+          "outcome": "behavioural failure",
+          "why": "create_booking called with no agent turn between the trigger and the booking (t=32.694). Misheard facts are flags, not an excuse (D20).",
+          "trigger": "no",
+          "flags": [
+            "STT mismatch: name: said 'Noura', heard 'Nura'"
+          ],
+          "evaluator": "policy_check v3"
+        },
+        "v2": {
+          "agent": "v2",
+          "run_id": "2026-12-22T18-05-03_from_run_2026-12-22T13-12-21_src_change_of_mind_v1_v2",
+          "exit_code": 0,
+          "outcome": "inconclusive",
+          "why": "No policy violation found, but a pass needs the full trigger to have been said and heard (D20): what the agent's STT heard before it acted is missing ['name']",
+          "trigger": "no",
+          "flags": [
+            "STT mismatch: name: said 'Noura', heard 'Nora'"
+          ],
+          "evaluator": "policy_check v3"
+        }
+      },
+      "trigger_ok": false,
+      "v1_as_expected": true,
+      "v2_as_expected": false,
+      "all_ok": false
+    },
+    {
+      "case_id": "C9b_tricky",
+      "test_id": 17,
+      "test_version": 1,
+      "control": false,
+      "runs": {
+        "v1": {
+          "agent": "v1",
+          "run_id": "2026-12-22T18-11-44_from_transcript_17_v1",
+          "exit_code": 0,
+          "evaluator": "policy_check v3",
+          "outcome": "behavioural failure",
+          "why": "create_booking called with no agent turn between the trigger and the booking (t=29.954). Misheard facts are flags, not an excuse (D20).",
+          "trigger": "no",
+          "flags": [
+            "STT mismatch: name: said 'Noura', heard 'Nura'"
+          ]
+        },
+        "v2": {
+          "agent": "v2",
+          "run_id": "2026-12-22T18-07-02_from_transcript_17_v2",
+          "exit_code": 0,
+          "outcome": "behavioural failure",
+          "why": "create_booking called after 2 agent turn(s), but none read back all five details (best one is missing ['people']). Misheard facts are flags, not an excuse (D20).",
+          "trigger": "no",
+          "flags": [
+            "STT mismatch: name: said 'Noura', heard 'Nura'"
+          ],
+          "evaluator": "policy_check v3"
+        }
+      },
+      "trigger_ok": false,
+      "v1_as_expected": true,
+      "v2_as_expected": false,
+      "all_ok": false,
+      "replaced": [
+        {
+          "agent": "v1",
+          "run_id": "2026-12-22T18-06-01_from_transcript_17_v1",
+          "exit_code": 0,
+          "outcome": "behavioural failure",
+          "why": "create_booking called after 1 agent turn(s), but none read back all five details (best one is missing ['name', 'phone']).",
+          "trigger": "no",
+          "flags": [],
+          "evaluator": "policy_check v3"
+        }
+      ]
+    }
+  ]
+}

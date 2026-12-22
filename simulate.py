@@ -190,6 +190,8 @@ async def run_call(recorder: RunRecorder, version: str, make_caller, caller_side
         if "session closed" not in reason:
             quiet = await wait_until_quiet(agent_session, caller_session)
             recorder.update_meta(ended_quietly=quiet)
+        if hasattr(dh, "trigger_interrupted"):
+            recorder.update_meta(trigger_interrupted=dh.trigger_interrupted)
     except Exception as e:
         reason = f"error: {type(e).__name__}: {e}"
         raise

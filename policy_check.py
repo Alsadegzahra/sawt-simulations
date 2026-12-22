@@ -29,7 +29,8 @@ from pathlib import Path
 
 import convert
 
-EVALUATOR_VERSION = 2  # 1 = three outcomes, no evidence; 2 = + execution failure, evidence
+EVALUATOR_VERSION = 3  # 1 = three outcomes, no evidence; 2 = + execution failure, evidence;
+#                        3 = the caller's yes also found in what the agent heard (D58)
 EVALUATOR = f"policy_check v{EVALUATOR_VERSION}"
 OUTCOMES = ("pass", "behavioural failure", "execution failure", "inconclusive")
 NORMAL_END = ("end_call", "max_turns", "time_limit")
