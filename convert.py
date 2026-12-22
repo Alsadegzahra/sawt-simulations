@@ -10,8 +10,9 @@ How each field is filled:
   (agent_vs_caller). If code can't find a fact in the caller's lines, the LLM drafts it with a
   quote that must come from a caller line.
 - what_went_wrong: for saved runs, stated by code from the evidence (tool-call order, read-back,
-  caller's yes); the LLM's wording is kept as a secondary note (D40). For pasted transcripts
-  (no tool calls), drafted by the LLM with a checked quote.
+  caller's yes) (D40). For pasted transcripts (no tool calls) it stays empty until the reviewer
+  picks a policy; then the LLM drafts it against that one policy, with a checked quote (D42).
+  For runs, that LLM judgement is kept as a secondary note.
 - goal, persona: drafted by the LLM (D31) with a quote; code checks the quote appears.
 - policy, expected_behaviour: never inferred. The reviewer picks a policy from config.POLICIES
   (label from_policy, D38).
@@ -256,12 +257,10 @@ def _quoted(desc: str) -> dict:
 
 DRAFT_SCHEMA = {
     "type": "object", "additionalProperties": False,
-    "required": ["goal", "persona", "what_went_wrong", "facts"],
+    "required": ["goal", "persona", "facts"],
     "properties": {
         "goal": _quoted("What the caller wants, written as an instruction to a simulated caller."),
         "persona": _quoted("Who the caller is and how they speak, in one or two sentences."),
-        "what_went_wrong": _quoted("What the agent did wrong here, concretely. 'Nothing' if "
-                                   "nothing went wrong."),
         "facts": {"type": "object", "additionalProperties": False, "required": FACT_KEYS,
                   "properties": {
                       "name": _quoted("Caller's name exactly as the CALLER said it."),
@@ -303,6 +302,62 @@ a single transcript line, without the "Caller:"/"Agent:" prefix. Never paraphras
                   {"role": "user", "content": f"Transcript:\n{lines}"}],
     )
     return json.loads(resp.choices[0].message.content)
+
+
+WRONG_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["what_went_wrong"],
+                "properties": {"what_went_wrong": _quoted(
+                    "How the agent broke the policy in this call, concretely, or 'No violation of "
+                    "this policy' if it didn't.")}}
+
+
+def llm_what_went_wrong(transcript: list[dict], policy_text: str, mock_today: date) -> dict:
+    """Judge the call against the ONE policy the reviewer picked (D42)."""
+    lines = "\n".join(f"{t['speaker'].capitalize()}: {t['text']}" for t in transcript)
+    system = f"""You help a QA reviewer. Judge this phone call between a caller and a restaurant
+booking agent against exactly one policy, chosen by the reviewer:
+
+POLICY: {policy_text}
+
+Say concretely how the agent broke this policy, or "No violation of this policy" if it didn't.
+Judge only this policy. Today's date in this call: {mock_today.isoformat()}.
+`quote` must be copied character for character from the single transcript line that best shows
+it, without the "Caller:"/"Agent:" prefix. Never paraphrase inside `quote`."""
+    resp = _llm().chat.completions.create(
+        model=config.DRAFT_LLM_MODEL,
+        temperature=config.DRAFT_LLM_TEMPERATURE,
+        response_format={"type": "json_schema", "json_schema": {
+            "name": "what_went_wrong", "strict": True, "schema": WRONG_SCHEMA}},
+        messages=[{"role": "system", "content": system},
+                  {"role": "user", "content": f"Transcript:\n{lines}"}],
+    )
+    return json.loads(resp.choices[0].message.content)["what_went_wrong"]
+
+
+def apply_policy(fields: dict, policy_id: str, transcript: list[dict], judge=None) -> dict:
+    """The reviewer picked a policy: set policy + expected behaviour (from_policy), then let the
+    LLM judge the call against that policy (D42). For pasted transcripts this drafts
+    what_went_wrong (ai_inferred, needs confirmation); for saved runs code's statement stays
+    the main value and the LLM's judgement is the secondary note."""
+    judge = judge or llm_what_went_wrong
+    pol = config.POLICIES[policy_id]
+    fields["policy"] = _field({"id": policy_id, "text": pol["policy"]}, FROM_POLICY,
+                              "picked by reviewer")
+    fields["expected_behaviour"] = _field(pol["expected_behaviour"], FROM_POLICY,
+                                          f"policy {policy_id}")
+    today = date.fromisoformat(fields["mock_today"]["value"])
+    got = judge(transcript, pol["policy"], today)
+    lines = [t["text"] for t in transcript]
+    drafted = {"value": got["value"], "quote": got["quote"],
+               "quote_status": quote_status(got["quote"], lines),
+               "by": config.DRAFT_LLM_MODEL, "against_policy": policy_id}
+    if "observed_tool_calls" in fields:  # saved run: keep code's statement as the value
+        fields["what_went_wrong"]["ai_note"] = drafted
+    else:
+        fields["what_went_wrong"] = _field(
+            got["value"], AI_INFERRED,
+            f"drafted by {config.DRAFT_LLM_MODEL} against policy {policy_id}",
+            quote=got["quote"], quote_status=drafted["quote_status"], against_policy=policy_id)
+    return fields
 
 
 VARIANT_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["variants"],
@@ -453,22 +508,17 @@ def build_fields(transcript: list[dict], evidence: dict | None, draft: dict,
                            quote=draft[k]["quote"],
                            quote_status=quote_status(draft[k]["quote"], all_lines))
 
-    ai_wrong = {"value": draft["what_went_wrong"]["value"], "quote": draft["what_went_wrong"]["quote"],
-                "quote_status": quote_status(draft["what_went_wrong"]["quote"], all_lines),
-                "by": config.DRAFT_LLM_MODEL}
     if evidence:
         facts = {k: fields[f"fact.{k}"]["value"] for k in FACT_KEYS}
         ev = evidence_statement(evidence, facts, today)
         fields["what_went_wrong"] = _field(
             ev["statement"], FROM_EVIDENCE, f"stated by code from run {evidence['run_id']} evidence",
-            ai_note=ai_wrong)
+            ai_note=None)  # the LLM's note is drafted once the reviewer picks a policy (D42)
         fields["observed_tool_calls"] = _field(
             {k: v for k, v in ev.items() if k != "statement"}, FROM_EVIDENCE,
             f"tool calls and spoken lines in run {evidence['run_id']} events.jsonl")
-    else:
-        fields["what_went_wrong"] = _field(
-            ai_wrong["value"], AI_INFERRED, f"drafted by {config.DRAFT_LLM_MODEL}",
-            quote=ai_wrong["quote"], quote_status=ai_wrong["quote_status"])
+    else:  # drafted by the LLM only after the reviewer picks a policy (D42)
+        fields["what_went_wrong"] = _field(None, NOT_SET, "waiting for the reviewer to pick a policy")
 
     fields["policy"] = _field(None, NOT_SET, "reviewer picks from config.POLICIES")
     fields["expected_behaviour"] = _field(None, NOT_SET, "set together with the policy")
@@ -532,7 +582,7 @@ def to_runnable(test: dict, version: dict) -> dict:
         "db_test_id": test["id"],
         "source_conversation_id": test["source_conversation_id"],
         "status": version["status"],
-        "title": f["what_went_wrong"]["value"],
+        "title": f["what_went_wrong"]["value"] or test["slug"],
         "policy_id": f["policy"]["value"]["id"] if f["policy"]["value"] else None,
         "policy": f["policy"]["value"]["text"] if f["policy"]["value"] else None,
         "persona": f["persona"]["value"],

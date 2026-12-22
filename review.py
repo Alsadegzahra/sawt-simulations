@@ -82,12 +82,13 @@ def main() -> None:
                            "source": "edited by reviewer", "previous": fields[a.field]}
         _new_version(conn, a.test_id, fields, f"edited {a.field}")
     elif a.cmd == "set-policy":
-        pol = config.POLICIES[a.policy_id]
-        fields["policy"] = {"value": {"id": a.policy_id, "text": pol["policy"]},
-                            "label": convert.FROM_POLICY, "source": "picked by reviewer"}
-        fields["expected_behaviour"] = {"value": pol["expected_behaviour"],
-                                        "label": convert.FROM_POLICY,
-                                        "source": f"policy {a.policy_id}"}
+        source = db.get_source(conn, db.get_test(conn, a.test_id)["source_conversation_id"])
+        fields = convert.apply_policy(fields, a.policy_id, source["transcript"])
+        w = fields["what_went_wrong"]
+        print(f"what_went_wrong ({w['label']}): {w['value']}")
+        if w.get("ai_note"):
+            print(f"  LLM note against {a.policy_id}: {w['ai_note']['value']} "
+                  f"[quote {w['ai_note']['quote_status']}]")
         _new_version(conn, a.test_id, fields, f"picked policy {a.policy_id}")
     elif a.cmd == "approve-variant":
         variants = fields.get("trigger_variants", {}).get("value", [])

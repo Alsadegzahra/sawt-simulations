@@ -105,5 +105,6 @@ def get_source(conn, source_id: int) -> dict:
     d = dict(conn.execute("SELECT * FROM source_conversations WHERE id = ?",
                           (source_id,)).fetchone())
     d["transcript"] = json.loads(d.pop("transcript_json"))
-    d["evidence"] = json.loads(d["evidence_json"]) if d.pop("evidence_json") else None
+    raw_evidence = d.pop("evidence_json")
+    d["evidence"] = json.loads(raw_evidence) if raw_evidence else None
     return d

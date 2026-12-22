@@ -434,6 +434,19 @@ Each entry: options considered, the choice, why, and what would change our mind.
   (label default) and the test can't become ready until the reviewer confirms or sets it.
   Dates like "tomorrow" are parsed against it.
 
+## D42. The reviewer picks the policy first; then the LLM judges against that one policy
+
+- **Options:** (A) give the LLM the policy list as background when drafting; (B) the reviewer
+  picks the policy first, then the LLM drafts "what went wrong" against that one policy.
+- **Choice (user):** (B). For pasted transcripts, `what_went_wrong` stays empty (not_set) until
+  the reviewer runs `review.py set-policy`; then the LLM drafts it against that policy
+  (ai_inferred, checked quote, needs reviewer confirmation). For saved runs, code's statement
+  (D40) stays the value and the LLM's judgement against the policy is the secondary note.
+- **Why (user):** criteria are chosen by a human before the AI judges against them.
+- **Seen:** without any policy in its prompt the LLM said "Nothing" went wrong in a call where
+  the agent booked without a read-back; judged against `confirm_before_booking` it named the
+  missing read-back and confirmation.
+
 ---
 
 # Known issues (not fixed yet)

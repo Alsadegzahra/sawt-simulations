@@ -21,7 +21,6 @@ def fake_draft() -> dict:
     q = lambda v, quote: {"value": v, "quote": quote}
     return {"goal": q("Get a table booked.", "table for 4 tomorrow at 8 PM"),
             "persona": q("Sara, brief and friendly.", "Hi, I'm Sara"),
-            "what_went_wrong": q("Booked without reading back.", "I will confirm now"),
             "facts": {k: q("x", "") for k in convert.FACT_KEYS}}
 
 
@@ -78,7 +77,7 @@ def test_what_went_wrong_is_stated_by_code_for_runs(tmp_path):
     f1 = convert.build_fields(t1, e1, fake_draft(), None)
     assert f1["what_went_wrong"]["value"].startswith("create_booking called with no agent turn")
     assert f1["what_went_wrong"]["label"] == "from_evidence"
-    assert f1["what_went_wrong"]["ai_note"]["value"] == "Booked without reading back."
+    assert f1["what_went_wrong"]["ai_note"] is None  # drafted only after a policy is picked
     t2, e2 = convert.load_run(make_run(tmp_path, V2_EVENTS))
     f2 = convert.build_fields(t2, e2, fake_draft(), None)
     assert "no violation" in f2["what_went_wrong"]["value"]
@@ -89,7 +88,30 @@ def test_policy_is_not_inferred_and_has_no_quote():
     for k in ["policy", "expected_behaviour"]:
         assert f[k]["value"] is None and f[k]["label"] == "not_set" and "quote_status" not in f[k]
     assert f["mock_today"]["label"] == "default"  # reviewer must confirm (D41)
-    assert f["what_went_wrong"]["quote_status"] == "unsupported"
+    assert f["what_went_wrong"]["label"] == "not_set"  # waits for the policy (D42)
+
+
+def test_picking_a_policy_drafts_what_went_wrong_against_it(tmp_path):
+    seen = {}
+
+    def fake_judge(transcript, policy_text, today):
+        seen["policy"] = policy_text
+        return {"value": "Booked without reading back.", "quote": "your table for four is booked"}
+
+    t = convert.parse_transcript(PASTED)
+    f = convert.apply_policy(convert.build_fields(t, None, fake_draft(), None),
+                             "confirm_before_booking", t, judge=fake_judge)
+    assert "read back" in seen["policy"]
+    assert f["policy"]["label"] == f["expected_behaviour"]["label"] == "from_policy"
+    w = f["what_went_wrong"]
+    assert (w["label"], w["quote_status"], w["against_policy"]) == (
+        "ai_inferred", "supported", "confirm_before_booking")
+    # For a saved run the code statement stays; the judgement becomes the note.
+    t1, e1 = convert.load_run(make_run(tmp_path, V1_EVENTS))
+    f1 = convert.apply_policy(convert.build_fields(t1, e1, fake_draft(), None),
+                              "confirm_before_booking", t1, judge=fake_judge)
+    assert f1["what_went_wrong"]["label"] == "from_evidence"
+    assert f1["what_went_wrong"]["ai_note"]["value"] == "Booked without reading back."
 
 
 def test_variants_keep_tomorrow_and_the_callers_spelling():
@@ -112,6 +134,7 @@ def test_ready_needs_confirmation_policy_and_trigger_line():
     for name in convert.REQUIRED:
         if name not in ("policy", "expected_behaviour"):
             f[name]["label"] = "reviewer_confirmed"
+    f["what_went_wrong"]["value"] = "Booked without reading back."
     assert convert.assess(f)[0] == "draft"  # no policy yet
     f["policy"] = {"value": {"id": "confirm_before_booking", "text": "..."}, "label": "from_policy"}
     f["expected_behaviour"] = {"value": "...", "label": "from_policy"}
@@ -125,6 +148,9 @@ def test_ready_needs_confirmation_policy_and_trigger_line():
 def test_versions_are_append_only(tmp_path):
     conn = db.connect(tmp_path / "t.db")
     src = db.add_source(conn, "pasted_transcript", [{"speaker": "caller", "text": "hi"}], raw_text="Caller: hi")
+    run_src = db.add_source(conn, "saved_run", [], run_id="r1", evidence={"tool_calls": []})
+    assert db.get_source(conn, run_src)["evidence"] == {"tool_calls": []}
+    assert db.get_source(conn, src)["evidence"] is None
     tid = db.create_test(conn, "t", src, {"a": 1}, "draft", {}, "test")
     assert db.add_version(conn, tid, {"a": 2}, "draft", {}, "reviewer") == 2
     assert db.get_version(conn, tid, 1)["fields"] == {"a": 1}

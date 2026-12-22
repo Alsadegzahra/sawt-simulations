@@ -42,7 +42,8 @@ uv run python convert.py --run runs/<run-id>            # from a saved run
 uv run python convert.py --transcript call.txt          # from a pasted "Caller:/Agent:" transcript
 uv run python review.py show 1                          # look at the draft
 uv run python review.py confirm 1 --all                 # or confirm fields one by one
-uv run python review.py set-policy 1 confirm_before_booking   # policy is picked, never inferred
+uv run python review.py set-policy 1 confirm_before_booking   # pick the policy first; then the
+                                                              # LLM judges the call against it
 uv run python review.py set 1 fact.name '{"value": "Sara", "accept": ["sara", "sarah"]}'
 uv run python review.py set 1 mock_today '"2027-01-06"'      # pasted transcripts: confirm the date
 uv run python review.py approve-variant 1 var1 var3
@@ -79,6 +80,7 @@ contains all the facts. Every review action saves a new test version in
 | `tests/no_confirm_before_booking.json` | The main simulation test (goal, facts, trigger, persona, expected behaviour, stop rule). |
 | `tests/test_*.py` | Unit tests: `uv run pytest -q`. |
 | `data/seed_bookings.json` | The bookings every run starts from. |
+| `docs/conversion_findings.md` | Before/after examples of conversion problems and their fixes (for the Task 1 benchmark). |
 | `DECISIONS.md` / `CLAUDE.md` | Design decisions / working rules. |
 
 ## The saved record (`runs/<id>/`)
