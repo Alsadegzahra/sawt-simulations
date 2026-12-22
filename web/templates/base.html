@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{% block title %}Sawt simulations{% endblock %}</title>
+<script src="/static/htmx.min.js"></script>
+<style>
+  body { font: 15px/1.45 system-ui, sans-serif; margin: 0; color: #1d1d1f; background: #fafafa; }
+  nav { background: #1d2b3a; padding: 10px 24px; display: flex; gap: 20px; align-items: center; }
+  nav a, nav span { color: #fff; text-decoration: none; }
+  nav .soon { color: #8a97a5; } nav a.on { font-weight: 700; text-decoration: underline; }
+  main { padding: 20px 24px; max-width: 1300px; }
+  h1 { font-size: 22px; margin: 4px 0 14px; } h2 { font-size: 17px; margin: 22px 0 8px; }
+  table { border-collapse: collapse; width: 100%; background: #fff; }
+  th, td { border-bottom: 1px solid #e3e3e3; padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #f0f2f4; font-weight: 600; }
+  .muted { color: #6b7280; } .small { font-size: 13px; }
+  .error { background: #fde8e8; border: 1px solid #f5b5b5; padding: 8px 12px; margin-bottom: 12px; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 13px; font-weight: 600; }
+  .o-pass { background: #dcf5e3; color: #11602b; }
+  .o-behavioural-failure { background: #fde2e2; color: #8f1d1d; }
+  .o-execution-failure { background: #f3e5ff; color: #5b2190; }
+  .o-inconclusive, .o-none { background: #eceff3; color: #374151; }
+  .flaky { background: #fff1c2; color: #7a5600; }
+  .draft { background: #eceff3; } .ready { background: #dcf5e3; color: #11602b; }
+  details.help { display: inline-block; } details.help summary { cursor: pointer; list-style: none;
+    display: inline-block; width: 16px; height: 16px; line-height: 16px; text-align: center;
+    border-radius: 50%; background: #d8dee6; font-size: 11px; font-weight: 700; }
+  details.help[open] div { position: absolute; z-index: 5; max-width: 320px; background: #fff;
+    border: 1px solid #c9d1da; padding: 8px 10px; box-shadow: 0 2px 8px #0002; font-weight: 400; }
+  .cols { display: grid; grid-template-columns: 2fr 3fr; gap: 20px; align-items: start; }
+  .line { padding: 4px 8px; border-left: 3px solid transparent; margin: 2px 0; background: #fff; }
+  .line.quoted { background: #fff7d6; border-left-color: #e0a800; }
+  .who { font-weight: 600; font-size: 12px; text-transform: uppercase; color: #6b7280; }
+  pre { white-space: pre-wrap; margin: 0; font-size: 13px; }
+  button { cursor: pointer; } button[disabled] { cursor: not-allowed; opacity: .5; }
+  .box { background: #fff; border: 1px solid #e3e3e3; padding: 12px 14px; margin-bottom: 14px; }
+  .left li { color: #8f1d1d; } .ok { color: #11602b; }
+  form.inline { display: inline; }
+</style>
+</head>
+<body>
+<nav>
+  <strong style="color:#fff">Sawt simulations</strong>
+  <a href="/" class="{{ 'on' if nav == 'tests' }}">Tests</a>
+  <a href="/new" class="{{ 'on' if nav == 'new' }}">New test</a>
+  <span class="soon" title="Comes with Task 2">Results (soon)</span>
+  <span class="soon" title="Comes with Task 2">System health (soon)</span>
+</nav>
+<main>
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+{% block body %}{% endblock %}
+</main>
+</body>
+</html>

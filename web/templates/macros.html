@@ -1,0 +1,9 @@
+{% macro help(term) -%}
+{% if HELP.get(term) %}<details class="help"><summary title="What does this mean?">?</summary><div>{{ HELP[term] }}</div></details>{% endif %}
+{%- endmacro %}
+{% macro outcome(o) -%}
+<span class="badge o-{{ (o or 'none') | replace(' ', '-') }}">{{ o or 'not evaluated' }}</span> {{ help(o) }}
+{%- endmacro %}
+{% macro label(l) -%}
+<span class="small">{{ l }}</span> {{ help(l) }}
+{%- endmacro %}

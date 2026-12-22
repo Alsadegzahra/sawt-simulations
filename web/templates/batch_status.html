@@ -1,0 +1,15 @@
+{% from "macros.html" import outcome %}
+<table>
+<tr><th>#</th><th>Agent</th><th>Status</th><th>Run</th><th>Live transcript (last lines)</th><th>Outcome</th></tr>
+{% for j in batch.jobs %}
+<tr>
+  <td>{{ loop.index }}</td><td>{{ j.agent }}<br><span class="small muted">{{ j.mode }}{% if j.variant_id %} {{ j.variant_id }}{% endif %}</span></td>
+  <td><strong>{{ j.status }}</strong></td>
+  <td class="small">{% if j.run_id %}<a href="/runs/{{ j.run_id }}">{{ j.run_id }}</a>{% endif %}</td>
+  <td class="small">{% for l in live(j.run_id) %}<div><span class="who">{{ l.who | replace('_', ' ') }}</span> {{ l.text }}</div>{% endfor %}</td>
+  <td>{% if j.status in ('done', 'failed') %}{{ outcome(j.outcome) }}<div class="small">{{ j.why or '' }}</div>
+      {% if j.error %}<pre class="small" style="color:#8f1d1d">{{ j.error }}</pre>{% endif %}{% endif %}</td>
+</tr>
+{% endfor %}
+</table>
+{% if batch.finished %}<p class="ok">All runs finished.</p>{% endif %}

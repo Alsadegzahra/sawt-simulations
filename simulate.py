@@ -10,7 +10,8 @@ Steps (DECISIONS.md D18-D21):
   3. The agent says its fixed greeting once the digital human is listening; the digital human
      answers with the test's trigger line, then improvises toward its goal.
   4. Stop on the first of: digital human calls end_call, max turns, time limit.
-  5. Close both sessions, delete the room, save meta.json and run the trigger check.
+  5. Close both sessions, delete the room, save meta.json, run the trigger check and the
+     policy check, which gives the D20 outcome.
 """
 
 import argparse
@@ -28,6 +29,7 @@ from livekit.agents.voice.room_io import RoomOptions
 from livekit.plugins import silero
 
 import config
+import policy_check
 import trigger_check
 import voice
 from agent import BookingAgent, agent_settings
@@ -201,6 +203,17 @@ async def run_call(recorder: RunRecorder, version: str, make_caller, caller_side
     return reason
 
 
+def record_in_db(run_dir: Path, verdict: dict) -> None:
+    """Append the run (test version, agent version, mode/variant, settings) and its result."""
+    import db
+    meta = json.loads((run_dir / "meta.json").read_text())
+    conn = db.connect()
+    if not db.has_run(conn, meta["run_id"]):
+        db.add_run(conn, meta)
+    db.add_result(conn, meta["run_id"], verdict)
+    print(f"[sawt] recorded in {config.DB_PATH.name}: run + result ({verdict['evaluator']})")
+
+
 async def simulate(test_path: Path, version: str, mode: str = "exact",
                    variant_id: str | None = None) -> Path:
     test = json.loads(test_path.read_text())
@@ -240,11 +253,16 @@ async def simulate(test_path: Path, version: str, mode: str = "exact",
     result = trigger_check.check_and_save(recorder.dir)
     recorder.update_meta(trigger_happened=result["trigger_happened"],
                          stt_mismatches=len(result["stt_mismatches"]))
+    verdict = policy_check.check_and_save(recorder.dir)
+    recorder.update_meta(outcome=verdict["outcome"], evaluator=verdict["evaluator"])
+    if test.get("db_test_id"):  # a test from the database: link run and result there (D53)
+        record_in_db(recorder.dir, verdict)
     print(f"[sawt] ended: {reason}")
     print(f"[sawt] trigger happened: {result['trigger_happened']}" +
           (f" - {'; '.join(result['reasons'])}" if result["reasons"] else ""))
-    for m in result["stt_mismatches"]:
-        print(f"[sawt] STT mismatch: {m['fact']}: said {m['said']!r}, heard {m['heard']!r}")
+    print(f"[sawt] outcome (D20): {verdict['outcome']} - {verdict['why']}")
+    for f in verdict["flags"]:
+        print(f"[sawt] flag: {f}")
     print(f"[sawt] saved to {recorder.dir}")
     return recorder.dir
 

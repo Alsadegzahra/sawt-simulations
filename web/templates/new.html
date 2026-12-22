@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>New test from a conversation</h1>
+<form method="post" action="/new" class="box">
+  <h2>Pick a saved run</h2>
+  <select name="run_id"><option value="">-</option>
+  {% for r in runs %}<option value="{{ r }}">{{ r }}</option>{% endfor %}</select>
+  <h2>or paste a transcript</h2>
+  <p class="small muted">One line per turn, starting with "Caller:" or "Agent:".</p>
+  <textarea name="transcript" rows="10" cols="100" placeholder="Agent: Hello, thank you for calling...&#10;Caller: Hi, I'd like a table..."></textarea>
+  <p><button>Convert</button> <span class="small muted">Takes about half a minute (the AI drafts the fuzzy fields). Opens the review.</span></p>
+</form>
+{% endblock %}

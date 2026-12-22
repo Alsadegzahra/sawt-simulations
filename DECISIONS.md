@@ -199,6 +199,8 @@ Each entry: options considered, the choice, why, and what would change our mind.
 - **Choice:** after a run, code checks (a) did the digital human's own text contain the trigger
   facts, and (b) did the agent's STT hear them (before the agent's first reply to the trigger)?
   If either fails, the run is "inconclusive: test not exercised", never pass or fail.
+  *(Replaced by the revision below: a policy violation is a failure even if a fact was
+  misheard; only a pass needs the full trigger.)*
 - **Why (user):** separates "the agent broke the policy" from "the test situation never
   happened" (e.g. mishearing, interruption, the sentence split into two turns).
 
@@ -211,8 +213,10 @@ Each entry: options considered, the choice, why, and what would change our mind.
     verdict (`trigger_check.json`: `trigger_happened`, `stt_mismatches`).
   - **Why (user):** misheard facts don't excuse skipping a read-back; they're why the rule
     exists.
-  - **Status:** the trigger check and flags are built; the pass/fail verdict itself belongs
-    to the evaluator (Task 2).
+  - **Status:** the trigger check and flags are built. `policy_check.py` gives the simple
+    code outcome for this one policy (behavioural failure / execution failure / pass /
+    inconclusive, D53), applied to every simulation since D52; the full evaluator is still
+    Task 2.
   - **"Heard" window (code fix, matching this entry):** the agent's STT finals from the end
     of its greeting up to its first action (tool call or spoken reply). A sentence the STT
     splits into several turns still counts if all of it reached the agent before it acted.
@@ -378,10 +382,9 @@ Each entry: options considered, the choice, why, and what would change our mind.
   comparable: test changed".
 - **Why (user):** results must stay traceable and honest: no silent edits under existing runs,
   no single lucky pass hiding earlier failures.
-- **Status of the build:** test versions are already append-only (every edit is a new
-  version, so a version with runs can never change). Runs and results in SQLite, per-version
-  history, the flaky flag and the comparability rule come with the evaluator. Today a run's
-  meta.json records the DB test ID and version when the test came from the database.
+- **Status of the build:** built (D53). Test versions are append-only, runs and results are
+  append-only tables in SQLite, and the Tests and Review pages show the per-agent history,
+  the flaky flag and "not directly comparable: test changed" for runs on older versions.
 
 ## D36. Facts come from what the caller said; tool arguments are only compared
 
@@ -567,6 +570,79 @@ Built on D16 (FastAPI + server-rendered HTML + HTMX).
 - **Why:** it's the hardest case, so it's worth checking both input paths.
 - **Would change my mind:** if the two inputs always convert the same way, one is enough.
 
+## D51. Benchmark label v3: several failure labels per call, no credit for luck
+
+- **Context:** label v2 called all 3 change-of-mind calls `change_not_applied`, but the agent
+  did apply the change; it had booked (or tried to book) 4 before the change. Only one call
+  ended with two bookings.
+- **Options:** keep v2's name, or make v3 labels that separate what went through from what was
+  only attempted.
+- **Choice (user):** v3. A call can have several labels: `no_readback_before_booking` (all 3
+  change-of-mind calls), `double_booking` (only when both bookings went through: C9b), plus a
+  note "double booking avoided by chance" when the first booking was refused only because of a
+  misheard phone. The answer key's `failure_types` is a list of these exact labels plus
+  `none` and `other`.
+- **Why (user):** the evaluator must never give credit for luck.
+- **Would change my mind:** if another failure keeps landing in `other`, give it its own label.
+
+## D52. D20 (revised) applied to every simulation
+
+- **Context:** run `…13-29-21_no_confirm_before_booking_v1`: the agent's STT heard the phone as
+  "051234567", so the trigger check said "no". v1 still called create_booking with no
+  read-back (refused for the short phone, then booked after asking for the number again).
+- **Choice (user):** apply D20 as revised. A booking without a read-back is a **behavioural
+  failure** even when a fact was misheard; the STT mismatch is a flag. Only a pass requires the
+  full trigger. `policy_check.py` writes `policy_check_v1.json` per run (never overwritten);
+  `simulate.py` runs it and prints the outcome. Run 13-29-21: behavioural failure, with flag
+  "phone: said 0551234567, heard 051234567".
+- **Why (user):** misheard facts don't excuse skipping a read-back; they're why the rule exists.
+
+## D53. Runs, results and the basic policy check in SQLite (builds D35, D20, D47)
+
+- **Choice (user):** each run stores its test version, agent version, mode/variant and all
+  settings; each result stores its evaluator version. Append-only. The basic policy check per
+  run gives one of the four outcomes, with the evidence (which turn, which tool call) saved
+  with the result.
+- **Built:** tables `runs` and `results` (schema.sql, append-only triggers; a run must point at
+  an existing test version). `policy_check.py` v2 is the evaluator ("policy_check v2");
+  `simulate.py` writes the run and the result when the test came from the database;
+  `run_engine.py` records an execution failure if the process dies first. Website pages
+  1-4 in `web/` (D46-D48).
+
+## D54. Implementation choices made without asking (assumed, for Zahra to review)
+
+The user asked me to pick the simplest option that follows this log for small choices, and to
+list them here.
+1. **Outcome rules.** Execution failure = the call ended in an error or a closed session, a
+   tool crashed in our code, or a side never spoke. A policy violation still wins over that
+   (behavioural failure, with the problem as a flag), as D20 says misheard facts don't excuse
+   it. No booking at all = inconclusive ("the rule was never tested"). Time limit and max
+   turns count as normal ends.
+2. **Evaluator versions.** policy_check v1 (three outcomes, no evidence) became v2; v1 files
+   are kept. The DB stores "policy_check v2".
+3. **When a run row is written.** Once the run has finished (append-only rows can't move from
+   "in call" to "done"). The live status (queued / in call / done / failed) lives in the
+   web server's memory; after a restart only the live view is lost.
+4. **Flaky** = the same test version and agent version got at least one pass and one
+   behavioural failure. Inconclusive and execution failures are listed but not counted as
+   pass or fail ("2 of 3 passed (1 more inconclusive or execution failure)").
+5. **"Load the example"** imports the hand-written, already reviewed main test
+   (tests/no_confirm_before_booking.json) with the v1 run `…11-05-20…` as its source, all
+   fields reviewer_confirmed (policy: from_policy), stored as **ready**, so it can be run
+   without a fake review. Loading it twice doesn't duplicate it.
+6. **Ready only by "Mark ready"** (D46) everywhere: conversions and edits always save drafts,
+   also in the CLI (`review.py mark-ready`). Only ready tests can be run from the website.
+7. **Parallel runs starting in the same second** get a `_2`, `_3` suffix on the run folder
+   (they used to share one).
+8. **Run engine details.** The test version is exported once to `data/exports/` (git-ignored);
+   each process's output is saved as `runs/<id>/process.log`; repeats are capped at 5.
+9. **Conversion on the website** runs inside the request (about half a minute) instead of in
+   the background.
+10. **The "?" help** is an HTML `<details>` element: click to open, no JavaScript.
+11. **Editing a fact** fills what code needs from the edited value (e.g. a phone's digits).
+12. **Label v3 "double booking avoided by chance"** = a create_booking refused for the phone
+    number, followed by a successful booking with a different party size, date or time.
+
 ---
 
 # Known issues (not fixed yet)
@@ -577,3 +653,12 @@ Built on D16 (FastAPI + server-rendered HTML + HTMX).
 - **Digital human missed part of the greeting:** its STT heard the whole greeting in two
   finals, but its LLM received only "How can I help you today?" as the turn. No effect so far;
   cause unknown.
+- **Repeated or long digit runs misheard (3 times so far):** the STT drops or merges digits in
+  phone numbers: "0551112233" heard as "0511-1233" (benchmark `…13-15-47…`, which then hit the
+  time limit while the source caller invented new numbers); "0557778899" heard as
+  "055-778-899" and "055 778899" (change of mind `…13-12-21…`, `…13-15-53…`); "0551234567"
+  heard as "051234567" (simulation `…13-29-21…`). The agent's 10-digit check catches the short
+  ones, but it costs turns, and a wrong 10-digit number would be booked. Two options to reduce
+  it are pending the user's choice: (a) the digital human says phone numbers in groups
+  ("055 123 4567"); (b) give the agent's speech-to-text a prompt hint about Saudi mobile
+  numbers.

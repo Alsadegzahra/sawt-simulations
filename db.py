@@ -1,4 +1,4 @@
-"""SQLite storage for source conversations and versioned tests (schema in schema.sql).
+"""SQLite storage: source conversations, versioned tests, runs and results (schema.sql).
 
 Editing a test never changes a row: it adds a new version (DECISIONS.md D33).
 """
@@ -108,3 +108,55 @@ def get_source(conn, source_id: int) -> dict:
     raw_evidence = d.pop("evidence_json")
     d["evidence"] = json.loads(raw_evidence) if raw_evidence else None
     return d
+
+
+# --- Runs and results (D35, D53) ---------------------------------------------------
+
+def add_run(conn, meta: dict) -> None:
+    """One row per finished run, from its meta.json. The test version must exist."""
+    conn.execute(
+        "INSERT INTO runs (run_id, test_id, test_version, agent_version, trigger_mode, "
+        "variant_id, settings_json, end_reason, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (meta["run_id"], meta["db_test_id"], meta["test_version"], meta["agent"]["version"],
+         meta["trigger_mode"], meta.get("trigger_variant_id"),
+         json.dumps(meta, ensure_ascii=False), meta.get("end_reason"), _now()),
+    )
+    conn.commit()
+
+
+def add_result(conn, run_id: str, result: dict) -> None:
+    conn.execute(
+        "INSERT INTO results (run_id, evaluator_version, outcome, why, flags_json, "
+        "evidence_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (run_id, result["evaluator"], result["outcome"], result["why"],
+         json.dumps(result["flags"], ensure_ascii=False),
+         json.dumps(result["evidence"], ensure_ascii=False), _now()),
+    )
+    conn.commit()
+
+
+def has_run(conn, run_id: str) -> bool:
+    return conn.execute("SELECT 1 FROM runs WHERE run_id = ?", (run_id,)).fetchone() is not None
+
+
+def runs_for_test(conn, test_id: int) -> list[dict]:
+    """Every run of a test, oldest first, each with its latest result (or None)."""
+    rows = conn.execute(
+        "SELECT r.run_id, r.test_version, r.agent_version, r.trigger_mode, r.variant_id, "
+        "r.end_reason, r.created_at, res.outcome, res.why, res.evaluator_version, "
+        "res.flags_json FROM runs r LEFT JOIN results res ON res.id = ("
+        "  SELECT id FROM results WHERE run_id = r.run_id ORDER BY id DESC LIMIT 1) "
+        "WHERE r.test_id = ? ORDER BY r.id", (test_id,)).fetchall()
+    out = []
+    for row in rows:
+        d = dict(row)
+        d["flags"] = json.loads(d.pop("flags_json") or "[]")
+        out.append(d)
+    return out
+
+
+def list_tests(conn) -> list[dict]:
+    rows = conn.execute("SELECT t.*, s.kind AS source_kind, s.run_id AS source_run_id "
+                        "FROM tests t JOIN source_conversations s "
+                        "ON s.id = t.source_conversation_id ORDER BY t.id").fetchall()
+    return [dict(r) for r in rows]

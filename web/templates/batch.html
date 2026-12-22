@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Live runs <span class="muted small">test #{{ batch.test_id }} version {{ batch.test_version }}</span></h1>
+<div hx-get="/batches/{{ batch.id }}/status" hx-trigger="every 1s" hx-swap="innerHTML">
+{% include "batch_status.html" %}
+</div>
+<p><a href="/tests/{{ batch.test_id }}">Back to the test</a> · <a href="/">All tests</a></p>
+{% endblock %}

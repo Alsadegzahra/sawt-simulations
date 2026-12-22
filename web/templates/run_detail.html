@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% from "macros.html" import outcome %}
+{% block body %}
+<h1>Run {{ run_id }}</h1>
+<div class="box small">
+  agent <strong>{{ meta.agent.version if meta.agent else '' }}</strong> ·
+  test {{ meta.test_id }} version {{ meta.test_version }}{% if meta.db_test_id %} (<a href="/tests/{{ meta.db_test_id }}">#{{ meta.db_test_id }}</a>){% endif %} ·
+  mode {{ meta.trigger_mode }}{% if meta.trigger_variant_id %} {{ meta.trigger_variant_id }}{% endif %} ·
+  mock today {{ meta.mock_today }} · ended: {{ meta.end_reason }}
+</div>
+<h2>Results</h2>
+{% for r in results %}
+<div class="box">{{ outcome(r.outcome) }} <span class="small muted">{{ r.evaluator_version }}</span>
+  <p>{{ r.why }}</p>
+  {% for f in r.flags %}<div class="small">flag: {{ f }}</div>{% endfor %}
+  {% if r.evidence.tool_call %}<p class="small"><strong>Tool call:</strong> {{ r.evidence.tool_call.name }}({{ r.evidence.tool_call.args | short }}) at t={{ r.evidence.tool_call.t }}s, right after turn {{ r.evidence.after_turn }}</p>{% endif %}
+</div>
+{% else %}<p class="muted">Not in the database (not run from a database test).</p>{% endfor %}
+{% if trigger %}<p class="small">Trigger happened: <strong>{{ trigger.trigger_happened }}</strong>{% if trigger.reasons %} ({{ trigger.reasons | join('; ') }}){% endif %}</p>{% endif %}
+<h2>What happened</h2>
+{% set ns = namespace(turn=0) %}
+<table class="small">
+{% for e in events %}
+<tr>{% if e.type == 'said' %}{% set ns.turn = ns.turn + 1 %}<td>turn {{ ns.turn }}</td><td>{{ e.side | replace('_', ' ') }}</td><td>{{ e.text }}</td>
+{% else %}<td>t={{ e.t }}</td><td>{{ e.type | replace('_', ' ') }}</td><td><code>{{ e.name }} {{ (e.args or e.result or e.error) | short }}</code></td>{% endif %}</tr>
+{% endfor %}
+</table>
+<p class="small muted">Turns are counted in the order the speech finished, so a turn's tool calls appear just before it.</p>
+{% endblock %}

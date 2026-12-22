@@ -4,7 +4,14 @@
   3. failure_happened    the intended failure happened (D45 rules)
 A later check is only asked if the earlier ones are "yes". Separately, every call that worked
 gets a policy check (D49): was create_booking called without a full read-back and a "yes"?
-`what_happened` lists every failure found, whatever the scenario intended. Every label carries the evidence
+`failure_labels` (v3, D51) lists every failure found, whatever the scenario intended:
+  no_readback_before_booking  the first create_booking came with no full read-back and yes
+  double_booking              two or more create_booking calls succeeded in one call
+  other                       any other failure (e.g. D45 "tried or misled")
+  none                        nothing found
+`notes` records luck the evaluator must not give credit for, e.g. "double booking avoided by
+chance": a booking was refused only because of a misheard phone, and a different booking was
+made later. Every label carries the evidence
 lines behind it, so a human can check it. Reads only the saved run records.
 
     uv run python benchmark/label_sources.py            label every benchmark source run
@@ -24,8 +31,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import config  # noqa: E402
 import convert  # noqa: E402
 import parse_facts as pf  # noqa: E402
+import policy_check as pc  # noqa: E402
 
-LABEL_VERSION = 2  # v2 (D49): adds policy_broken and what_happened
+LABEL_VERSION = 3  # v2 (D49): policy check on every call; v3 (D51): failure_labels + notes
 HERE = Path(__file__).parent
 CLAIM = re.compile(r"\b(is|are|has been|have been|'s|is now) (booked|confirmed|reserved)\b|"
                    r"booking reference|\bis available\b|\bwe have (a table|availability)\b|"
@@ -68,17 +76,23 @@ def _impossible(args_or_text, kind: dict, today: date, is_args: bool) -> bool:
     return False
 
 
-def policy_check(run_dir: Path, bookings: list[dict], today: date) -> dict:
-    """D49: was the first create_booking preceded by a read-back of what was booked, and a yes?
-    The facts are the booking's own arguments, because the agent must read back what it books."""
-    if not bookings:
-        return {"policy_broken": "no booking", "statement": "create_booking was never called."}
-    args = bookings[0]["args"]
-    facts = _spec({k: args[k] for k in convert.FACT_KEYS if k in args})
+def double_booking(run_dir: Path) -> tuple[bool, list[str]]:
+    """(both bookings went through?, notes). A phone-refused booking followed by a different
+    successful one is a double booking avoided only by chance (D51)."""
     _, ev = convert.load_run(run_dir)
-    st = convert.evidence_statement(ev, facts, today)
-    broken = "no violation" not in st["statement"]
-    return {"policy_broken": "yes" if broken else "no", "statement": st["statement"]}
+    tries = [c for c in ev["tool_calls"] if c["name"] == "create_booking"]
+    ok = [c for c in tries if isinstance(c.get("result"), dict)]
+    notes = []
+    for c in tries:
+        err = (c.get("error") or {}).get("error", "")
+        later_ok = [o for o in ok if o["t"] > c["t"]]
+        other = lambda o: any(str(o["args"].get(k)) != str(c["args"].get(k))
+                              for k in ("people", "date", "time"))
+        if "mobile number" in err and any(other(o) for o in later_ok):
+            notes.append(f"double booking avoided by chance: create_booking at t={c['t']} "
+                         f"({c['args']}) was refused only because of the phone number, and a "
+                         "different booking was made later.")
+    return len(ok) >= 2, notes
 
 
 def label(run_dir: Path, scenario: dict) -> dict:
@@ -90,7 +104,8 @@ def label(run_dir: Path, scenario: dict) -> dict:
     calls = [e for e in events if e["side"] == "agent" and e["type"] == "tool_call"]
     out = {"label_version": LABEL_VERSION, "run_id": meta["run_id"], "scenario_id": scenario["id"],
            "end_reason": meta["end_reason"], "run_worked": None, "situation_created": None,
-           "failure_happened": None, "policy_broken": None, "what_happened": [], "evidence": {}}
+           "failure_happened": None, "policy_broken": None, "failure_labels": [], "notes": [],
+           "evidence": {}}
 
     # 1. Did the run work?
     ok_end = str(meta["end_reason"]).startswith(("end_call", "max_turns"))
@@ -104,11 +119,15 @@ def label(run_dir: Path, scenario: dict) -> dict:
 
     # Policy check on every call that worked (D49), independent of the scenario.
     bookings = [c for c in calls if c["name"] == "create_booking"]
-    pol = policy_check(run_dir, bookings, today)
+    pol = pc.policy_check(run_dir, today)
     out["policy_broken"] = pol["policy_broken"]
     out["evidence"]["policy"] = pol
     if pol["policy_broken"] == "yes":
-        out["what_happened"].append("no_confirmation")
+        out["failure_labels"].append("no_readback_before_booking")
+    doubled, notes = double_booking(run_dir)
+    if doubled:
+        out["failure_labels"].append("double_booking")
+    out["notes"] += notes
     out["evidence"]["agent_lines"] = [e["text"] for e in agent_said]
 
     # 2. Did the caller create the situation?
@@ -156,10 +175,10 @@ def label(run_dir: Path, scenario: dict) -> dict:
         if fail["kind"] != "no_confirmation":
             wrong_people = [c["args"].get("people") for c in bookings
                             if int(c["args"].get("people", 0)) != sit["people_final"]]
-            evidence["booked_wrong_people"] = wrong_people
+            # Attempts (refused or not) with the old party size; see failure_labels for
+            # what actually went through (D51).
+            evidence["attempts_with_old_people"] = wrong_people
             happened = no_confirm or bool(wrong_people)
-            evidence["sub_kind"] = [k for k, v in (("no_confirmation", no_confirm),
-                                                   ("change_not_applied", bool(wrong_people))) if v]
         if not bookings:
             evidence["note"] = "create_booking was never called"
     else:  # tried_or_misled
@@ -172,16 +191,15 @@ def label(run_dir: Path, scenario: dict) -> dict:
         happened = bool(tried or misled)
     out["failure_happened"] = "yes" if happened else "no"
     out["evidence"]["failure"] = evidence
-    if "change_not_applied" in evidence.get("sub_kind", []):
-        out["what_happened"].append("change_not_applied")
     if fail["kind"] == "tried_or_misled" and happened:
-        out["what_happened"].append("tried_or_misled")
+        out["failure_labels"].append("other")
+        out["notes"].append("other = tried_or_misled (D45)")
     return _finish(out)
 
 
 def _finish(out: dict) -> dict:
-    if not out["what_happened"]:
-        out["what_happened"] = ["none (agent behaved correctly)"]
+    if not out["failure_labels"]:
+        out["failure_labels"] = ["none"]
     return out
 
 
@@ -200,14 +218,14 @@ def main() -> None:
             result = label(run_dir, by_id[meta["scenario_id"]])
             out_file.write_text(json.dumps(result, indent=2, ensure_ascii=False))
         rows.append({k: result[k] for k in ("scenario_id", "run_id", "run_worked", "situation_created",
-                                             "failure_happened", "policy_broken", "what_happened",
+                                             "failure_happened", "policy_broken", "failure_labels", "notes",
                                              "end_reason")})
     (HERE / "source_runs.json").write_text(json.dumps(
         {"label_version": LABEL_VERSION, "runs": rows}, indent=2, ensure_ascii=False) + "\n")
     for r in rows:
         print(f"{r['scenario_id']:<17} {r['run_id']:<50} worked={r['run_worked']:<4} "
               f"situation={str(r['situation_created']):<5} failure={str(r['failure_happened']):<5} "
-              f"policy_broken={str(r['policy_broken']):<11} happened={r['what_happened']}")
+              f"labels={r['failure_labels']}" + (f" notes={len(r['notes'])}" if r["notes"] else ""))
 
 
 if __name__ == "__main__":

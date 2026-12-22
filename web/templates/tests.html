@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% from "macros.html" import outcome %}
+{% block body %}
+<h1>Tests</h1>
+{% if not rows %}
+<div class="box">
+  <p><strong>No tests yet. Turn a failed call into a test.</strong></p>
+  <a href="/new"><button>New test from a conversation</button></a>
+  <form class="inline" method="post" action="/example"><button>Load the example</button></form>
+</div>
+{% else %}
+<p><a href="/new"><button>New test from a conversation</button></a>
+<form class="inline" method="post" action="/example"><button>Load the example</button></form></p>
+<table>
+<tr><th>Test</th><th>Status</th><th>Source</th><th>Latest result and history (this test version)</th></tr>
+{% for r in rows %}{% set h = r.history %}
+<tr>
+  <td><a href="/tests/{{ r.test.id }}">#{{ r.test.id }} {{ r.test.slug }}</a><br>
+      <span class="muted small">version {{ r.version.version }}</span></td>
+  <td><span class="badge {{ r.version.status }}">{{ r.version.status }}</span></td>
+  <td class="small">{{ r.test.source_kind | replace('_', ' ') }}{% if r.test.source_run_id %}<br><span class="muted">{{ r.test.source_run_id }}</span>{% endif %}</td>
+  <td>
+    {% if not h.agents and not h.older_runs %}<span class="muted">no runs yet</span>{% endif %}
+    {% for agent, a in h.agents.items() %}
+      <div><strong>{{ agent }}</strong>: latest {{ outcome(a.latest) }}
+        {% if a.flaky %}<span class="badge flaky">flaky: mixed results</span>{% endif %}<br>
+        <span class="small">{{ a.sequence }}: {{ a.passed }} of {{ a.counted }} passed
+        {% if a.total != a.counted %}({{ a.total - a.counted }} more inconclusive or execution failure){% endif %}</span>
+      </div>
+    {% endfor %}
+    {% if h.older_runs %}<div class="small muted">{{ h.older_runs | length }} run(s) on older versions: not directly comparable, test changed</div>{% endif %}
+  </td>
+</tr>
+{% endfor %}
+</table>
+{% endif %}
+{% endblock %}

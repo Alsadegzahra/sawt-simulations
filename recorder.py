@@ -27,9 +27,16 @@ import config
 class RunRecorder:
     def __init__(self, label: str, meta: dict, seed_bookings: list | None = None):
         started = datetime.now(timezone.utc)
-        self.run_id = f"{started.strftime('%Y-%m-%dT%H-%M-%S')}_{label}"
-        self.dir = config.RUNS_DIR / self.run_id
-        self.dir.mkdir(parents=True, exist_ok=True)
+        base = f"{started.strftime('%Y-%m-%dT%H-%M-%S')}_{label}"
+        config.RUNS_DIR.mkdir(parents=True, exist_ok=True)
+        for n in range(1, 100):  # parallel runs can start in the same second: never share a folder
+            self.run_id = base if n == 1 else f"{base}_{n}"
+            self.dir = config.RUNS_DIR / self.run_id
+            try:
+                self.dir.mkdir()
+                break
+            except FileExistsError:
+                continue
         self.bookings_file = self.dir / "bookings.json"
         if seed_bookings is None:
             shutil.copy(config.SEED_BOOKINGS, self.bookings_file)

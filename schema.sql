@@ -43,3 +43,42 @@ CREATE TRIGGER IF NOT EXISTS no_update_versions BEFORE UPDATE ON test_versions
 BEGIN SELECT RAISE(ABORT, 'test_versions is append-only: add a new version instead'); END;
 CREATE TRIGGER IF NOT EXISTS no_delete_versions BEFORE DELETE ON test_versions
 BEGIN SELECT RAISE(ABORT, 'test_versions is append-only'); END;
+
+-- Runs and results (D35, D53). A run row is written once the run has finished and its record
+-- is saved; a result row once it is evaluated. A run can get more results later (a newer
+-- evaluator), never a changed one.
+CREATE TABLE IF NOT EXISTS runs (
+    id              INTEGER PRIMARY KEY,
+    run_id          TEXT NOT NULL UNIQUE,  -- the runs/<run_id>/ folder (the evidence)
+    test_id         INTEGER NOT NULL REFERENCES tests(id),
+    test_version    INTEGER NOT NULL,
+    agent_version   TEXT NOT NULL,
+    trigger_mode    TEXT NOT NULL CHECK (trigger_mode IN ('exact', 'variant')),
+    variant_id      TEXT,
+    settings_json   TEXT NOT NULL,         -- the run's meta.json: models, voices, turn-taking...
+    end_reason      TEXT,
+    created_at      TEXT NOT NULL,
+    FOREIGN KEY (test_id, test_version) REFERENCES test_versions(test_id, version)
+);
+
+CREATE TABLE IF NOT EXISTS results (
+    id                 INTEGER PRIMARY KEY,
+    run_id             TEXT NOT NULL REFERENCES runs(run_id),
+    evaluator_version  TEXT NOT NULL,      -- e.g. "policy_check v2"
+    outcome            TEXT NOT NULL CHECK (outcome IN
+                         ('pass', 'behavioural failure', 'execution failure', 'inconclusive')),
+    why                TEXT NOT NULL,
+    flags_json         TEXT NOT NULL,
+    evidence_json      TEXT NOT NULL,      -- which turn, which tool call
+    created_at         TEXT NOT NULL,
+    UNIQUE (run_id, evaluator_version)
+);
+
+CREATE TRIGGER IF NOT EXISTS no_update_runs BEFORE UPDATE ON runs
+BEGIN SELECT RAISE(ABORT, 'runs is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS no_delete_runs BEFORE DELETE ON runs
+BEGIN SELECT RAISE(ABORT, 'runs is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS no_update_results BEFORE UPDATE ON results
+BEGIN SELECT RAISE(ABORT, 'results is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS no_delete_results BEFORE DELETE ON results
+BEGIN SELECT RAISE(ABORT, 'results is append-only'); END;

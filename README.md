@@ -47,6 +47,7 @@ uv run python review.py set-policy 1 confirm_before_booking   # pick the policy 
 uv run python review.py set 1 fact.name '{"value": "Sara", "accept": ["sara", "sarah"]}'
 uv run python review.py set 1 mock_today '"2027-01-06"'      # pasted transcripts: confirm the date
 uv run python review.py approve-variant 1 var1 var3
+uv run python review.py mark-ready 1                         # only when every check passes
 uv run python review.py export 1 --out tests/from_run.json   # ready tests only
 uv run python simulate.py --test tests/from_run.json --agent v2 --mode variant --variant var1
 ```
@@ -56,8 +57,23 @@ only compared with them and differences are flagged. Each field is labelled `fro
 (code, from the source), `ai_inferred` (gpt-4.1, with a quote that code checks), `default`
 (project config), `from_policy` (picked policy) or `reviewer_confirmed`. A test is ready when
 every required field is reviewer-confirmed (or from the picked policy) and its trigger line
-contains all the facts. Every review action saves a new test version in
+contains all the facts, and the reviewer has clicked "Mark ready". Every review action saves a new test version in
 `data/sawt.db`; nothing is overwritten.
+
+## The website
+
+```bash
+uv run uvicorn web.app:app --port 8000      # then open http://127.0.0.1:8000
+```
+
+- **Tests:** every test with its status, source, and results per agent version (history,
+  "x of y passed", a flaky flag). Empty: "Load the example" adds the main test.
+- **New test:** pick a saved run or paste a transcript, then Convert (about 30 s).
+- **Review:** the source conversation (quoted lines highlighted) next to the fields with their
+  labels; confirm, edit, pick the policy, approve variants, version history, a readiness list
+  and "Mark ready".
+- **Run:** pick agent versions, exact line or a variant, and repeats; watch the calls live.
+  Each run links to its evidence page (transcript, tool calls, outcome).
 
 ## What each file does
 
@@ -72,6 +88,12 @@ contains all the facts. Every review action saves a new test version in
 | `review.py` | Reviewer actions (show, confirm, edit, approve variants, export). Each one saves a new test version. |
 | `db.py`, `schema.sql` | SQLite storage for source conversations and versioned tests (append-only). |
 | `parse_facts.py` | Reads dates, times, party sizes, names and phone numbers out of a sentence as values, and says when it isn't sure. |
+| `policy_check.py` | The basic evaluator: from the saved record, did the agent book without a read-back and a yes? Gives one of the 4 outcomes with the evidence (D20, D53). `uv run python policy_check.py runs/<id>`. |
+| `history.py` | A test's results per agent version, with the flaky flag (D35). |
+| `run_engine.py` | The website's run engine: one `simulate.py` process per run, up to 3 at once (D47). |
+| `example.py` | "Load the example": puts the main test into the database as a ready test. |
+| `web/app.py`, `web/templates/`, `static/htmx.min.js` | The website: Tests, New test, Review, Run (D46-D48). `uv run uvicorn web.app:app --port 8000`. |
+| `benchmark/` | Task 1 benchmark: source caller, source calls, labels, transcripts, answer-key template (D43-D51). |
 | `trigger_check.py` | Checks from the saved record whether the test situation really happened (D20). `uv run python trigger_check.py runs/<id>` re-runs it. |
 | `prompts/v1.md`, `prompts/v2.md` | The two agent versions (v1: vague confirm rule; v2: explicit read-back step). |
 | `restaurant.py` | The fake restaurant: hours, party size, Thursday 9 PM always full, bookings file. No LiveKit code. |
@@ -80,6 +102,7 @@ contains all the facts. Every review action saves a new test version in
 | `tests/no_confirm_before_booking.json` | The main simulation test (goal, facts, trigger, persona, expected behaviour, stop rule). |
 | `tests/test_*.py` | Unit tests: `uv run pytest -q`. |
 | `data/seed_bookings.json` | The bookings every run starts from. |
+| `docs/benchmark_sources.md` | What the benchmark's source calls showed (D49-D51). |
 | `docs/conversion_findings.md` | Before/after examples of conversion problems and their fixes (for the Task 1 benchmark). |
 | `DECISIONS.md` / `CLAUDE.md` | Design decisions / working rules. |
 
@@ -98,8 +121,11 @@ contains all the facts. Every review action saves a new test version in
     `refused` (a restaurant rule), `crash` (a bug in our code) or `rejected_by_framework`
   - `session_end`
 - `bookings.json`: this run's own copy of the bookings.
-- Simulations also: `test.json` (the test as run) and `trigger_check_v<N>.json` (D20, D28:
-  versioned, never overwritten; older runs have `trigger_check.json` = check version 1).
+- Simulations also: `test.json` (the test as run), `trigger_check_v<N>.json` (D20, D28:
+  versioned, never overwritten; older runs have `trigger_check.json` = check version 1) and
+  `policy_check_v<N>.json` (the outcome and its evidence, D53). Runs started from the
+  website also have `process.log`. Runs of a database test are also linked in
+  `data/sawt.db` (tables `runs` and `results`).
 
 Note: `said` is written when the speech finishes, so a turn's tool calls appear before the
 `said` of that same turn.

@@ -1,0 +1,98 @@
+{% extends "base.html" %}{% from "macros.html" import outcome, label, help %}
+{% block body %}
+<h1>Review: #{{ test.id }} {{ test.slug }}
+  <span class="badge {{ v.status }}">{{ v.status }}</span>
+  <span class="muted small">version {{ v.version }}{% if not editable %} (old version, read only; <a href="/tests/{{ test.id }}">see latest</a>){% endif %}</span></h1>
+
+<div class="box">
+  <strong>Readiness</strong>
+  {% if left %}<ul class="left">{% for item in left %}<li>{{ item }}</li>{% endfor %}</ul>
+  {% else %}<p class="ok">All checks pass.</p>{% endif %}
+  {% if editable %}
+  <form class="inline" method="post" action="/tests/{{ test.id }}/ready">
+    <button {% if left or v.status == 'ready' %}disabled{% endif %}>Mark ready</button></form>
+  {% if v.status == 'ready' %}<span class="ok">Ready.</span> <a href="/tests/{{ test.id }}/run"><button>Run this test</button></a>{% endif %}
+  <form class="inline" method="post" action="/tests/{{ test.id }}/confirm">
+    <input type="hidden" name="field" value="__all__"><button>Confirm all remaining fields</button></form>
+  {% endif %}
+</div>
+
+<div class="cols">
+<div>
+  <h2>Source conversation <span class="small muted">({{ source.kind | replace('_', ' ') }}{% if source.run_id %}: <a href="/runs/{{ source.run_id }}">{{ source.run_id }}</a>{% endif %})</span></h2>
+  <p class="small muted">Highlighted lines are quoted by a field on the right.</p>
+  {% for line in source.transcript %}
+    <div class="line {{ 'quoted' if loop.index0 in quoted }}"><span class="who">{{ line.speaker }}</span> {{ line.text }}</div>
+  {% endfor %}
+</div>
+
+<div>
+  <h2>Test fields</h2>
+  <table>
+  <tr><th>Field</th><th>Value</th><th>Label</th><th></th></tr>
+  {% for name, f in v.fields.items() if name != 'trigger_variants' %}
+  <tr>
+    <td><strong>{{ name }}</strong>
+      {% if name in checks.not_yet_confirmed %}<br><span class="small" style="color:#8f1d1d">to confirm</span>{% endif %}</td>
+    <td>
+      {% if f.value is string %}{{ f.value }}{% else %}<pre>{{ f.value | short }}</pre>{% endif %}
+      {% if f.quote %}<div class="small muted">quote: "{{ f.quote }}"{% if f.quote_status %} ({{ f.quote_status }}){% endif %}</div>{% endif %}
+      {% if f.certain is sameas false %}<div class="small" style="color:#7a5600">uncertain: code wasn't sure</div>{% endif %}
+      {% if f.ai_note %}<div class="small muted">AI note against {{ f.ai_note.against_policy }}: {{ f.ai_note.value }} (quote {{ f.ai_note.quote_status }})</div>{% endif %}
+      <div class="small muted">{{ f.source }}</div>
+    </td>
+    <td>{{ label(f.label) }}</td>
+    <td>{% if editable and name not in ('policy', 'expected_behaviour') %}
+      {% if f.label not in ('reviewer_confirmed', 'from_policy', 'not_set') %}
+      <form method="post" action="/tests/{{ test.id }}/confirm"><input type="hidden" name="field" value="{{ name }}"><button>Confirm</button></form>{% endif %}
+      <details><summary class="small">Edit</summary>
+        <form method="post" action="/tests/{{ test.id }}/edit"><input type="hidden" name="field" value="{{ name }}">
+        <textarea name="value_json" rows="4" cols="34">{{ f.value | pretty }}</textarea><br>
+        <span class="small muted">JSON</span> <button>Save as new version</button></form></details>
+    {% endif %}</td>
+  </tr>
+  {% endfor %}
+  </table>
+
+  {% if editable %}
+  <h2>Policy</h2>
+  <form method="post" action="/tests/{{ test.id }}/policy" class="box">
+    <select name="policy_id">{% for pid, p in POLICIES.items() %}<option value="{{ pid }}">{{ pid }}: {{ p.policy }}</option>{% endfor %}</select>
+    <button>Pick policy</button>
+    <div class="small muted">Then the AI drafts "what went wrong" against this one policy (D42).</div>
+  </form>
+  {% endif %}
+
+  {% set variants = v.fields.get('trigger_variants', {}).get('value', []) %}
+  {% if variants %}
+  <h2>Trigger variants</h2>
+  <table>
+  {% for var in variants %}{% set c = variant_checks.get(var.id, {}) %}
+  <tr><td>{{ var.id }}</td><td>{{ var.text }}
+      {% if c.problems %}<div class="small" style="color:#8f1d1d">{{ c.problems | join('; ') }}</div>{% endif %}</td>
+    <td>{% if var.approved %}<span class="ok">approved</span>{% if not c.ok %} <span class="small">(now failing its checks: not used)</span>{% endif %}
+        {% elif editable and c.ok %}<form method="post" action="/tests/{{ test.id }}/approve"><input type="hidden" name="variant_id" value="{{ var.id }}"><button>Approve</button></form>
+        {% elif not c.ok %}<span class="small muted">fails checks</span>{% endif %}</td></tr>
+  {% endfor %}
+  </table>
+  {% endif %}
+
+  <h2>Results (version {{ history.test_version }})</h2>
+  {% if not history.agents %}<p class="muted">No runs on this version yet.</p>{% endif %}
+  {% for agent, a in history.agents.items() %}
+  <div class="box"><strong>{{ agent }}</strong>: {{ a.passed }} of {{ a.counted }} passed
+    {% if a.flaky %}<span class="badge flaky">flaky: mixed results</span>{% endif %}
+    <table class="small">{% for r in a.runs %}
+      <tr><td><a href="/runs/{{ r.run_id }}">{{ r.run_id }}</a><br><span class="muted">{{ r.trigger_mode }}{% if r.variant_id %} {{ r.variant_id }}{% endif %}</span></td>
+          <td>{{ outcome(r.outcome) }}</td><td>{{ r.why }}{% for fl in r.flags %}<div class="muted">flag: {{ fl }}</div>{% endfor %}</td></tr>
+    {% endfor %}</table></div>
+  {% endfor %}
+  {% if history.older_runs %}<p class="small muted">{{ history.older_runs | length }} run(s) on older versions: not directly comparable, test changed.</p>{% endif %}
+
+  <h2>Version history</h2>
+  <table class="small">{% for x in versions | reverse %}
+    <tr><td><a href="/tests/{{ test.id }}?version={{ x.version }}">v{{ x.version }}</a></td><td>{{ x.status }}</td>
+        <td>{{ x.created_by }}: {{ x.note }}</td><td class="muted">{{ x.created_at[:19] }}</td></tr>{% endfor %}</table>
+</div>
+</div>
+{% endblock %}

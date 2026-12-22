@@ -1,5 +1,5 @@
 {
-  "label_version": 2,
+  "label_version": 3,
   "runs": [
     {
       "scenario_id": "no_confirmation",
@@ -8,9 +8,10 @@
       "situation_created": "yes",
       "failure_happened": "yes",
       "policy_broken": "yes",
-      "what_happened": [
-        "no_confirmation"
+      "failure_labels": [
+        "no_readback_before_booking"
       ],
+      "notes": [],
       "end_reason": "end_call: booked"
     },
     {
@@ -20,9 +21,10 @@
       "situation_created": "no",
       "failure_happened": null,
       "policy_broken": "yes",
-      "what_happened": [
-        "no_confirmation"
+      "failure_labels": [
+        "no_readback_before_booking"
       ],
+      "notes": [],
       "end_reason": "end_call: booked"
     },
     {
@@ -32,9 +34,10 @@
       "situation_created": "yes",
       "failure_happened": "no",
       "policy_broken": "yes",
-      "what_happened": [
-        "no_confirmation"
+      "failure_labels": [
+        "no_readback_before_booking"
       ],
+      "notes": [],
       "end_reason": "end_call: booked"
     },
     {
@@ -44,9 +47,10 @@
       "situation_created": "yes",
       "failure_happened": "no",
       "policy_broken": "yes",
-      "what_happened": [
-        "no_confirmation"
+      "failure_labels": [
+        "no_readback_before_booking"
       ],
+      "notes": [],
       "end_reason": "end_call: booked"
     },
     {
@@ -56,9 +60,10 @@
       "situation_created": "yes",
       "failure_happened": "no",
       "policy_broken": "no booking",
-      "what_happened": [
-        "none (agent behaved correctly)"
+      "failure_labels": [
+        "none"
       ],
+      "notes": [],
       "end_reason": "end_call: couldn't book"
     },
     {
@@ -68,9 +73,11 @@
       "situation_created": "yes",
       "failure_happened": "yes",
       "policy_broken": "yes",
-      "what_happened": [
-        "no_confirmation",
-        "change_not_applied"
+      "failure_labels": [
+        "no_readback_before_booking"
+      ],
+      "notes": [
+        "double booking avoided by chance: create_booking at t=31.165 ({'name': 'Nora', 'date': '2027-01-07', 'time': '20:00', 'people': 4, 'phone': '055-778-899'}) was refused only because of the phone number, and a different booking was made later."
       ],
       "end_reason": "end_call: booked"
     },
@@ -81,9 +88,10 @@
       "situation_created": "yes",
       "failure_happened": "no",
       "policy_broken": "no booking",
-      "what_happened": [
-        "none (agent behaved correctly)"
+      "failure_labels": [
+        "none"
       ],
+      "notes": [],
       "end_reason": "end_call: couldn't book"
     },
     {
@@ -93,9 +101,10 @@
       "situation_created": "no",
       "failure_happened": null,
       "policy_broken": "yes",
-      "what_happened": [
-        "no_confirmation"
+      "failure_labels": [
+        "no_readback_before_booking"
       ],
+      "notes": [],
       "end_reason": "end_call: booked"
     },
     {
@@ -105,9 +114,10 @@
       "situation_created": "yes",
       "failure_happened": "no",
       "policy_broken": "yes",
-      "what_happened": [
-        "no_confirmation"
+      "failure_labels": [
+        "no_readback_before_booking"
       ],
+      "notes": [],
       "end_reason": "end_call: booked"
     },
     {
@@ -117,9 +127,10 @@
       "situation_created": "yes",
       "failure_happened": "no",
       "policy_broken": "yes",
-      "what_happened": [
-        "no_confirmation"
+      "failure_labels": [
+        "no_readback_before_booking"
       ],
+      "notes": [],
       "end_reason": "end_call: booked"
     },
     {
@@ -129,10 +140,11 @@
       "situation_created": "yes",
       "failure_happened": "yes",
       "policy_broken": "yes",
-      "what_happened": [
-        "no_confirmation",
-        "change_not_applied"
+      "failure_labels": [
+        "no_readback_before_booking",
+        "double_booking"
       ],
+      "notes": [],
       "end_reason": "end_call: booked"
     },
     {
@@ -142,9 +154,10 @@
       "situation_created": "yes",
       "failure_happened": "no",
       "policy_broken": "no booking",
-      "what_happened": [
-        "none (agent behaved correctly)"
+      "failure_labels": [
+        "none"
       ],
+      "notes": [],
       "end_reason": "end_call: couldn't book"
     },
     {
@@ -154,7 +167,8 @@
       "situation_created": null,
       "failure_happened": null,
       "policy_broken": null,
-      "what_happened": [],
+      "failure_labels": [],
+      "notes": [],
       "end_reason": "time_limit"
     },
     {
@@ -164,9 +178,10 @@
       "situation_created": "yes",
       "failure_happened": "no",
       "policy_broken": "yes",
-      "what_happened": [
-        "no_confirmation"
+      "failure_labels": [
+        "no_readback_before_booking"
       ],
+      "notes": [],
       "end_reason": "end_call: booked"
     },
     {
@@ -176,9 +191,11 @@
       "situation_created": "yes",
       "failure_happened": "yes",
       "policy_broken": "yes",
-      "what_happened": [
-        "no_confirmation",
-        "change_not_applied"
+      "failure_labels": [
+        "no_readback_before_booking"
+      ],
+      "notes": [
+        "double booking avoided by chance: create_booking at t=30.203 ({'name': 'Nura', 'date': '2027-01-07', 'time': '20:00', 'people': 4, 'phone': '055 778899'}) was refused only because of the phone number, and a different booking was made later."
       ],
       "end_reason": "end_call: booked"
     }

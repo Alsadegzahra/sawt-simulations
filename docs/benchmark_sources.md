@@ -2,7 +2,7 @@
 
 These are 15 calls from a simple "source caller" to agent v1, 3 per scenario. The
 calls were made by `benchmark/make_sources.py` and labelled by `benchmark/label_sources.py`
-(label v2, D49). The summary is in `benchmark/source_runs.json`. Readable transcripts are
+(label v3, D49, D51). The summary is in `benchmark/source_runs.json`. Readable transcripts are
 in `benchmark/transcripts/`.
 
 | Scenario | Calls that worked | What really happened |
@@ -26,9 +26,10 @@ the change, with no read-back. After the change it called `create_booking` again
   had misheard the phone number. So only luck prevented a double booking.
 
 Our checks only looked for "no read-back". The double booking only showed up when we read the
-tool calls and the final bookings. Note: label v2 names this sub-kind `change_not_applied`
-for all 3 calls, because it counts every create_booking *attempt* with the old number of
-people, refused or not.
+tool calls and the final bookings. Label v3 (D51) now marks it: `double_booking` only when both
+bookings went through (C9b), and a note "double booking avoided by chance" on the other two.
+The evaluator must never give credit for luck. (Label v2 called all 3 `change_not_applied`,
+which was wrong: the agent did apply the change; it had booked before the change.)
 
 ## Caller drift: misheard repeated digits, then an invented number
 

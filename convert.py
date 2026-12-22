@@ -565,8 +565,10 @@ def convert(conn, *, run_dir: Path | None = None, transcript_text: str | None = 
         texts = llm_variants(fields["trigger"]["value"]["first_line"], facts_from_fields(fields),
                              config.N_TRIGGER_VARIANTS)
         fields = build_fields(transcript, evidence, draft, texts)
-    status, checks = assess(fields)
-    return db.create_test(conn, slug, source_id, fields, status, checks,
+    checks_pass, checks = assess(fields)
+    checks["can_mark_ready"] = checks_pass == "ready"
+    # Always a draft: only the reviewer's "Mark ready" makes a version ready (D46).
+    return db.create_test(conn, slug, source_id, fields, "draft", checks,
                           created_by=f"convert ({config.DRAFT_LLM_MODEL})", note="initial draft")
 
 
