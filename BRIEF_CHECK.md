@@ -1,6 +1,6 @@
 # Brief check: every requirement, where it's handled, and its status
 
-Checked against [brief.md](brief.md): the starting point, Task 1, Task 2, and the general
+Checked against the take-home brief (kept locally, not in the repository): the starting point, Task 1, Task 2, and the general
 requirements and delivery that apply to them. Task 3 and the bonus Task 4 are out of scope
 (Sawt). Rows that depend on Task 3 are marked **n/a**.
 

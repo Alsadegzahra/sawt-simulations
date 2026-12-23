@@ -19,3 +19,6 @@ runs/
 .vscode/
 data/*.db
 data/exports/
+
+# The take-home brief: kept locally, not published
+brief.md
