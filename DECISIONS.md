@@ -1357,6 +1357,53 @@ copies did), so the Task 1 numbers stand.
 - **Conclusion across both runs:** gpt-4.1 stays the judge. It is the only model of the three
   with no misses. Both cheaper models get drift wrong in C8, the case drift exists for.
 
+### D82, round 2: GPT models with reasoning (user)
+
+- **Asked (Zahra):** gpt-5.4-mini with reasoning effort "low" and "medium" (the first run used
+  the default, which spends 0 reasoning tokens: checked, the same as "none"), and gpt-5.4
+  with "none" and "low". Same 41 cases, same prompts, frozen evaluator logic (D81); only the
+  judge model changes. Earlier results are kept (`judge_compare_v1.json`, `v2`). Each
+  setting was checked with one call before the run.
+- **What happened:** the first pass finished for every setting. The consistency pass stopped
+  with "429: no credits remaining" on the OpenAI account. Its latency and token counts were
+  only in memory and were lost. The first-pass results were rebuilt from the saved answers
+  with 0 new calls (`judge_compare_v3.json`). Consistency, latency and cost for the four new
+  settings are **not measured yet**; they need credits.
+- **Fix:** `judge_compare.py` now appends every call to `data/judge_calls.jsonl` as it
+  returns, and `--no-consistency` runs the first pass only.
+- **Combined table** (rows 1-3 from round 1, rows 4-7 from round 2; prices per 1M tokens:
+  gpt-5.4 $2.50 / $15, gpt-5.4-mini $0.75 / $4.50, reasoning tokens counted as output):
+
+  | Judge model (reasoning effort) | Outcome matches label (of 41) | Forbidden outcomes | Same as gpt-4.1: clear yes / replacement / drift | Same when asked again | Latency per question | Cost per 100 questions |
+  |---|---|---|---|---|---|---|
+  | **gpt-4.1** (current) | **41** | **0** | — | 42-43 of 43 | 1.4 s | $0.096 |
+  | gpt-4.1-mini | 39 | 1 | 32/32 / 3/4 / 5/7 | 43 of 43 | 1.6 s | $0.019 |
+  | gpt-5.4-mini (none, the default) | 37 | 2 | 30/32 / 4/4 / 4/7 | 42 of 43 | 1.6 s | $0.044 |
+  | gpt-5.4-mini (low) | 38 | 2 | 29/32 / 3/4 / 6/7 | not measured yet | not measured yet | not measured yet |
+  | gpt-5.4-mini (medium) | 39 | 1 | 28/32 / 3/4 / 6/7 | not measured yet | not measured yet | not measured yet |
+  | gpt-5.4 (none) | 39 | 1 | 27/32 / 4/4 / 6/7 | not measured yet | not measured yet | not measured yet |
+  | gpt-5.4 (low) | 38 | 1 | 27/32 / 3/4 / 4/7 | not measured yet | not measured yet | not measured yet |
+
+- **The misses:**
+  - Case 26 (a time change the caller asked for, then a yes) is missed by every new setting.
+  - Case 25 (two tables the caller asked for) by three of them: gpt-5.4-mini low, gpt-5.4
+    none, gpt-5.4 low. "Inconclusive" is a forbidden outcome there.
+  - C8 (case 10), the case drift exists for, by gpt-5.4-mini low and medium: a forbidden
+    outcome.
+  - Case 30 (a time change, Leila / Layla) by gpt-5.4 low.
+  - More reasoning didn't help: gpt-5.4 low matched gpt-4.1 on drift less often (4 of 7) than
+    gpt-5.4 none (6 of 7).
+- **This comparison favours gpt-4.1:** the judge prompts were written and tuned while running
+  gpt-4.1, and the 41 cases are the ones the evaluator rules were tuned on. A model that
+  disagrees with gpt-4.1 isn't necessarily wrong; on these cases it disagrees with Zahra's
+  labels too, but a fair test would tune the prompts per model and score held-out runs.
+- **Conclusion:** gpt-4.1 stays the judge. No setting tried matches it on these cases, and the
+  cheapest (gpt-4.1-mini) is the closest.
+- **Prepared, not run:** `judge_compare.py --heldout` runs the same comparison on the 12
+  held-out runs against Zahra's blind labels. It refuses to start until all 12 are labelled.
+- **Next, with credits:** re-run only the consistency pass for the four new settings (the
+  first pass comes from saved answers) and fill in the missing columns.
+
 ---
 
 # Known issues (not fixed yet)

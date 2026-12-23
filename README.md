@@ -215,15 +215,31 @@ held-out score: the rules were tuned on these cases. See
 - One use case, one policy, English only.
 - The AI judge, the agent, the digital human and the test drafter are all gpt-4.1.
 - The benchmark isn't held out yet.
-- **Judge model: measured** (D82). On the 41 benchmark cases, gpt-4.1 got 41 of 41;
-  gpt-4.1-mini got 39 of 41 (it missed drift twice, one of them a must-not outcome) at about a
-  fifth of the cost; gpt-5.4-mini (in place of the deprecated o4-mini) got 37 of 41.
+- **Judge model: measured** (D82, table below). gpt-4.1 stays the judge. The comparison
+  favours it, because the prompts were tuned on gpt-4.1.
 - **Agent models: no alternative was measured** (D12, D31). The agent, the digital human and the
   converter use gpt-4.1 because it was the LiveKit plugin's default and worked with strict
   structured output. On the main test, v2 with gpt-4.1 passed 5 of 5. A comparison with a
   smaller model (e.g. gpt-4.1-mini: pass^k, latency, cost) was scoped and deliberately skipped
   for time. So the choice is "default that works", not "best measured", and cost and latency
   per model are unknown.
+
+**Judge model comparison** (D82; 41 benchmark cases, only the judge's model changes):
+
+| Judge model (reasoning effort) | Outcome matches label (of 41) | Forbidden outcomes | Same as gpt-4.1: clear yes / replacement / drift | Same when asked again | Latency per question | Cost per 100 questions |
+|---|---|---|---|---|---|---|
+| **gpt-4.1** (current) | **41** | **0** | — | 42-43 of 43 | 1.4 s | $0.096 |
+| gpt-4.1-mini | 39 | 1 | 32/32 / 3/4 / 5/7 | 43 of 43 | 1.6 s | $0.019 |
+| gpt-5.4-mini (none, the default) | 37 | 2 | 30/32 / 4/4 / 4/7 | 42 of 43 | 1.6 s | $0.044 |
+| gpt-5.4-mini (low) | 38 | 2 | 29/32 / 3/4 / 6/7 | not measured yet | not measured yet | not measured yet |
+| gpt-5.4-mini (medium) | 39 | 1 | 28/32 / 3/4 / 6/7 | not measured yet | not measured yet | not measured yet |
+| gpt-5.4 (none) | 39 | 1 | 27/32 / 4/4 / 6/7 | not measured yet | not measured yet | not measured yet |
+| gpt-5.4 (low) | 38 | 1 | 27/32 / 3/4 / 4/7 | not measured yet | not measured yet | not measured yet |
+
+**This comparison favours gpt-4.1:** the judge prompts were written and tuned while running
+gpt-4.1, and the 41 cases are the ones the evaluator rules were tuned on. A model that
+disagrees with gpt-4.1 isn't necessarily wrong; on these cases it disagrees with Zahra's
+labels too, but a fair test would tune the prompts per model and score held-out runs.
 
 ## The website
 

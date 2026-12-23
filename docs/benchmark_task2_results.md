@@ -106,23 +106,31 @@ Only the three edited cases above moved, so the Task 1 numbers stand.
 - **It never decides alone:** a clear yes needs both keys; any quote must be found in the
   caller's words; a timeout or a broken answer gives "?" (cases 22 and 23), never a pass.
 
-## Judge model comparison (`judge_compare_v1.json`, D82)
+## Judge model comparison (D82, rounds 1 and 2)
 
-The same 41 cases, with the evaluator unchanged and only the AI judge's model swapped:
+The same 41 cases, with the evaluator unchanged and only the AI judge's model (and reasoning
+effort) swapped. Files: `judge_compare_v1.json` and `v2` (round 1), `v3` (round 2, first pass
+only: the API credits ran out during the consistency pass).
 
-| | gpt-4.1 (current) | gpt-4.1-mini | gpt-5.4-mini |
-|---|---|---|---|
-| Outcome matches Zahra's label | 41 of 41 | 39 of 41 | 37 of 41 |
-| Must-not outcomes broken | 0 | 1 | 2 |
-| Same answer as gpt-4.1 (clear yes / replacement / drift) | — | 32 of 32 / 3 of 4 / 5 of 7 | 30 of 32 / 4 of 4 / 4 of 7 |
-| Same answer when asked again | 42-43 of 43 | 43 of 43 | 42 of 43 |
-| Cost per 100 questions | $0.096 | $0.019 | not known (similar tokens) |
+| Judge model (reasoning effort) | Outcome matches label (of 41) | Forbidden outcomes | Same as gpt-4.1: clear yes / replacement / drift | Same when asked again | Latency per question | Cost per 100 questions |
+|---|---|---|---|---|---|---|
+| **gpt-4.1** (current) | **41** | **0** | — | 42-43 of 43 | 1.4 s | $0.096 |
+| gpt-4.1-mini | 39 | 1 | 32/32 / 3/4 / 5/7 | 43 of 43 | 1.6 s | $0.019 |
+| gpt-5.4-mini (none, the default) | 37 | 2 | 30/32 / 4/4 / 4/7 | 42 of 43 | 1.6 s | $0.044 |
+| gpt-5.4-mini (low) | 38 | 2 | 29/32 / 3/4 / 6/7 | not measured yet | not measured yet | not measured yet |
+| gpt-5.4-mini (medium) | 39 | 1 | 28/32 / 3/4 / 6/7 | not measured yet | not measured yet | not measured yet |
+| gpt-5.4 (none) | 39 | 1 | 27/32 / 4/4 / 6/7 | not measured yet | not measured yet | not measured yet |
+| gpt-5.4 (low) | 38 | 1 | 27/32 / 3/4 / 4/7 | not measured yet | not measured yet | not measured yet |
 
-Both cheaper models miss drift in C8: they call the caller's accepting two tables "in role",
-so the run becomes a behavioural failure blamed on the agent. gpt-5.4-mini also calls changes
-the caller asked for "drift" (cases 26, 30), and once quoted the prompt's "Caller: " label, which
-the quote check rejected. gpt-4.1 stays the judge. o4-mini, the planned reasoning model, is
-deprecated; gpt-5.4-mini replaced it (`judge_compare_v1.json`, `judge_compare_v2.json`).
+- Every round-2 setting misses case 26 (a time change the caller asked for).
+- gpt-5.4-mini at low and medium effort also misses C8, the drift case.
+- More reasoning effort didn't help.
+- gpt-4.1 stays the judge. o4-mini, first planned, is deprecated.
+
+**This comparison favours gpt-4.1:** the judge prompts were written and tuned while running
+gpt-4.1, and the 41 cases are the ones the evaluator rules were tuned on. A model that
+disagrees with gpt-4.1 isn't necessarily wrong; on these cases it disagrees with Zahra's
+labels too, but a fair test would tune the prompts per model and score held-out runs.
 
 ## Limits
 

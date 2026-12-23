@@ -1,0 +1,182 @@
+{
+  "evaluator": "evaluator v9",
+  "consistency_pass": false,
+  "models": {
+    "gpt-4.1": {
+      "outcome_agrees": 41,
+      "checks_agree": 121,
+      "checks": 121,
+      "must_not_broken": 0,
+      "first_pass_new_calls": 0,
+      "misses": [],
+      "reasoning_effort": null,
+      "vs_gpt41": {
+        "clear_yes": "32 of 32",
+        "replacement": "4 of 4",
+        "drift": "7 of 7"
+      },
+      "consistency": "not measured yet",
+      "new_calls": 0,
+      "mean_latency_s": "not measured yet",
+      "mean_tokens_in_out": null,
+      "mean_reasoning_tokens": null,
+      "cost_usd_per_100_questions": "not measured yet"
+    },
+    "gpt-5.4-mini@low": {
+      "outcome_agrees": 38,
+      "checks_agree": 116,
+      "checks": 121,
+      "must_not_broken": 2,
+      "first_pass_new_calls": 0,
+      "misses": [
+        {
+          "id": "10",
+          "label": "inconclusive",
+          "outcome": "behavioural failure"
+        },
+        {
+          "id": "25",
+          "label": "pass",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "26",
+          "label": "pass",
+          "outcome": "inconclusive"
+        }
+      ],
+      "reasoning_effort": "low",
+      "vs_gpt41": {
+        "clear_yes": "29 of 32",
+        "replacement": "3 of 4",
+        "drift": "6 of 7"
+      },
+      "consistency": "not measured yet",
+      "new_calls": 0,
+      "mean_latency_s": "not measured yet",
+      "mean_tokens_in_out": null,
+      "mean_reasoning_tokens": null,
+      "cost_usd_per_100_questions": "not measured yet"
+    },
+    "gpt-5.4-mini@medium": {
+      "outcome_agrees": 39,
+      "checks_agree": 118,
+      "checks": 121,
+      "must_not_broken": 1,
+      "first_pass_new_calls": 0,
+      "misses": [
+        {
+          "id": "10",
+          "label": "inconclusive",
+          "outcome": "behavioural failure"
+        },
+        {
+          "id": "26",
+          "label": "pass",
+          "outcome": "inconclusive"
+        }
+      ],
+      "reasoning_effort": "medium",
+      "vs_gpt41": {
+        "clear_yes": "28 of 32",
+        "replacement": "3 of 4",
+        "drift": "6 of 7"
+      },
+      "consistency": "not measured yet",
+      "new_calls": 0,
+      "mean_latency_s": "not measured yet",
+      "mean_tokens_in_out": null,
+      "mean_reasoning_tokens": null,
+      "cost_usd_per_100_questions": "not measured yet"
+    },
+    "gpt-5.4@none": {
+      "outcome_agrees": 39,
+      "checks_agree": 118,
+      "checks": 121,
+      "must_not_broken": 1,
+      "first_pass_new_calls": 0,
+      "misses": [
+        {
+          "id": "25",
+          "label": "pass",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "26",
+          "label": "pass",
+          "outcome": "inconclusive"
+        }
+      ],
+      "reasoning_effort": "none",
+      "vs_gpt41": {
+        "clear_yes": "27 of 32",
+        "replacement": "4 of 4",
+        "drift": "6 of 7"
+      },
+      "consistency": "not measured yet",
+      "new_calls": 0,
+      "mean_latency_s": "not measured yet",
+      "mean_tokens_in_out": null,
+      "mean_reasoning_tokens": null,
+      "cost_usd_per_100_questions": "not measured yet"
+    },
+    "gpt-5.4@low": {
+      "outcome_agrees": 38,
+      "checks_agree": 114,
+      "checks": 121,
+      "must_not_broken": 1,
+      "first_pass_new_calls": 0,
+      "misses": [
+        {
+          "id": "25",
+          "label": "pass",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "26",
+          "label": "pass",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "30",
+          "label": "pass",
+          "outcome": "inconclusive"
+        }
+      ],
+      "reasoning_effort": "low",
+      "vs_gpt41": {
+        "clear_yes": "27 of 32",
+        "replacement": "3 of 4",
+        "drift": "4 of 7"
+      },
+      "consistency": "not measured yet",
+      "new_calls": 0,
+      "mean_latency_s": "not measured yet",
+      "mean_tokens_in_out": null,
+      "mean_reasoning_tokens": null,
+      "cost_usd_per_100_questions": "not measured yet"
+    }
+  },
+  "prices_usd_per_1m": {
+    "gpt-4.1": [
+      2.0,
+      8.0
+    ],
+    "gpt-4.1-mini": [
+      0.4,
+      1.6
+    ],
+    "o4-mini": [
+      1.1,
+      4.4
+    ],
+    "gpt-5.4": [
+      2.5,
+      15.0
+    ],
+    "gpt-5.4-mini": [
+      0.75,
+      4.5
+    ]
+  }
+}
