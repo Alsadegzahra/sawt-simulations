@@ -68,6 +68,10 @@ Needs all four keys in `.env`. Creates a fresh LiveKit room, runs both agents in
 prints the conversation, stops (end_call / max turns / time limit), deletes the room, and saves
 one run folder `runs/<start-time>_<test-id>_<version>/`.
 
+**Hear a call live:** add `--listen`. The script prints your LiveKit URL and a listen-only
+token, then waits (up to 60 s) until you join before anyone speaks. Open meet.livekit.io,
+choose Custom, paste both, and join with mic and camera off. Runs aren't saved as audio.
+
 ## Turn a conversation into a test (draft → ready)
 
 ```bash

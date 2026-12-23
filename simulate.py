@@ -1,6 +1,9 @@
 """Run one simulation: the digital human calls the agent under test in a fresh LiveKit room.
 
     uv run python simulate.py --test tests/no_confirm_before_booking.json --agent v1
+    uv run python simulate.py --test tests/no_confirm_before_booking.json --agent v1 --listen
+      (--listen: prints a listener token and waits until you join the room, e.g. on
+       meet.livekit.io, before the call starts, so you can hear both voices; D88)
     uv run python simulate.py --test tests/x.json --agent v2 --mode variant --variant var2
 
 Steps (DECISIONS.md D18-D21):
@@ -20,6 +23,7 @@ import hashlib
 import json
 import os
 import shutil
+import time
 from datetime import date
 from pathlib import Path
 
@@ -38,6 +42,32 @@ from recorder import RunRecorder
 
 AGENT_ID = "agent-under-test"
 DH_ID = "digital-human"
+
+
+LISTENER_ID = "listener"
+LISTEN_WAIT_S = 60  # --listen: how long to wait for the listener before starting anyway
+
+
+def listener_token(room: str) -> str:
+    """A token to hear the call: it can join and subscribe, but not publish (so a stray mic
+    can't reach either side)."""
+    return (
+        api.AccessToken(os.environ["LIVEKIT_API_KEY"], os.environ["LIVEKIT_API_SECRET"])
+        .with_identity(LISTENER_ID)
+        .with_grants(api.VideoGrants(room_join=True, room=room, can_publish=False,
+                                     can_publish_data=False, can_subscribe=True))
+        .to_jwt()
+    )
+
+
+async def wait_for_listener(room: rtc.Room, timeout: float = LISTEN_WAIT_S) -> float | None:
+    """Seconds until a participant named "listener" is in `room`, or None after `timeout`."""
+    start = time.monotonic()
+    while time.monotonic() - start < timeout:
+        if LISTENER_ID in room.remote_participants:
+            return round(time.monotonic() - start, 1)
+        await asyncio.sleep(0.25)
+    return None
 
 
 def token(identity: str, room: str) -> str:
@@ -108,7 +138,7 @@ TRIGGER_PAUSE_S = 1.0  # D56: pause between the end of the greeting and the trig
 
 
 async def run_call(recorder: RunRecorder, version: str, make_caller, caller_side: str,
-                   caller_voice: str, stop_rule: dict) -> str:
+                   caller_voice: str, stop_rule: dict, listen: bool = False) -> str:
     """One call in a fresh LiveKit room: the agent under test and a caller agent, both connected
     from this process (D21). `make_caller(log, stop)` builds the caller (the test's digital human,
     or the benchmark's source caller); it must call `stop(reason)` when it hangs up and expose
@@ -134,6 +164,16 @@ async def run_call(recorder: RunRecorder, version: str, make_caller, caller_side
         await lkapi.room.create_room(api.CreateRoomRequest(name=room_name, empty_timeout=60))
         await agent_room.connect(url, token(AGENT_ID, room_name))
         await caller_room.connect(url, token(DH_ID, room_name))
+        if listen:  # D88: let a person join to hear the call, before anyone speaks
+            print(f"[sawt] listen: open https://meet.livekit.io -> Custom, then paste\n"
+                  f"[sawt]   LiveKit URL: {url}\n[sawt]   Token: {listener_token(room_name)}\n"
+                  f"[sawt] waiting up to {LISTEN_WAIT_S} s for \"{LISTENER_ID}\" to join "
+                  "(join with mic and camera off)...", flush=True)
+            waited = await wait_for_listener(agent_room)
+            print(f"[sawt] listener joined after {waited} s; starting the call" if waited is not None
+                  else f"[sawt] no listener after {LISTEN_WAIT_S} s; starting the call anyway",
+                  flush=True)
+            recorder.update_meta(listen=True, listener_joined_after_s=waited)
 
         vad_model = silero.VAD.load()
         agent_log, caller_log = recorder.side("agent"), recorder.side(caller_side)
@@ -224,7 +264,8 @@ def record_in_db(run_dir: Path, verdict: dict) -> None:
 
 
 async def simulate(test_path: Path, version: str, mode: str = "exact",
-                   variant_id: str | None = None, evaluate: bool = True) -> Path:
+                   variant_id: str | None = None, evaluate: bool = True,
+                   listen: bool = False) -> Path:
     test = json.loads(test_path.read_text())
     stop_rule = test["stop_rule"]
     first_line, variant_id = choose_first_line(test, mode, variant_id)
@@ -261,7 +302,8 @@ async def simulate(test_path: Path, version: str, mode: str = "exact",
     reason = await run_call(
         recorder, version,
         make_caller=lambda log, stop: DigitalHuman(test, log, on_end_call=stop, first_line=first_line),
-        caller_side="digital_human", caller_voice=config.DH_TTS_VOICE, stop_rule=stop_rule)
+        caller_side="digital_human", caller_voice=config.DH_TTS_VOICE, stop_rule=stop_rule,
+        listen=listen)
 
     if not evaluate:  # held-out runs (D81): saved only; scored after the human labels them
         recorder.update_meta(evaluation_deferred=True)
@@ -295,9 +337,12 @@ def main() -> None:
     parser.add_argument("--no-evaluate", action="store_true",
                         help="save the run only: no trigger check, evaluation or database "
                              "result (held-out runs, labelled by a human first, D81)")
+    parser.add_argument("--listen", action="store_true",
+                        help="print a listener token and wait (up to 60 s) for a participant "
+                             "named 'listener' to join before the call starts (D88)")
     args = parser.parse_args()
     asyncio.run(simulate(args.test, args.agent, args.mode, args.variant,
-                         evaluate=not args.no_evaluate))
+                         evaluate=not args.no_evaluate, listen=args.listen))
 
 
 if __name__ == "__main__":

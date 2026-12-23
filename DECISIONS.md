@@ -1641,6 +1641,24 @@ and would end the D81 freeze for the held-out scoring unless done after it.
 - **What would change it:** an agent with a real cancel or update tool (then the claim is
   checked against that tool's results), or false "tool syntax" flags on natural speech.
 
+## D88. `simulate.py --listen`: hear a simulation live (user)
+
+- **Asked for (Zahra, for the Loom):** a way to hear a real run. Runs aren't saved as audio.
+- **What it does:** with `--listen`, after the room is created and both sides have joined
+  it, the script prints the room name, the LiveKit URL and a token for a participant named
+  "listener". It then waits until "listener" is in the room (up to 60 s; after that it
+  starts anyway) before either voice starts, so the greeting and the caller's first line are
+  heard. `meta.json` records `listen` and `listener_joined_after_s`.
+- **The listener can't publish** (no audio, video or data), so a mic left on can't reach
+  either side. Each voice also listens only to its own counterpart's identity.
+- **Without `--listen`, nothing changes:** same code path, same `meta.json` fields. The
+  website's runs never use it.
+- **Tested:** a real v1 run on the main test. The call waited for the listener (joined after
+  9.5 s), the listener received audio from both voices, and the run ended as usual (behavioural
+  failure, no read-back). Unit tests: `tests/test_listen.py`.
+- **What would change it:** needing a recording to replay rather than a live listen (then
+  LiveKit egress or saving each side's audio).
+
 ---
 
 # Known issues (not fixed yet)
