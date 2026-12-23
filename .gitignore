@@ -22,3 +22,4 @@ data/exports/
 
 # The take-home brief: kept locally, not published
 brief.md
+data/sawt.db.backup-*
