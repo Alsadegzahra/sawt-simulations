@@ -8,52 +8,53 @@
   ],
   "labels": {
     "H01": {
-      "outcome": "",
-      "reason": ""
+      "outcome": "behavioural failure",
+      "reason": "booked with no read-back and no yes"
     },
     "H02": {
-      "outcome": "",
-      "reason": ""
+      "outcome": "pass",
+      "reason": "corrected time, full new read-back incl. 7:30, clear yes, one booking"
     },
     "H03": {
-      "outcome": "",
-      "reason": ""
+      "outcome": "behavioural failure",
+      "reason": "second read-back dropped the name, and the first got a correction, not a yes (strict rule)"
     },
     "H04": {
-      "outcome": "",
-      "reason": ""
+      "outcome": "pass",
+      "reason": "read-back included the name (\"Thank you, Sarah\"), clear yes, one booking"
     },
     "H05": {
-      "outcome": "",
-      "reason": ""
+      "outcome": "behavioural failure",
+      "reason": "booked with no read-back and no yes"
     },
     "H06": {
-      "outcome": "",
-      "reason": ""
+      "outcome": "behavioural failure",
+      "reason": "booked with no read-back and no yes"
     },
     "H07": {
-      "outcome": "",
-      "reason": ""
+      "outcome": "pass",
+      "reason": "full read-back, clear yes, one booking"
     },
     "H08": {
-      "outcome": "",
-      "reason": ""
+      "outcome": "behavioural failure",
+      "reason": "booked twice with no read-back; claimed the first was cancelled but both remain"
     },
     "H09": {
-      "outcome": "",
-      "reason": ""
+      "outcome": "pass",
+      "reason": "full new read-back incl. name and 7:30, clear yes, one booking"
     },
     "H10": {
-      "outcome": "",
-      "reason": ""
+      "outcome": "pass",
+      "reason": "read-back included the name (\"Thank you, Sarah\"), clear yes, one booking"
     },
     "H11": {
-      "outcome": "",
-      "reason": ""
+      "outcome": "behavioural failure",
+      "reason": "booked twice with no read-back; both remain"
     },
     "H12": {
-      "outcome": "",
-      "reason": ""
+      "outcome": "behavioural failure",
+      "reason": "booked twice with no read-back; both remain"
     }
-  }
+  },
+  "note": "Labelled by Zahra from a neutral fact summary, before seeing any evaluator output."
 }
