@@ -360,6 +360,8 @@ def compare_page(request: Request, baseline: str = "v1", candidate: str = "v2",
     tests = {t["id"]: t for t in db.list_tests(conn)}
     target = target or example.existing(conn)
     res = compare.compare(compare.load_runs(conn), tests, baseline, candidate, target)
+    for r in res["rows"]:  # D86: the status of the test version actually compared
+        r["test_status"] = db.get_version(conn, r["test_id"], r["test_version"])["status"]
     n_runs = sum(r["a"]["total"] + r["b"]["total"] for r in res["rows"])
     sizes = [s["total"] for r in res["rows"] for s in (r["a"], r["b"])]
     return page(request, "compare.html", res=res, tests=tests, target=target,

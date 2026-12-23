@@ -2,8 +2,8 @@
 {% macro xn(s) -%}
 {{ s.x }} of {{ s.n }} <span class="muted">({{ '%.0f' % (s.ci[0] * 100) }}–{{ '%.0f' % (s.ci[1] * 100) }}%)</span>
 {%- endmacro %}
-{% macro word(w) -%}
-<span class="badge w-{{ w | replace(' ', '-') }}">{{ w }}</span>
+{% macro word(w, lean=none) -%}
+<span class="badge w-{{ w | replace(' ', '-') }}{% if lean %} lean-{{ lean }}{% endif %}">{{ w }}{% if lean %} (leans {{ lean }}){% endif %}</span>
 {%- endmacro %}
 {% block body %}
 <h1>Is {{ res.candidate }} better than {{ res.baseline }}?</h1>
@@ -21,7 +21,9 @@
 </div>
 
 <div class="box small">
-  <strong>What this shows:</strong> how {{ res.candidate }} and {{ res.baseline }} did on the same {{ res.rows | length }} test(s), same test versions, trigger, seed data, models and settings ({{ n_runs }} runs). "Improved" or "worse" is said only when the 95% intervals don't overlap.<br>
+  <strong>What this shows:</strong> how {{ res.candidate }} and {{ res.baseline }} did on the same {{ res.rows | length }} test(s), same test versions, trigger, seed data, models and settings ({{ n_runs }} runs). "Improved" or "worse" is said only when the 95% intervals don't overlap; different pass rates with overlapping intervals are "no clear difference".<br>
+  {% set drafts = res.rows | selectattr('test_status', 'equalto', 'draft') | map(attribute='test_id') | unique | sort | list %}
+  {% if drafts %}<strong>Includes draft tests:</strong> {{ drafts | length }} of the tests compared {{ 'is a draft' if drafts | length == 1 else 'are drafts' }} (not marked ready): {% for t in drafts %}#{{ t }}{{ ', ' if not loop.last }}{% endfor %}.<br>{% endif %}
   <strong>What it cannot establish:</strong> with {{ runs_range[0] }}{% if runs_range[1] != runs_range[0] %}–{{ runs_range[1] }}{% endif %} run(s) per version per test, small differences can't be told from luck; situations no test covers aren't measured; the calls are English only, between two AI voices over a LiveKit room, with no real callers and no phone audio.
 </div>
 
@@ -34,13 +36,13 @@
 <tr><th>Test</th><th>{{ res.baseline }} passed</th><th>{{ res.candidate }} passed</th><th>pass^{{ PASS_K }}</th><th>Result</th><th>Comparable?</th></tr>
 {% for r in res.rows %}
 <tr>
-  <td><a href="/tests/{{ r.test_id }}">#{{ r.test_id }}</a> {{ r.test.slug }} <span class="muted">test version {{ r.test_version }}, {{ r.mode }}{% if r.variant %} {{ r.variant }}{% endif %}</span>{% if r.test_id == target %} <strong>(target)</strong>{% endif %}</td>
+  <td><a href="/tests/{{ r.test_id }}">#{{ r.test_id }}</a> {{ r.test.slug }} <span class="muted">test version {{ r.test_version }}, {{ r.mode }}{% if r.variant %} {{ r.variant }}{% endif %}</span>{% if r.test_status == 'draft' %} <span class="badge">draft</span>{% endif %}{% if r.test_id == target %} <strong>(target)</strong>{% endif %}</td>
   <td>{{ xn(r.a) }}{% if r.a.inconclusive or r.a.execution %}<div class="muted">+ {{ r.a.inconclusive }} inconclusive, {{ r.a.execution }} execution failure</div>{% endif %}
       <div>{% for x in r.a.runs %}<a href="/runs/{{ x.run_id }}" title="{{ x.outcome }}" class="dot d-{{ x.outcome | replace(' ', '-') }}">●</a>{% endfor %}</div></td>
   <td>{{ xn(r.b) }}{% if r.b.inconclusive or r.b.execution %}<div class="muted">+ {{ r.b.inconclusive }} inconclusive, {{ r.b.execution }} execution failure</div>{% endif %}
       <div>{% for x in r.b.runs %}<a href="/runs/{{ x.run_id }}" title="{{ x.outcome }}" class="dot d-{{ x.outcome | replace(' ', '-') }}">●</a>{% endfor %}</div></td>
   <td>{% for s in (r.a, r.b) %}{{ '%.2f' % s.pass_k if s.pass_k is not none else 'n<' ~ PASS_K }}{{ ' → ' if loop.first }}{% endfor %}</td>
-  <td>{{ word(r.word) }}<div class="muted">{{ r.why }}</div>
+  <td>{{ word(r.word, r.lean) }}<div class="muted">{{ r.why }}</div>
     {% if r.more %}<form method="post" action="/tests/{{ r.test_id }}/run" class="inline">
       <input type="hidden" name="agent" value="{{ res.baseline }}"><input type="hidden" name="agent" value="{{ res.candidate }}">
       <input type="hidden" name="mode" value="{{ r.mode }}"><input type="hidden" name="variant" value="{{ r.variant or '' }}">

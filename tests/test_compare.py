@@ -34,9 +34,19 @@ def test_improved_only_when_intervals_separate_and_regressions_first():
            [run(7, "v2", "pass", i) for i in range(5)] + \
            [run(8, "v1", "pass", 1), run(8, "v2", "behavioural failure", 1)]
     res = C.compare(runs, {}, target=7)
-    assert [r["word"] for r in res["rows"]] == ["looks worse", "improved"]
-    assert res["rows"][0]["more"] == 3
-    assert res["release"]["word"] == "Not decided yet"  # #8 looks worse, not settled
+    assert [r["word"] for r in res["rows"]] == ["no clear difference", "improved"]
+    assert res["rows"][0]["lean"] == "worse" and res["rows"][0]["more"] == 3
+    assert res["release"]["word"] == "Not decided yet"  # #8 leans worse, not settled
+
+
+def test_different_rates_with_overlapping_intervals_are_no_clear_difference():
+    """D86: never "unchanged" when the rates differ; equal rates stay "unchanged"."""
+    runs = [run(7, "v1", "pass", 1), run(7, "v1", "behavioural failure", 2),
+            run(7, "v2", "pass", 3), run(7, "v2", "pass", 4)]
+    row = C.compare(runs, {}, target=7)["rows"][0]
+    assert row["word"] == "no clear difference" and row["lean"] == "better"
+    same = [run(7, "v1", "pass", 1), run(7, "v2", "pass", 2)]
+    assert C.compare(same, {}, target=7)["rows"][0]["word"] == "unchanged"
 
 
 def test_release_needs_no_regression_and_a_target_improvement():

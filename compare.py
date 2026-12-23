@@ -5,9 +5,10 @@ version, the trigger mode/variant, the test file (so the same seed data) and eve
 setting; when a test has several such groups, the newest one is used and the others are
 counted as "left out". Then it compares them:
   - "x of n" passed with a Wilson 95% interval, and pass^k (the chance k runs in a row pass);
-  - improved / worse only when the two intervals don't overlap; otherwise "looks better /
-    looks worse, run N more" (N = the runs per version that would separate the intervals if
-    results continue as observed); unchanged when the rates are equal;
+  - improved / worse only when the two intervals don't overlap; when the rates differ but
+    the intervals overlap, "no clear difference", with which way it leans and "run N more"
+    (N = the runs per version that would separate the intervals if results continue as
+    observed) (D86); unchanged when the rates are equal;
   - a comparability checklist: test version, evaluator version, mode/variant, models and
     settings (everything but the prompt, which is what is being compared);
   - the inconclusive rate per version, flagged when it differs;
@@ -120,15 +121,21 @@ def verdict(a: dict, b: dict, checks: list[dict]) -> dict:
     if pa == pb:
         return {"word": "unchanged", "why": "the same pass rate on both", "more": None}
     more = runs_more(a["x"], a["n"], b["x"], b["n"])
-    word = "looks better" if pb > pa else "looks worse"
-    why = "the 95% intervals overlap; " + (
-        f"run {more} more per version to tell, if results continue like this" if more
-        else f"the difference is too small to settle within {MAX_MORE} more runs")
-    return {"word": word, "why": why, "more": more}
+    lean = "better" if pb > pa else "worse"
+    why = (f"the 95% intervals overlap; the candidate's pass rate is "
+           f"{'higher' if lean == 'better' else 'lower'}, but that may be luck; " + (
+               f"run {more} more per version to tell, if results continue like this" if more
+               else f"the difference is too small to settle within {MAX_MORE} more runs"))
+    return {"word": "no clear difference", "lean": lean, "why": why, "more": more}
 
 
-ORDER = {"worse": 0, "looks worse": 1, "not directly comparable": 2, "unclear": 3,
-         "looks better": 4, "unchanged": 5, "improved": 6}
+ORDER = {"worse": 0, "leans worse": 1, "not directly comparable": 2, "unclear": 3,
+         "leans better": 4, "unchanged": 5, "improved": 6}
+
+
+def rank(row: dict) -> int:
+    """Sort order: a "no clear difference" that leans worse comes right after "worse"."""
+    return ORDER[f"leans {row['lean']}" if row.get("lean") else row["word"]]
 
 
 def compare(runs: list[dict], tests: dict[int, dict], baseline: str = "v1",
@@ -159,7 +166,7 @@ def compare(runs: list[dict], tests: dict[int, dict], baseline: str = "v1",
         rows.append({"test_id": test_id, "test": tests.get(test_id, {}), "test_version": key[3],
                      "mode": mode, "variant": variant, "a": a, "b": b, "checks": checks,
                      "left_out": left_out, **verdict(a, b, checks)})
-    rows.sort(key=lambda r: (ORDER[r["word"]], r["test_id"]))
+    rows.sort(key=lambda r: (rank(r), r["test_id"]))
     inc = {}
     for name in (baseline, candidate):
         rs = [r for row in rows for r in row["a" if name == baseline else "b"]["runs"]]
@@ -183,14 +190,15 @@ def release(rows: list[dict], target: int | None, inc_ok: bool, baseline: str,
     rate not higher."""
     reasons, pending = [], []
     worse = [r for r in rows if r["word"] == "worse"]
-    looks_worse = [r for r in rows if r["word"] == "looks worse"]
+    looks_worse = [r for r in rows if r.get("lean") == "worse"]
     tgt = next((r for r in rows if r["test_id"] == target and r["mode"] == "exact"), None) or \
         next((r for r in rows if r["test_id"] == target), None)
     if worse:
         reasons.append(f"regression on {len(worse)} test(s): " +
                        ", ".join(f"#{r['test_id']}" for r in worse))
     if looks_worse:
-        pending.append(f"{len(looks_worse)} test(s) look worse but aren't settled: " +
+        pending.append(f"{len(looks_worse)} test(s) show no clear difference but a lower "
+                       "pass rate, not settled: " +
                        ", ".join(f"#{r['test_id']}" for r in looks_worse))
     if tgt is None:
         pending.append("the target test has no comparable runs on both versions")

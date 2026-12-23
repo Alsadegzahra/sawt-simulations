@@ -29,7 +29,7 @@ flowchart TD
 | 3. Test review | 1 | the draft | a ready test version | D33, D46: every edit is a new version; only "Mark ready" makes it runnable |
 | 4. Simulation | 1 | a ready test + agent v1 or v2 | a run record (`runs/<id>/`) | D2, D34: cascaded voice on both sides; the trigger is fixed, the rest varies |
 | 5. Evaluator | 2 | the run record | one outcome, every check with evidence | D66: violation wins; a check that can't decide is "?", never a pass |
-| 6. Results and dashboards | 2 | the results | the version verdict, runs flagged for a human look; reviewer verdicts recorded | D68: "improved" only when the Wilson intervals separate; D85: reviews kept beside the result |
+| 6. Results and dashboards | 2 | the results | the version verdict, runs flagged for a human look; reviewer verdicts recorded | D68: "improved" only when the Wilson intervals separate, else "no clear difference" (D86); D85: reviews kept beside the result |
 
 ## Setup
 

@@ -1551,6 +1551,39 @@ and would end the D81 freeze for the held-out scoring unless done after it.
 - **Decision unchanged:** gpt-4.1 stays the judge. The held-out set is too small and has
   too few judge-decided outcomes to overturn the 41-case comparison.
 
+## D86. Assumptions review: 56 accepted (two with additions), one changed (user)
+
+- **What was reviewed:** the 57 choices marked "assumed, for Zahra to review", listed in
+  `docs/assumptions_to_review.md`. Each row is now marked.
+- **Accepted as they are:** all except #35, #40 and #53.
+- **#35 changed: "no clear difference".**
+  - Before: different pass rates with overlapping Wilson intervals were labelled "looks
+    better" or "looks worse", with "run N more". "Unchanged" was used only when the rates
+    were exactly equal, so this case was never called "unchanged". But "looks better"
+    still read as a result.
+  - Options: (a) keep "looks better / worse"; (b) "no clear difference", keeping which way
+    it leans and the "run N more" hint; (c) "no clear difference" with no lean shown.
+  - Choice (Zahra): the verdict must say "no clear difference". Assumed, for Zahra to
+    review: (b). The lean stays because the release rule needs it: a test that leans worse
+    still keeps the verdict at "Not decided yet". The page shows "no clear difference
+    (leans better / worse)" in amber when it leans worse and grey otherwise. Equal rates
+    stay "unchanged" (as accepted).
+  - Code: `compare.verdict` returns `word: "no clear difference"` plus `lean`; sorting and
+    the release rule use the lean. Test: `tests/test_compare.py`.
+- **#40 accepted, with a notice.**
+  - The comparison still includes draft tests.
+  - The page now says "Includes draft tests: n of the tests compared are drafts (not marked
+    ready): #…" and marks each one "draft". The status is that of the test version actually
+    compared. Test: `tests/test_compare_page.py`.
+- **#53 accepted; already labelled.** The cost per call is called an estimate everywhere it
+  is shown: D83's table ("estimated cost per call", "an estimate scaled from call length"),
+  `fix_cost_v1.json` (`est_usd_per_call`), the `fix_cost.py` docstring, and /health ("Cost
+  per run (estimate)"). The README doesn't show a money figure. No change was needed.
+- **Not affected:** the evaluator (still frozen v9), the results and the benchmarks. The
+  comparison's words are worked out when the page loads, so no stored result changes.
+- **What would change it:** wanting the comparison to be stricter than the release rule
+  (then (c), with the lean dropped), or a reviewer misreading the lean as a result.
+
 ---
 
 # Known issues (not fixed yet)
