@@ -8,19 +8,26 @@ calls `create_booking`.
 
 ```mermaid
 flowchart TD
-    A["1. Failed conversation<br/><i>saved run or pasted transcript</i>"]
-    B["2. Converter — Task 1<br/>In: conversation → Out: draft test<br/><i>Code extracts facts; gpt-4.1 drafts fuzzy fields and trigger variants; code verifies quotes</i>"]
-    C["3. Test review — Task 1<br/>In: draft → Out: ready test (versioned, append-only)<br/><i>Reviewer confirms every field, picks the policy, approves variants; Mark ready</i>"]
-    D["4. Simulation<br/>In: ready test + agent v1/v2 → Out: run record<br/><i>LiveKit, both sides cascaded STT → gpt-4.1 → TTS; trigger line exact or an approved variant</i>"]
-    E["5. Evaluator — Task 2<br/>In: run record → Out: 1 of 4 outcomes + evidence<br/><i>Code checks; gpt-4.1 judge for 3 narrow questions; no silent pass</i>"]
-    F["6. Results and dashboards — Task 2<br/>In: results → Out: v1 vs v2 verdict, runs flagged for a human look; reviewer verdicts recorded<br/><i>result page, /compare with Wilson intervals, /quality, /health</i>"]
-    G[["Benchmarks<br/>Task 1: facts 50/50, goal 9/10, situation 8/10<br/>Task 2: 41/41 labelled cases (not held out), 12/12 held-out runs (pass + behavioural failure only), judge models compared (all 12/12 held out)"]]
+    A["1. Failed conversation<br/>saved run or transcript"]
+    B["2. Converter (Task 1)<br/>conversation → draft test"]
+    C["3. Test review (Task 1)<br/>draft → ready test"]
+    D["4. Simulation<br/>ready test + agent → run"]
+    E["5. Evaluator (Task 2)<br/>run → outcome + evidence"]
+    F["6. Results (Task 2)<br/>v1 vs v2 verdict"]
+    G(["Benchmarks"])
 
     A --> B --> C --> D --> E --> F
-    G -. checks .-> B
-    G -. checks .-> E
-    G -. checks .-> F
+    G -.-> B
+    G -.-> E
 ```
+
+| Benchmark | What it checks | Result |
+|---|---|---|
+| Task 1: facts | the converter's exact facts (name, size, date, time, phone) | 50 of 50 |
+| Task 1: goal and situation | the converter's goal and "what went wrong", against a human sheet | goal 9 of 10, situation 8 of 10 |
+| Task 2: labelled cases | the evaluator's outcome on 41 designed cases (not held out) | 41 of 41 |
+| Task 2: held-out runs | the evaluator on 12 fresh runs labelled blind (passes and behavioural failures only) | 12 of 12 |
+| Task 2: judge models | other judge models on the same cases | gpt-4.1 best (41 of 41); all 12 of 12 held out |
 
 | Step | Task | Input | Output | Key decision |
 |---|---|---|---|---|
