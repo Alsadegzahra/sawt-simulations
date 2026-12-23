@@ -23,14 +23,18 @@
   <form class="inline" method="post" action="/example"><button>Load the example</button></form>
 </div>
 {% else %}
-<p><a href="/new"><button>New test from a conversation</button></a>
-<form class="inline" method="post" action="/example"><button>Load the example</button></form></p>
+<div style="margin-bottom:12px"><a href="/new"><button>New test from a conversation</button></a>
+<form class="inline" method="post" action="/example"><button>Load the example</button></form></div>
 <table>
 <tr><th>Test</th><th>Status</th><th>Source</th><th>Latest result and history (this test version)</th></tr>
 {% for r in rows %}{% set h = r.history %}
 <tr>
-  <td><a href="/tests/{{ r.test.id }}">#{{ r.test.id }} {{ r.test.slug }}</a><br>
-      <span class="muted small">version {{ r.version.version }}</span></td>
+  {# Readable name: a hand-given slug as words, else the test's goal (shortened). #}
+  {% set goal = (r.version.fields.goal.value if r.version.fields.goal and r.version.fields.goal.value else '') | replace(' at Najd Terrace', '') %}
+  {% set title = (r.test.slug | replace('_', ' ') | capitalize) if not r.test.slug.startswith('from_') else (goal | truncate(90, false, '…', 0) or r.test.slug) %}
+  <td><a href="/tests/{{ r.test.id }}" class="tname">{{ title }}</a>
+      {% if not r.test.slug.startswith('from_') and goal %}<div class="small muted">{{ goal | truncate(90, false, '…', 0) }}</div>{% endif %}
+      <div class="tid">#{{ r.test.id }} · {{ r.test.slug }} · version {{ r.version.version }}</div></td>
   <td><span class="badge {{ r.version.status }}">{{ r.version.status }}</span></td>
   <td class="small">{{ r.test.source_kind | replace('_', ' ') }}{% if r.test.source_run_id %}<br><span class="muted">{{ r.test.source_run_id }}</span>{% endif %}</td>
   <td>

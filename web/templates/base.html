@@ -92,7 +92,7 @@
   .how span { font-size: 12px; color: var(--mut); }
   .how a:not(:last-child)::after { content: "→"; position: absolute; right: -11px; top: 50%; transform: translate(50%, -50%); color: var(--mut); font-size: 13px; }
   .how-note { font-size: 12px; color: var(--mut); margin: -14px 0 18px; }
-  .tname { font-weight: 600; } .tid { font-size: 12px; color: #8a90a2; word-break: break-all; }
+  .tname { font-weight: 600; text-decoration: none; } .tname:hover { text-decoration: underline; } .tid { font-size: 12px; color: #8a90a2; word-break: break-all; }
   @media (max-width: 900px) { .how { grid-template-columns: repeat(3, minmax(0, 1fr)); } .how a::after { display: none; } .cards { grid-template-columns: repeat(2, 1fr); } }
 </style>
 </head>
