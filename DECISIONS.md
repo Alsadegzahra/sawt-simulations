@@ -1404,6 +1404,40 @@ copies did), so the Task 1 numbers stand.
 - **Next, with credits:** re-run only the consistency pass for the four new settings (the
   first pass comes from saved answers) and fill in the missing columns.
 
+## D85. Reviewer verdicts on results, append-only (user)
+
+- **Why:** the product pointed a human at uncertain runs ("needs a human look"), but had no
+  way to record what the human decided (`BRIEF_CHECK.md` T2-3 was partial).
+- **Choice (Zahra):** a minimal verdict on the result page: "Agree", or "Override to
+  <outcome>", with a required one-line reason, the reviewer's name and the time. Stored
+  append-only and never changing the evaluator's result. Shown on the result page. One card
+  on `/quality`: "Reviewed results overridden", x of n reviewed results.
+- **Built:**
+  - a `reviews` table: append-only, with database triggers blocking update and delete;
+    database checks for a non-empty reason and name, and that "agree" keeps the evaluator's
+    outcome while an override changes it;
+  - `db.add_review`;
+  - `POST /runs/<id>/review`;
+  - on the result page, the current verdict, a form, and earlier reviews folded;
+  - the card in `dashboards.py`;
+  - 7 tests in `tests/test_reviews.py`.
+- **Assumed, for Zahra to review:**
+  1. A review belongs to one evaluator result (run + evaluator version). When a newer
+     evaluator re-scores the run, the old review stays (listed as earlier) but doesn't count
+     for the new result.
+  2. The newest review of a result is the current one; reviewing again adds a row.
+  3. The reviewer's name is typed in (no login), and the reason is collapsed to one line
+     (300 characters at most).
+  4. The card counts per agent version, like the other cards, and links to the runs behind
+     it. It is a 5th card, beyond D70's "up to 4 cards", because Zahra asked for it.
+  5. An override doesn't change any other number on the dashboards or the comparison; they
+     still count the evaluator's outcome. The card shows how often the evaluator was
+     overridden.
+  6. Runs that aren't in the database (benchmark runs) can be reviewed too; their result
+     comes from the saved evaluation file.
+- **What would change it:** overrides being frequent enough that the dashboards should
+  count the reviewer's outcome instead (then a "reviewed outcome" view, with both kept).
+
 ---
 
 # Known issues (not fixed yet)

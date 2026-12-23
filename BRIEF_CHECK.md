@@ -62,7 +62,7 @@ Last checked: 2026-12-22 (after evaluator v9, judge v2 and the evidence-run comm
 |---|---|---|---|---|---|
 | T2-1 | Define how each conversation is evaluated | `evaluator.py` v9: run health, trigger, on script, in role, read-back and clear yes per attempt, claims, booking matches, goal, replacement | D59, D66, D75, D78 | `evaluation_v9.json` per run | done |
 | T2-2 | The expected behaviour and evaluation criteria can be inspected before a run | criteria table on the Review and Run pages | D65 | — | done |
-| T2-3 | A chosen mix of deterministic checks, model-assisted judgments and human review | code checks; AI judge for 3 narrow questions (clear yes, replacement, drift); "needs a human look" when the keys disagree or the judge is unsure | D59, D67 | Task 2 benchmark cases 15, 22, 23 | **partial**: the product points a human at uncertain runs, but a human's verdict can't be recorded in it |
+| T2-3 | A chosen mix of deterministic checks, model-assisted judgments and human review | code checks; AI judge for 3 narrow questions (clear yes, replacement, drift); "needs a human look" when the keys disagree or the judge is unsure; reviewer verdicts on the result page | D59, D67, D85 | Task 2 benchmark cases 15, 22, 23; `tests/test_reviews.py` | done: "needs a human look" on uncertain runs; a reviewer verdict (agree / override, with a reason, name and time) is stored append-only beside the result (D85) |
 | T2-4 | Explain pass / behavioural failure / execution failure / inconclusive | evaluator PRIORITY text, README Task 2, "?" help | D66 | — | done |
 | T2-5 | Ground conclusions in conversation and tool evidence: why it passed or failed, where the evidence comes from, uncertainty | every check stores reason, evidence, quote, turn, tool call, who decided, and why it's unsure | D59, D72 | result page | done |
 | T2-6 | A completed session is not automatically a success | the outcome comes from the evidence, not the end reason | D20, D53 | v1 runs that ended "end_call: booked" are behavioural failures | done |
@@ -89,4 +89,5 @@ Last checked: 2026-12-22 (after evaluator v9, judge v2 and the evidence-run comm
 - **Task 2 rows updated** to what's built: T2-1 to T2-13 and T2-B1 (the results view,
   dashboards, comparison and Task 2 benchmark were missing before).
 - **Now done:** G1, G2, G4, S4 (the example run is committed, D80), S5, T1-B3.
-- **Still partial:** G3, G5, S6, T1-2, T1-3, T1-13, T1-B4, T2-3, T2-11, T2-B1.
+- **Still partial:** G3, G5, S6, T1-2, T1-3, T1-13, T1-B4, T2-11, T2-B1.
+- **Now done (D85):** T2-3, reviewer verdicts are recorded.

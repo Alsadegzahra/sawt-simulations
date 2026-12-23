@@ -244,31 +244,58 @@ def batch_status(request: Request, batch_id: str):
     return resp
 
 
+def _current_result(run_id: str) -> dict | None:
+    """The result the result page shows in full: the newest one with checks (DB, else file)."""
+    run_dir = config.RUNS_DIR / run_id
+    results = [dict(r) for r in db.connect().execute(
+        "SELECT * FROM results WHERE run_id = ? ORDER BY id", (run_id,)).fetchall()]
+    for r in results:
+        r["flags"] = json.loads(r.pop("flags_json"))
+        r["evidence"] = json.loads(r.pop("evidence_json"))
+    if not results:
+        saved = sorted(run_dir.glob("evaluation_v*.json"), key=lambda p: int(p.stem.rsplit("v", 1)[1]))
+        if saved:
+            r = json.loads(saved[-1].read_text())
+            results = [dict(r, evaluator_version=r["evaluator"])]
+    return results, next((r for r in reversed(results) if r["evidence"].get("checks")), None)
+
+
+@app.post("/runs/{run_id}/review")
+def add_review(run_id: str, choice: str = Form(...), reason: str = Form(""),
+               reviewer: str = Form("")):
+    """A reviewer's verdict on the result shown (D85): agree, or override to another outcome,
+    with a one-line reason. Stored beside the evaluator's result, never instead of it."""
+    if "/" in run_id or ".." in run_id or not (config.RUNS_DIR / run_id / "meta.json").exists():
+        return Response("no such run", status_code=404)
+    _, current = _current_result(run_id)
+    if not current:
+        return back(f"/runs/{run_id}", "this run has no evaluator result to review")
+    try:
+        db.add_review(db.connect(), run_id, current["evaluator_version"], current["outcome"],
+                      choice, reason, reviewer)
+    except ValueError as e:
+        return back(f"/runs/{run_id}", str(e))
+    return back(f"/runs/{run_id}#review")
+
+
 @app.get("/runs/{run_id}", response_class=HTMLResponse)
-def run_detail(request: Request, run_id: str):
+def run_detail(request: Request, run_id: str, error: str | None = None):
     """T2c result page (D65): main outcome, every problem, the checklist, the evidence timeline."""
     run_dir = config.RUNS_DIR / run_id
     if "/" in run_id or ".." in run_id or not (run_dir / "meta.json").exists():
         return Response("no such run", status_code=404)
     meta = json.loads((run_dir / "meta.json").read_text())
     events = [json.loads(l) for l in (run_dir / "events.jsonl").read_text().splitlines()]
-    conn = db.connect()
-    results = [dict(r) for r in conn.execute(
-        "SELECT * FROM results WHERE run_id = ? ORDER BY id", (run_id,)).fetchall()]
-    for r in results:
-        r["flags"] = json.loads(r.pop("flags_json"))
-        r["evidence"] = json.loads(r.pop("evidence_json"))
-    if not results:  # not in the database: show the newest saved result file
-        saved = sorted(run_dir.glob("evaluation_v*.json"), key=lambda p: int(p.stem.rsplit("v", 1)[1]))
-        if saved:
-            r = json.loads(saved[-1].read_text())
-            results = [dict(r, evaluator_version=r["evaluator"])]
-    current = next((r for r in reversed(results) if r["evidence"].get("checks")), None)
+    results, current = _current_result(run_id)  # not in the database: the newest result file
     older = [r for r in results if r is not current]
     checks = current["evidence"]["checks"] if current else []
     timeline = _timeline(events, checks)
+    reviews = db.reviews_for_run(db.connect(), run_id)
+    mine = [r for r in reviews if current and r["evaluator_version"] == current["evaluator_version"]]
     return page(request, "run_detail.html", run_id=run_id, meta=meta, current=current,
-                older=older, checks=checks, timeline=timeline, nav="tests")
+                older=older, checks=checks, timeline=timeline, nav="tests", error=error,
+                review=mine[-1] if mine else None, earlier_reviews=[r for r in reviews if r is not (mine[-1] if mine else None)],
+                OUTCOMES=db.OUTCOMES)
 
 
 def _alnum(text: str) -> str:

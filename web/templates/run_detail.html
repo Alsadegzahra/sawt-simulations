@@ -12,6 +12,25 @@
   {% if checks | selectattr('why_unsure', 'in', ['judge unsure', 'code and AI disagree']) | list %}<p class="small warn">Needs a human look: the code and the AI judge didn't agree, or the judge was unsure.</p>{% endif %}
 </div>
 {% endif %}
+{% if current %}
+<div class="box small" id="review">
+  <strong>Reviewer verdict</strong>
+  {% if review %}
+  <p>{% if review.verdict == 'agree' %}Agreed with the evaluator ({{ review.outcome }}){% else %}<span class="warn">Overridden to <strong>{{ review.outcome }}</strong></span> (the evaluator said {{ review.evaluator_outcome }}){% endif %}: {{ review.reason }} <span class="muted">· {{ review.reviewer }}, {{ review.created_at[:16] | replace('T', ' ') }} · on {{ review.evaluator_version }}</span></p>
+  {% else %}<p class="muted">Not reviewed yet. The evaluator's result stands; a review is kept beside it and never changes it.</p>{% endif %}
+  {% if error %}<p class="warn">{{ error }}</p>{% endif %}
+  <form method="post" action="/runs/{{ run_id }}/review">
+    <label><input type="radio" name="choice" value="agree" checked> Agree</label>
+    {% for o in OUTCOMES if o != current.outcome %}<label><input type="radio" name="choice" value="{{ o }}"> Override to {{ o }}</label> {% endfor %}
+    <div><input name="reason" required placeholder="One-line reason (required)" size="70" maxlength="300">
+    <input name="reviewer" required placeholder="Your name" size="16" maxlength="60">
+    <button>Save verdict</button></div>
+  </form>
+  {% if earlier_reviews %}<details><summary>Earlier reviews ({{ earlier_reviews | length }}, kept)</summary>
+  {% for r in earlier_reviews %}<p>{{ r.verdict }}{% if r.verdict == 'override' %} to {{ r.outcome }}{% endif %} on {{ r.evaluator_version }} ({{ r.evaluator_outcome }}): {{ r.reason }} <span class="muted">· {{ r.reviewer }}, {{ r.created_at[:16] | replace('T', ' ') }}</span></p>{% endfor %}
+  </details>{% endif %}
+</div>
+{% endif %}
 <div class="box small">
   agent <strong>{{ meta.agent.version if meta.agent else '' }}</strong> ·
   test {{ meta.test_id }} version {{ meta.test_version }}{% if meta.db_test_id %} (<a href="/tests/{{ meta.db_test_id }}">#{{ meta.db_test_id }}</a>){% endif %} ·

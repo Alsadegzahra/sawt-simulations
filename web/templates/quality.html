@@ -10,13 +10,13 @@
 </div>
 
 <div class="cards">
-{% for key, title in [('policy', 'Policy followed'), ('goal', 'Goal met'), ('inconclusive', 'Inconclusive'), ('all_passed', 'Tests passed in every run')] %}
+{% for key, title in [('policy', 'Policy followed'), ('goal', 'Goal met'), ('inconclusive', 'Inconclusive'), ('all_passed', 'Tests passed in every run'), ('overridden', 'Reviewed results overridden')] %}
 <div class="card"><div class="small muted">{{ title }}</div>
   {% for v in q.versions %}{% set n = q.cards[v][key] %}
   <div class="big">{{ v }} {% if key == 'all_passed' %}<a href="/numbers/{{ n.key | urlencode }}{{ qs }}">{{ n.tests }} of {{ n.n }}</a>{% else %}{{ xn(n, qs, true) }}{% endif %}</div>{% endfor %}
 </div>{% endfor %}
 </div>
-<p class="small muted">Policy followed: of runs with a booking attempt whose read-back and yes checks decided. Goal met: of runs where the goal check decided. Inconclusive: of all runs. Tests passed in every run: tests, not runs.</p>
+<p class="small muted">Policy followed: of runs with a booking attempt whose read-back and yes checks decided. Goal met: of runs where the goal check decided. Inconclusive: of all runs. Tests passed in every run: tests, not runs. Reviewed results overridden: of results a reviewer gave a verdict on, how many they overrode (D85).</p>
 
 <h2>1. Per test: {{ q.compare.candidate }} against {{ q.compare.baseline }} (regressions first)</h2>
 <table class="small"><tr><th>Test</th><th>{{ q.compare.baseline }}</th><th>{{ q.compare.candidate }}</th><th>Result</th></tr>

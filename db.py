@@ -160,3 +160,42 @@ def list_tests(conn) -> list[dict]:
                         "FROM tests t JOIN source_conversations s "
                         "ON s.id = t.source_conversation_id ORDER BY t.id").fetchall()
     return [dict(r) for r in rows]
+
+
+# --- Reviewer verdicts (D85) -------------------------------------------------------
+
+OUTCOMES = ("pass", "behavioural failure", "execution failure", "inconclusive")
+
+
+def add_review(conn, run_id: str, evaluator_version: str, evaluator_outcome: str,
+               choice: str, reason: str, reviewer: str) -> None:
+    """choice: "agree", or the outcome the reviewer overrides to. reason: one line."""
+    reason = " ".join((reason or "").split())
+    reviewer = " ".join((reviewer or "").split())
+    if not reason or not reviewer:
+        raise ValueError("a reason and the reviewer's name are both required")
+    if choice == "agree":
+        verdict, outcome = "agree", evaluator_outcome
+    elif choice in OUTCOMES and choice != evaluator_outcome:
+        verdict, outcome = "override", choice
+    else:
+        raise ValueError(f"choose 'agree' or an outcome other than {evaluator_outcome!r}")
+    conn.execute(
+        "INSERT INTO reviews (run_id, evaluator_version, evaluator_outcome, verdict, outcome, "
+        "reason, reviewer, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        (run_id, evaluator_version, evaluator_outcome, verdict, outcome, reason, reviewer, _now()))
+    conn.commit()
+
+
+def reviews_for_run(conn, run_id: str) -> list[dict]:
+    """Every review of a run, oldest first."""
+    return [dict(r) for r in conn.execute(
+        "SELECT * FROM reviews WHERE run_id = ? ORDER BY id", (run_id,)).fetchall()]
+
+
+def latest_reviews(conn) -> dict[tuple[str, str], dict]:
+    """The newest review of each (run, evaluator version)."""
+    out = {}
+    for r in conn.execute("SELECT * FROM reviews ORDER BY id").fetchall():
+        out[(r["run_id"], r["evaluator_version"])] = dict(r)
+    return out

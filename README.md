@@ -13,7 +13,7 @@ flowchart TD
     C["3. Test review — Task 1<br/>In: draft → Out: ready test (versioned, append-only)<br/><i>Reviewer confirms every field, picks the policy, approves variants; Mark ready</i>"]
     D["4. Simulation<br/>In: ready test + agent v1/v2 → Out: run record<br/><i>LiveKit, both sides cascaded STT → gpt-4.1 → TTS; trigger line exact or an approved variant</i>"]
     E["5. Evaluator — Task 2<br/>In: run record → Out: 1 of 4 outcomes + evidence<br/><i>Code checks; gpt-4.1 judge for 3 narrow questions; no silent pass</i>"]
-    F["6. Results and dashboards — Task 2<br/>In: results → Out: v1 vs v2 verdict, runs flagged for a human look<br/><i>result page, /compare with Wilson intervals, /quality, /health</i>"]
+    F["6. Results and dashboards — Task 2<br/>In: results → Out: v1 vs v2 verdict, runs flagged for a human look; reviewer verdicts recorded<br/><i>result page, /compare with Wilson intervals, /quality, /health</i>"]
     G[["Benchmarks<br/>Task 1: facts 50/50, goal 9/10, situation 8/10<br/>Task 2: 41/41 labelled cases (not held out), judge models compared, 12 held-out runs (labelling pending)"]]
 
     A --> B --> C --> D --> E --> F
@@ -29,7 +29,7 @@ flowchart TD
 | 3. Test review | 1 | the draft | a ready test version | D33, D46: every edit is a new version; only "Mark ready" makes it runnable |
 | 4. Simulation | 1 | a ready test + agent v1 or v2 | a run record (`runs/<id>/`) | D2, D34: cascaded voice on both sides; the trigger is fixed, the rest varies |
 | 5. Evaluator | 2 | the run record | one outcome, every check with evidence | D66: violation wins; a check that can't decide is "?", never a pass |
-| 6. Results and dashboards | 2 | the results | the version verdict, problems to look at | D68: "improved" only when the Wilson intervals separate |
+| 6. Results and dashboards | 2 | the results | the version verdict, runs flagged for a human look; reviewer verdicts recorded | D68: "improved" only when the Wilson intervals separate; D85: reviews kept beside the result |
 
 ## Setup
 
@@ -255,7 +255,8 @@ uv run uvicorn web.app:app --port 8000      # then open http://127.0.0.1:8000
   and "Mark ready".
 - **Run:** pick agent versions, exact line or a variant, and repeats; watch the calls live.
   Each run links to its result page.
-- **Result page** (`/runs/<id>`): the outcome and why, every check with its evidence and who
+- **Result page** (`/runs/<id>`): the outcome and why, a reviewer verdict ("Agree" or "Override
+  to …" with a one-line reason, kept beside the result, D85), every check with its evidence and who
   decided it, and the transcript and tool-call timeline with the turns the checks used
   highlighted and linked to their checks.
 - **Compare** (`/compare`): two agent versions test by test, with Wilson 95% intervals,

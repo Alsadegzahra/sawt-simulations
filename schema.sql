@@ -82,3 +82,25 @@ CREATE TRIGGER IF NOT EXISTS no_update_results BEFORE UPDATE ON results
 BEGIN SELECT RAISE(ABORT, 'results is append-only'); END;
 CREATE TRIGGER IF NOT EXISTS no_delete_results BEFORE DELETE ON results
 BEGIN SELECT RAISE(ABORT, 'results is append-only'); END;
+
+-- Reviewer verdicts on results (D85). Append-only: a new review never changes the
+-- evaluator's result or an earlier review; the newest review of a result is the current one.
+CREATE TABLE IF NOT EXISTS reviews (
+    id                 INTEGER PRIMARY KEY,
+    run_id             TEXT NOT NULL,       -- the runs/<run_id>/ folder
+    evaluator_version  TEXT NOT NULL,       -- the result reviewed (e.g. "evaluator v9")
+    evaluator_outcome  TEXT NOT NULL,       -- what the evaluator said, kept beside the verdict
+    verdict            TEXT NOT NULL CHECK (verdict IN ('agree', 'override')),
+    outcome            TEXT NOT NULL CHECK (outcome IN
+                         ('pass', 'behavioural failure', 'execution failure', 'inconclusive')),
+    reason             TEXT NOT NULL CHECK (length(trim(reason)) > 0),
+    reviewer           TEXT NOT NULL CHECK (length(trim(reviewer)) > 0),
+    created_at         TEXT NOT NULL,
+    CHECK ((verdict = 'agree' AND outcome = evaluator_outcome)
+        OR (verdict = 'override' AND outcome <> evaluator_outcome))
+);
+
+CREATE TRIGGER IF NOT EXISTS no_update_reviews BEFORE UPDATE ON reviews
+BEGIN SELECT RAISE(ABORT, 'reviews is append-only: add a new review instead'); END;
+CREATE TRIGGER IF NOT EXISTS no_delete_reviews BEFORE DELETE ON reviews
+BEGIN SELECT RAISE(ABORT, 'reviews is append-only'); END;

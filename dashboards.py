@@ -45,6 +45,7 @@ class Board:
     def __init__(self, conn, filters: dict):
         self.filters = {k: v for k, v in filters.items() if k in FILTERS and v not in (None, "")}
         self.all = load(conn)
+        self.reviews = db.latest_reviews(conn)  # (run, evaluator version) -> newest review (D85)
         self.runs = [r for r in self.all if self._keep(r)]
         self.by_id = {r["run_id"]: r for r in self.runs}
         self.nums: dict[str, Num] = {}
@@ -205,6 +206,8 @@ def quality(b: Board, target: int | None) -> dict:
             "goal": b.num(f"goal_met:{v}", goal, lambda r: goal_state(r) == "met"),
             "inconclusive": b.num(f"inconclusive:{v}", rs, lambda r: r["outcome"] == "inconclusive"),
             "all_passed": _tests_all_passed(b, v, by_test),
+            "overridden": b.num(f"reviews_overridden:{v}", reviewed(b, rs),
+                                lambda r: review_of(b, r)["verdict"] == "override"),
         }
     matrix = {}
     for v, rs in per.items():
@@ -242,6 +245,15 @@ def quality(b: Board, target: int | None) -> dict:
     return {"versions": versions, "compare": cmp, "cards": cards, "matrix": matrix,
             "outcomes": outcomes, "fails": fails, "latency": lat,
             "facts": fact_accuracy(b, per), "trust": trust(b)}
+
+
+def review_of(b: Board, r: dict) -> dict | None:
+    """The newest reviewer verdict on the result this run is counted with (D85)."""
+    return b.reviews.get((r["run_id"], r["evaluator_version"]))
+
+
+def reviewed(b: Board, rs: list[dict]) -> list[dict]:
+    return [r for r in rs if review_of(b, r)]
 
 
 def _criteria():
