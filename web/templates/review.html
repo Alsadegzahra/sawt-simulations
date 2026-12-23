@@ -9,11 +9,11 @@
   {% if left %}<ul class="left">{% for item in left %}<li>{{ item }}</li>{% endfor %}</ul>
   {% else %}<p class="ok">All checks pass.</p>{% endif %}
   {% if editable %}
-  <form class="inline" method="post" action="/tests/{{ test.id }}/ready">
-    <button {% if left or v.status == 'ready' %}disabled{% endif %}>Mark ready</button></form>
+  {% if v.status != 'ready' %}<form class="inline" method="post" action="/tests/{{ test.id }}/ready">
+    <button {% if left %}disabled{% endif %}>Mark ready</button></form>{% endif %}
   {% if v.status == 'ready' %}<span class="ok">Ready.</span> <a href="/tests/{{ test.id }}/run"><button>Run this test</button></a>{% endif %}
-  <form class="inline" method="post" action="/tests/{{ test.id }}/confirm">
-    <input type="hidden" name="field" value="__all__"><button>Confirm all remaining fields</button></form>
+  {% if checks.not_yet_confirmed %}<form class="inline" method="post" action="/tests/{{ test.id }}/confirm">
+    <input type="hidden" name="field" value="__all__"><button>Confirm all remaining fields</button></form>{% endif %}
   {% endif %}
 </div>
 
@@ -93,7 +93,7 @@
   <details class="box small"><summary><strong>Version history</strong> ({{ versions | length }})</summary>
   <table class="small">{% for x in versions | reverse %}
     <tr><td><a href="/tests/{{ test.id }}?version={{ x.version }}">v{{ x.version }}</a></td><td>{{ x.status }}</td>
-        <td>{{ x.created_by }}: {{ x.note }}</td><td class="muted">{{ x.created_at[:19] }}</td></tr>{% endfor %}</table></details>
+        <td>{{ x.created_by }}: {{ x.note }}</td><td class="muted">{{ x.created_at[:16] | replace('T', ' ') }} UTC</td></tr>{% endfor %}</table></details>
 </div>
 </div>
 {% endblock %}

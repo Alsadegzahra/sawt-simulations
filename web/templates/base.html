@@ -27,6 +27,7 @@
   h1 { font-size: 28px; margin: 4px 0 16px; } h2 { font-size: 19px; margin: 26px 0 10px; }
   h3 { font-size: 16px; margin: 18px 0 6px; }
   table { border-collapse: collapse; width: 100%; background: var(--panel); border: 1px solid var(--line); }
+  table + .box, table + details.box { margin-top: 16px; }
   th, td { border-bottom: 1px solid #e3e7f7; padding: 8px 10px; text-align: left; vertical-align: top; }
   th { background: #f5f7ff; font-weight: 600; font-size: 13px; color: var(--mut); }
   .muted { color: #6b7180; } .small { font-size: 13px; }
@@ -43,7 +44,7 @@
   .o-execution-failure { background: var(--grey-bg); color: var(--grey); }
   .o-none { background: #fff; color: #6b7180; border: 1px solid #d1d5db; }
   .flaky { background: var(--amb-bg); color: var(--amb); }
-  .draft { background: var(--zone); color: var(--acc); } .ready { background: var(--ok-bg); color: var(--ok); }
+  .draft { background: #fff; color: var(--acc); border: 1px solid var(--line); } .ready { background: var(--ok-bg); color: var(--ok); }
   details.help { display: inline-block; } details.help summary { cursor: pointer; list-style: none;
     display: inline-block; width: 16px; height: 16px; line-height: 16px; text-align: center;
     border-radius: 50%; background: var(--zone); color: var(--acc); font-size: 11px; font-weight: 700; }
@@ -74,7 +75,7 @@
   pre.diff .df-add { background: #e6f4ea; display: inline-block; width: 100%; }
   pre.diff .df-del { background: #fde8e8; display: inline-block; width: 100%; }
   pre.diff .df-head { color: var(--mut); }
-  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 10px 0 4px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 10px 0 4px; }
   .card { background: var(--panel); border: 1px solid var(--line); padding: 12px 14px; }
   .card .big { font-family: "Space Grotesk", system-ui, sans-serif; font-size: 22px; font-weight: 600; color: var(--acc); margin-top: 2px; }
   .bad-num, .bad-num a { color: var(--bad); font-weight: 600; }

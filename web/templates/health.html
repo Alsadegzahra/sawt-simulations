@@ -6,7 +6,7 @@
 {% set bad = c.execution.x or c.evaluator.x %}
 <div class="box banner {{ 'bad' if c.execution.x else 'warnbox' if c.not_exercised.x or c.evaluator.x or c.stt.x else '' }}">
   <div style="font-size:18px"><strong>{% if c.execution.x %}Some runs broke{% elif c.not_exercised.x or c.evaluator.x %}Working, with problems to look at{% else %}Working{% endif %}</strong></div>
-  <div class="small">out of {{ c.execution.n }} runs {{ tip(c.execution.x ~ " execution failure(s), " ~ c.not_exercised.x ~ " run(s) where the test situation didn't fully happen, " ~ c.evaluator.x ~ " evaluator issue(s), " ~ c.stt.x ~ " run(s) with a misheard fact, out of " ~ c.execution.n ~ " runs.") }}</div>
+  <div class="small">{{ c.execution.n }} runs checked {{ tip(c.execution.x ~ " execution failure(s), " ~ c.not_exercised.x ~ " run(s) where the test situation didn't fully happen, " ~ c.evaluator.x ~ " evaluator issue(s), " ~ c.stt.x ~ " run(s) with a misheard fact, out of " ~ c.execution.n ~ " runs.") }}</div>
 </div>
 <div class="cards">
 {% for key, title in [('execution', 'Execution failures'), ('not_exercised', 'Tests not exercised'), ('evaluator', 'Evaluator issues'), ('stt', 'STT mismatches')] %}
@@ -25,7 +25,7 @@
 <tr><td>Caller ended up asking for something else (goal "test not exercised")</td><td colspan="3">{{ xn(h.goal_ne, qs, true) }}</td></tr>
 </table>
 
-<h2>3. Trigger not exercised over time</h2>
+<h2>3. Trigger not exercised over time <span class="small muted">(hours in UTC)</span></h2>
 {% set w = 60 %}
 <svg width="{{ h.over_time | length * (w + 14) + 40 }}" height="150" role="img" aria-label="share of runs where the test situation didn't fully happen, by hour" class="chart">
 <line x1="30" y1="110" x2="{{ h.over_time | length * (w + 14) + 30 }}" y2="110" stroke="#c9d1da"/>
