@@ -28,7 +28,7 @@ import run_engine
 
 HERE = Path(__file__).parent
 app = FastAPI(title="Sawt simulations")
-app.mount("/static", StaticFiles(directory=config.ROOT / "static"), name="static")
+app.mount("/static", StaticFiles(directory=config.ROOT / "web" / "static"), name="static")
 templates = Jinja2Templates(directory=HERE / "templates")
 
 # D48 (minimal): a "?" with 1-2 plain sentences, only for the 4 outcomes and the field labels.

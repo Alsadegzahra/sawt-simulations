@@ -31,6 +31,30 @@ flowchart TD
 | 5. Evaluator | 2 | the run record | one outcome, every check with evidence | D66: violation wins; a check that can't decide is "?", never a pass |
 | 6. Results and dashboards | 2 | the results | the version verdict, runs flagged for a human look; reviewer verdicts recorded | D68: "improved" only when the Wilson intervals separate, else "no clear difference" (D86); D85: reviews kept beside the result |
 
+## Repo map
+
+| Folder or file | What it is |
+|---|---|
+| top level `*.py` | The app: the agent and digital human (`agent.py`, `digital_human.py`, `voice.py`), simulations (`simulate.py`, `talk.py`), the converter and review (`convert.py`, `review.py`), the evaluator and judge (`evaluator.py`, `judge.py`, `trigger_check.py`), storage (`db.py`, `schema.sql`) and settings (`config.py`). See "What each file does" below. |
+| `web/` | The website (FastAPI + Jinja2 + htmx): `app.py`, `templates/`, `static/`. |
+| `prompts/` | The agent's system prompts, `v1.md` and `v2.md` (the only difference between the versions). |
+| `tests/` | The pytest files (`test_*.py`) plus 3 simulation test files: `no_confirm_before_booking.json` (the main test), `correction_during_readback.json` (held-out check) and `two_separate_tables.json` (a Task 2 case). |
+| `benchmark/` | Both benchmarks: scripts, cases, source transcripts, the held-out set, and every result file in `benchmark/results/` (versioned, never overwritten). |
+| `runs/` | The committed evidence runs (one folder per call: events, bookings, meta, evaluations). |
+| `scripts/` | Maintenance scripts: re-evaluate every saved run, judge consistency. Run with `uv run python -m scripts.<name>`. |
+| `data/` | Seed bookings, the judge call log and the judge consistency result. The database (`data/sawt.db`) is created locally and not committed. |
+| `docs/` | Write-ups: both benchmark results, the brief check, conversion findings, benchmark sources, assumptions reviewed. |
+| `DECISIONS.md` | Every design decision (D1-D88): the options, the choice, why, and what would change it. |
+
+**The two benchmark results:**
+- **Task 1** (conversation → test): [docs/benchmark_task1_results.md](docs/benchmark_task1_results.md);
+  latest files `benchmark/results/level1_v2.json` (facts), `human_sheet_v1.json` (goal and
+  situation) and `level2_v6.json` / `level2_reviewed_v3.json` (do converted tests reproduce
+  the failure).
+- **Task 2** (evaluating runs): [docs/benchmark_task2_results.md](docs/benchmark_task2_results.md);
+  latest files `benchmark/results/task2_v6.json` (41 designed cases), `heldout_v1.json` (12
+  held-out runs) and `judge_compare_v4.json` / `v5` (judge models).
+
 ## Setup
 
 ```bash
@@ -45,7 +69,7 @@ talking through a LiveKit room) need all four keys.
 - Task 1: [docs/benchmark_task1_results.md](docs/benchmark_task1_results.md)
 - Task 2: [docs/benchmark_task2_results.md](docs/benchmark_task2_results.md)
 - Every design decision, with its options and reasons: [DECISIONS.md](DECISIONS.md)
-- Brief requirement by requirement: [BRIEF_CHECK.md](BRIEF_CHECK.md)
+- Brief requirement by requirement: [docs/BRIEF_CHECK.md](docs/BRIEF_CHECK.md)
 
 ## Talk to the agent
 
@@ -295,17 +319,17 @@ uv run uvicorn web.app:app --port 8000      # then open http://127.0.0.1:8000
 | `review.py` | Reviewer actions (show, confirm, edit, approve variants, export). Each one saves a new test version. |
 | `db.py`, `schema.sql` | SQLite storage for source conversations and versioned tests (append-only). |
 | `parse_facts.py` | Reads dates, times, party sizes, names and phone numbers out of a sentence as values, and says when it isn't sure. |
-| `reevaluate.py` | Re-evaluates every saved simulation run with the current trigger check and evaluator, from the records only (D3); older results are kept. |
+| `scripts/reevaluate.py` | Re-evaluates every saved simulation run with the current trigger check and evaluator, from the records only (D3); older results are kept. |
 | `evaluator.py` | The evaluator (v10, D59/D66/D71/D75/D78/D87): from the saved record, runs every check — run health, trigger, script and role (drift), read-back and clear yes for every create_booking, claims, booking matches, goal met, replacement vs addition — and gives one main outcome plus every problem, each with its evidence. `uv run python evaluator.py runs/<id>`. |
 | `judge.py` | The AI judge (gpt-4.1, temperature 0, D67) for three narrow questions only: is this reply a clear yes; is a second booking a replacement or an addition; did the digital human drift from its role (D75)? Answers are cached per run, keyed by model (judge v2, D79), and their quotes are checked by code. It never gives the verdict. |
 | `policy_check.py` | The earlier evaluator (v1-v4), kept so older results can be read and compared. |
 | `history.py` | A test's results per agent version, with the flaky flag (D35). |
 | `compare.py` | Compares two agent versions test by test (D68, D73): x of n with Wilson 95% intervals, pass^3, improved / worse only when intervals separate, "run N more", the comparability checklist, the inconclusive rate and the release verdict. Shown at `/compare`. |
 | `dashboards.py` | The numbers behind the two dashboards (D70, D74): `/quality` ("Is v2 better, and can I trust it?") and `/health` ("Is the testing machine working?"). Every number keeps the runs behind it, so it can be clicked down to the evidence. |
-| `judge_consistency.py` | Asks the AI judge every saved question again and saves how often it answers the same (`data/judge_consistency.json`), for the evaluator-health panel. |
+| `scripts/judge_consistency.py` | Asks the AI judge every saved question again and saves how often it answers the same (`data/judge_consistency.json`), for the evaluator-health panel. |
 | `run_engine.py` | The website's run engine: one `simulate.py` process per run, up to 3 at once (D47). |
 | `example.py` | "Load the example": puts the main test into the database as a ready test. |
-| `web/app.py`, `web/templates/`, `static/htmx.min.js` | The website: Tests, New test, Review, Run (D46-D48). `uv run uvicorn web.app:app --port 8000`. |
+| `web/app.py`, `web/templates/`, `web/static/htmx.min.js` | The website: Tests, New test, Review, Run (D46-D48). `uv run uvicorn web.app:app --port 8000`. |
 | `benchmark/` | Task 1 benchmark: source caller, source calls, labels, transcripts, answer key, `run_benchmark.py` (D43-D64). Task 2 benchmark: `task2_cases.json` (41 labelled cases), `task2_build.py` (makes the edited copies in `runs/t2_<case>/`), `task2_run.py` (scores them) (D76-D78). `results/`: every result, versioned. `evidence_runs.txt`: the run records committed so both benchmarks run from a clone (D80). |
 | `trigger_check.py` | Checks from the saved record whether the test situation really happened (D20). `uv run python trigger_check.py runs/<id>` re-runs it. |
 | `prompts/v1.md`, `prompts/v2.md` | The two agent versions (v1: vague confirm rule; v2: explicit read-back step). |

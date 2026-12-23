@@ -4,7 +4,7 @@ What it does: for every run folder with cached judge answers (runs/<id>/judge_v<
 the same questions again with fresh=True (nothing is overwritten), and counts how often the
 answer is the same. Saves data/judge_consistency.json for the dashboards.
 
-    uv run python judge_consistency.py
+    uv run python -m scripts.judge_consistency
 """
 
 import json

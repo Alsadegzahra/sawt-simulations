@@ -91,10 +91,10 @@ Labels: 11 pass, 23 behavioural failure, 2 execution failure, 5 inconclusive.
   an alternative, is the agent's fault, for every field. The run gets a flag: "the digital
   human accepted a wrong read-back". Cases 27 and 28 now behave the same.
 
-**The v3 harness bug.** After v9, `reevaluate.py` re-scored every saved run. That included
+**The v3 harness bug.** After v9, `scripts/reevaluate.py` re-scored every saved run. That included
 the benchmark's edited copies, so the real AI judge answered case 22 and its answer was
 cached. In the benchmark run the cached answer was used, and the injected timeout never
-fired. The fix: case 22 ignores the cache, and `reevaluate.py` skips the copies. The must-not
+fired. The fix: case 22 ignores the cache, and `scripts/reevaluate.py` skips the copies. The must-not
 rule is what caught this.
 
 **Effect on the real runs:** re-scoring all 70 saved real runs with v9 changed no outcome.
@@ -136,7 +136,7 @@ a flag marks tool syntax spoken by the digital human, and a judge quote may star
 
 ## How far the AI judge can be trusted
 
-- **Same answer when asked again:** 52 of 53 answers (`judge_consistency.py`, gpt-4.1 at
+- **Same answer when asked again:** 52 of 53 answers (`scripts/judge_consistency.py`, gpt-4.1 at
   temperature 0). The one that differed is a reply that is a new request, not a reply to a
   read-back ("Could I please book a table for four at 8 p.m. instead?"): no, then yes.
 - **It never decides alone:** a clear yes needs both keys; any quote must be found in the

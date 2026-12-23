@@ -5,7 +5,7 @@ trigger check and evaluator (v5 since D66) from the saved record only, saves the
 to the older ones (never overwritten, D28), and appends the new result to SQLite when the run
 is linked there. Prints every run whose outcome changed.
 
-    uv run python reevaluate.py
+    uv run python -m scripts.reevaluate
 """
 
 import json

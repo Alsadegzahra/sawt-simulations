@@ -8,5 +8,5 @@
 <tr><td>Broken judge answers (quote not found)</td><td>{{ xn(t.broken, qs) }}</td></tr>
 <tr><td>Evaluator errors (a check crashed)</td><td>{{ xn(t.errors, qs) }}</td></tr>
 <tr><td>Runs waiting for a human look</td><td>{{ xn(t.review, qs) }}</td></tr>
-<tr><td>Judge consistency (same question asked again)</td><td>{% if t.consistency %}{{ t.consistency.same }} of {{ t.consistency.n }} answers the same <span class="muted">({{ t.consistency.when }}, {{ t.consistency.model }})</span>{% else %}<span class="warn">not measured yet</span>: run <code>uv run python judge_consistency.py</code>{% endif %}</td></tr>
+<tr><td>Judge consistency (same question asked again)</td><td>{% if t.consistency %}{{ t.consistency.same }} of {{ t.consistency.n }} answers the same <span class="muted">({{ t.consistency.when }}, {{ t.consistency.model }})</span>{% else %}<span class="warn">not measured yet</span>: run <code>uv run python -m scripts.judge_consistency</code>{% endif %}</td></tr>
 </table>

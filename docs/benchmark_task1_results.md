@@ -166,7 +166,7 @@ Task 2 edited copies moved (see `docs/benchmark_task2_results.md`).
 | The trigger had to contain all 5 details | Per-test `trigger_facts` (D62) | Level 2 v3 → v4 |
 | Confirmed details had to be repeated in the last read-back | Evaluator v4 (D63) | Level 2 v3 → v4 |
 
-All saved simulation runs (39) were re-evaluated with evaluator v4 (`reevaluate.py`). The
+All saved simulation runs (39) were re-evaluated with evaluator v4 (`scripts/reevaluate.py`). The
 main test's results are unchanged: v1 failed 3 of 3 and v2 passed 3 of 3.
 
 ## Limits

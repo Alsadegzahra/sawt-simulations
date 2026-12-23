@@ -30,7 +30,7 @@ Last checked: 2026-12-23 (after evaluator v10, judge v2, the held-out check and 
 | S3 | Agent instructions and a small tool implementation | `prompts/v1.md`, `prompts/v2.md`, `restaurant.py` | D5, D8, D24 | `tests/test_tools.py` | done |
 | S4 | "Your own example of a conversation that went wrong" | `runs/…11-05-20…_v1`, committed (D80) | D11, D80 | the example run is in the repository (not yet clicked through from a clone) | done |
 | S5 | A working website whose screens connect to the implementation: prepare tests, start runs, follow progress, review results | `web/` | D16, D46, D47, D72-D74 | Tests, New test, Review, Run (live), result page, Compare, Quality, Health | done |
-| S6 | Layout, interactions and information hierarchy show product judgment | `web/templates/` | D46, D48, D70 | — | **partial**: not yet reviewed page by page with Zahra (`TODO.md`) |
+| S6 | Layout, interactions and information hierarchy show product judgment | `web/templates/` | D46, D48, D70 | — | **done**: restyled to the pipeline page and cut to the D70 layout (question title, verdict first, the rest folded), at Zahra's direction; an end-to-end check of every step passed (2026-12-23) |
 | S7 | LiveKit Cloud or self-hosted; the app runs locally | LiveKit Cloud via `.env` | — | runs | done |
 | S8 | Code, accounts and test materials set up | `README.md` setup, `.env.example` | — | — | done |
 
@@ -89,5 +89,5 @@ Last checked: 2026-12-23 (after evaluator v10, judge v2, the held-out check and 
 - **Task 2 rows updated** to what's built: T2-1 to T2-13 and T2-B1 (the results view,
   dashboards, comparison and Task 2 benchmark were missing before).
 - **Now done:** G1, G2, G4, S4 (the example run is committed, D80), S5, T1-B3.
-- **Still partial:** G3, G5, S6, T1-2, T1-3, T1-13, T1-B4, T2-11, T2-B1.
+- **Still partial:** G3, G5, T1-2, T1-3, T1-13, T1-B4, T2-11, T2-B1.
 - **Now done (D85):** T2-3, reviewer verdicts are recorded.
