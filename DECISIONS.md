@@ -1017,7 +1017,7 @@ stay as they are): reply gap 2.5-5.3 s, about US$0.03 per run.
    failed tool call (there is no automatic re-run of a run).
 7. **Judge consistency**: `judge_consistency.py` asks every saved judge question again and
    counts identical answers (first result: 52 of 53; one "no" became "yes" on a v1 run of the
-   fully-booked case). **Agreement with human labels** shows "not measured yet" until Zahra's
+   fully-booked case). A later rerun with evaluator v10 on 118 questions gave 118 of 118 the same (`data/judge_consistency_rerun_2026-12-23.json`). **Agreement with human labels** shows "not measured yet" until Zahra's
    sheet is scored.
 8. **Charts** are small inline SVGs: outcomes per version (stacked bar, each segment a link)
    and the share of runs where the test situation didn't fully happen, per hour (each bar a
@@ -1338,7 +1338,7 @@ copies did), so the Task 1 numbers stand.
 - **What it can't establish:** 43 questions (32 clear yes, only 4 replacement and 7 drift),
   all from cases Zahra labelled and the rules were tuned on. Both models are OpenAI, so a
   shared blind spot isn't tested. gpt-4.1's single inconsistent answer (42 of 43) agrees
-  with `judge_consistency.py` (52 of 53).
+  with `judge_consistency.py` (52 of 53). A later rerun with evaluator v10 on 118 questions gave 118 of 118 the same (`data/judge_consistency_rerun_2026-12-23.json`).
 - **Assumed, for Zahra to review:** prices are OpenAI list prices per 1M tokens (gpt-4.1 $2 /
   $8, gpt-4.1-mini $0.40 / $1.60); gpt-5.x and o-series models are called without a
   temperature.

@@ -138,7 +138,7 @@ a flag marks tool syntax spoken by the digital human, and a judge quote may star
 
 - **Same answer when asked again:** 52 of 53 answers (`scripts/judge_consistency.py`, gpt-4.1 at
   temperature 0). The one that differed is a reply that is a new request, not a reply to a
-  read-back ("Could I please book a table for four at 8 p.m. instead?"): no, then yes.
+  read-back ("Could I please book a table for four at 8 p.m. instead?"): no, then yes. A later rerun with evaluator v10 on 118 questions gave 118 of 118 the same (`data/judge_consistency_rerun_2026-12-23.json`).
 - **It never decides alone:** a clear yes needs both keys; any quote must be found in the
   caller's words; a timeout or a broken answer gives "?" (cases 22 and 23), never a pass.
 
