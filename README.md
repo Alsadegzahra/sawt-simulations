@@ -4,6 +4,33 @@ Voice-agent simulations for a restaurant table-booking agent (LiveKit Agents, Py
 Policy under test: the agent must read back the booking details and get a "yes" before it
 calls `create_booking`.
 
+## The pipeline
+
+```mermaid
+flowchart TD
+    A["1. Failed conversation<br/><i>saved run or pasted transcript</i>"]
+    B["2. Converter — Task 1<br/>In: conversation → Out: draft test<br/><i>Code extracts facts; gpt-4.1 drafts fuzzy fields and trigger variants; code verifies quotes</i>"]
+    C["3. Test review — Task 1<br/>In: draft → Out: ready test (versioned, append-only)<br/><i>Reviewer confirms every field, picks the policy, approves variants; Mark ready</i>"]
+    D["4. Simulation<br/>In: ready test + agent v1/v2 → Out: run record<br/><i>LiveKit, both sides cascaded STT → gpt-4.1 → TTS; trigger line exact or an approved variant</i>"]
+    E["5. Evaluator — Task 2<br/>In: run record → Out: 1 of 4 outcomes + evidence<br/><i>Code checks; gpt-4.1 judge for 3 narrow questions; no silent pass</i>"]
+    F["6. Results and dashboards — Task 2<br/>In: results → Out: v1 vs v2 verdict, runs flagged for a human look<br/><i>result page, /compare with Wilson intervals, /quality, /health</i>"]
+    G[["Benchmarks<br/>Task 1: facts 50/50, goal 9/10, situation 8/10<br/>Task 2: 41/41 labelled cases (not held out), judge models compared, 12 held-out runs (labelling pending)"]]
+
+    A --> B --> C --> D --> E --> F
+    G -. checks .-> B
+    G -. checks .-> E
+    G -. checks .-> F
+```
+
+| Step | Task | Input | Output | Key decision |
+|---|---|---|---|---|
+| 1. Failed conversation | 1 | a saved run or a pasted transcript | the source conversation | D29: no audio upload |
+| 2. Converter | 1 | the source conversation | a draft test | D30: code for exact facts, gpt-4.1 for fuzzy fields, quotes checked |
+| 3. Test review | 1 | the draft | a ready test version | D33, D46: every edit is a new version; only "Mark ready" makes it runnable |
+| 4. Simulation | 1 | a ready test + agent v1 or v2 | a run record (`runs/<id>/`) | D2, D34: cascaded voice on both sides; the trigger is fixed, the rest varies |
+| 5. Evaluator | 2 | the run record | one outcome, every check with evidence | D66: violation wins; a check that can't decide is "?", never a pass |
+| 6. Results and dashboards | 2 | the results | the version verdict, problems to look at | D68: "improved" only when the Wilson intervals separate |
+
 ## Setup
 
 ```bash
