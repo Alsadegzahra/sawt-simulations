@@ -1,6 +1,7 @@
-{% extends "base.html" %}{% from "macros.html" import criteria %}
+{% extends "base.html" %}{% from "macros.html" import criteria, tip, test_title %}
 {% block body %}
-<h1>Run: #{{ test.id }} {{ test.slug }} <span class="muted small">version {{ v.version }}</span></h1>
+<h1>Run this test on which agent versions?</h1>
+<div style="margin:-8px 0 14px"><span class="tname">{{ test_title(test, v) }}</span><div class="tid">Run: #{{ test.id }} {{ test.slug }} · version {{ v.version }}</div></div>
 {% if v.status != 'ready' %}
 <div class="box">This version is a draft. <a href="/tests/{{ test.id }}">Review it and mark it ready</a> before running.</div>
 {% else %}
@@ -12,7 +13,7 @@
     <label><input type="radio" name="mode" value="variant" {% if not usable %}disabled{% endif %}> approved variant</label>
     <select name="variant">{% for u in usable %}<option>{{ u }}</option>{% else %}<option value="">no approved variants</option>{% endfor %}</select></p>
   <p><strong>Repeats per agent version</strong> <input type="number" name="repeats" value="3" min="1" max="5"></p>
-  <button>Start</button> <span class="small muted">Up to 3 calls run at once; each takes 1-3 minutes.</span>
+  <button>Start</button> {{ tip("Up to 3 calls run at once; each takes 1-3 minutes.") }}
 </form>
 {% endif %}
 {{ criteria(CRITERIA, PRIORITY, EVALUATOR) }}

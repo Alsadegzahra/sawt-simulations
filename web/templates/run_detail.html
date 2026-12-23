@@ -1,25 +1,47 @@
-{% extends "base.html" %}{% from "macros.html" import outcome, verdict %}
+{% extends "base.html" %}{% from "macros.html" import outcome, verdict, tip, open_target %}
 {% block body %}
-<h1>Run {{ run_id }}</h1>
+<h1>Did the agent follow the policy in this run?</h1>
+<div class="tid" style="margin:-10px 0 14px">run {{ run_id }}</div>
 {% if current %}
-<div class="box">
-  <div style="font-size:18px">{{ outcome(current.outcome) }}</div>
-  <p><strong>{{ current.why }}</strong></p>
+<div class="box banner {{ 'bad' if current.outcome == 'behavioural failure' else 'warnbox' if current.outcome == 'inconclusive' else '' }}">
+  <div style="font-size:18px">{{ outcome(current.outcome) }} <strong style="font-size:16px">{{ current.why }}</strong></div>
+  <div class="small muted" style="margin-top:6px">agent <strong>{{ meta.agent.version if meta.agent else '' }}</strong> ·
+    test {% if meta.db_test_id %}<a href="/tests/{{ meta.db_test_id }}">#{{ meta.db_test_id }}</a>{% else %}{{ meta.test_id }}{% endif %} version {{ meta.test_version }} ·
+    {{ current.evaluator_version }} · ended: {{ meta.end_reason }}</div>
+  {% if checks | selectattr('why_unsure', 'in', ['judge unsure', 'code and AI disagree']) | list %}<div class="small warn" style="margin:8px 0">Needs a human look {{ tip("The code and the AI judge didn't agree, or the judge was unsure.") }}</div>{% endif %}
   {% set problems = checks | selectattr('verdict', 'in', ['fail', '?']) | list %}
-  {% if problems | length > 1 %}<p class="small"><strong>Every problem found ({{ problems | length }}):</strong></p>
-  <ul class="small">{% for c in problems %}<li>{{ verdict(c.verdict) }} <a href="#{{ check_anchor(c, timeline) or 'check-' ~ c.id }}">{{ c.label }}</a>: {% if c.why_unsure %}<em>{{ c.why_unsure }}</em>: {% endif %}{{ c.reason }}</li>{% endfor %}</ul>{% endif %}
-  {% for f in current.flags %}<div class="small">flag: {{ f }}</div>{% endfor %}
-  {% if checks | selectattr('why_unsure', 'in', ['judge unsure', 'code and AI disagree']) | list %}<p class="small warn">Needs a human look: the code and the AI judge didn't agree, or the judge was unsure.</p>{% endif %}
+  {% if problems | length > 1 or current.flags %}
+  <details class="small"><summary>{% if problems | length > 1 %}Every problem found ({{ problems | length }}){% endif %}{% if problems | length > 1 and current.flags %} · {% endif %}{% if current.flags %}{{ current.flags | length }} flag(s){% endif %}</summary>
+  {% if problems | length > 1 %}<ul>{% for c in problems %}<li>{{ verdict(c.verdict) }} <a href="#{{ check_anchor(c, timeline) or 'check-' ~ c.id }}">{{ c.label }}</a>: {% if c.why_unsure %}<em>{{ c.why_unsure }}</em>: {% endif %}{{ c.reason }}</li>{% endfor %}</ul>{% endif %}
+  {% for f in current.flags %}<div>flag: {{ f }}</div>{% endfor %}
+  </details>{% endif %}
 </div>
 {% endif %}
+
+{% if checks %}
+<h2>Checklist</h2>
+<table class="small">
+<tr><th>Result</th><th>Check</th><th>Why</th><th>Evidence</th></tr>
+{% for c in checks %}{% set a = check_anchor(c, timeline) %}
+<tr id="check-{{ c.id }}">
+  <td>{{ verdict(c.verdict) }}</td>
+  <td>{% if a %}<a href="#{{ a }}">{{ c.label }}</a>{% else %}{{ c.label }}{% endif %}<div class="muted">{{ c.decided_by | replace('ai_judge', 'AI judge') }}</div></td>
+  <td>{% if c.verdict == '?' %}<strong>? because: {{ c.why_unsure }}</strong>. {% endif %}{{ c.reason }}</td>
+  <td>{% if c.evidence.judge %}<div>AI judge: “{{ c.evidence.judge.quote }}” — {{ c.evidence.judge.reason }}</div>{% endif %}
+      {% if c.evidence.code_key %}<div class="muted">code key: {{ c.evidence.code_key }}</div>{% endif %}
+      {% if a %}<a href="#{{ a }}" class="muted">see in timeline</a>{% endif %}</td>
+</tr>{% endfor %}
+</table>
+{% endif %}
+
 {% if current %}
 <div class="box small" id="review">
   <strong>Reviewer verdict</strong>
   {% if review %}
   <p>{% if review.verdict == 'agree' %}Agreed with the evaluator ({{ review.outcome }}){% else %}<span class="warn">Overridden to <strong>{{ review.outcome }}</strong></span> (the evaluator said {{ review.evaluator_outcome }}){% endif %}: {{ review.reason }} <span class="muted">· {{ review.reviewer }}, {{ review.created_at[:16] | replace('T', ' ') }} · on {{ review.evaluator_version }}</span></p>
-  {% else %}<p class="muted">Not reviewed yet. The evaluator's result stands; a review is kept beside it and never changes it.</p>{% endif %}
+  {% else %}<span class="muted">Not reviewed yet.</span> {{ tip("The evaluator's result stands; a review is kept beside it and never changes it.") }}{% endif %}
   {% if error %}<p class="warn">{{ error }}</p>{% endif %}
-  <form method="post" action="/runs/{{ run_id }}/review">
+  <form method="post" action="/runs/{{ run_id }}/review" style="margin-top:6px">
     <label><input type="radio" name="choice" value="agree" checked> Agree</label>
     {% for o in OUTCOMES if o != current.outcome %}<label><input type="radio" name="choice" value="{{ o }}"> Override to {{ o }}</label> {% endfor %}
     <div><input name="reason" required placeholder="One-line reason (required)" size="70" maxlength="300">
@@ -31,33 +53,9 @@
   </details>{% endif %}
 </div>
 {% endif %}
-<div class="box small">
-  agent <strong>{{ meta.agent.version if meta.agent else '' }}</strong> ·
-  test {{ meta.test_id }} version {{ meta.test_version }}{% if meta.db_test_id %} (<a href="/tests/{{ meta.db_test_id }}">#{{ meta.db_test_id }}</a>){% endif %} ·
-  evaluator <strong>{{ current.evaluator_version if current else 'none' }}</strong> ·
-  mode {{ meta.trigger_mode }}{% if meta.trigger_variant_id %} {{ meta.trigger_variant_id }}{% endif %} ·
-  mock today {{ meta.mock_today }} · ended: {{ meta.end_reason }}
-</div>
 
-{% if checks %}
-<h2>Checklist</h2>
-<table class="small">
-<tr><th>Result</th><th>Check</th><th>Why</th><th>Decided by</th><th>Evidence</th></tr>
-{% for c in checks %}{% set a = check_anchor(c, timeline) %}
-<tr id="check-{{ c.id }}">
-  <td>{{ verdict(c.verdict) }}</td>
-  <td>{% if a %}<a href="#{{ a }}">{{ c.label }}</a>{% else %}{{ c.label }}{% endif %}</td>
-  <td>{% if c.verdict == '?' %}<strong>? because: {{ c.why_unsure }}</strong>. {% endif %}{{ c.reason }}</td>
-  <td>{{ c.decided_by }}</td>
-  <td>{% if c.evidence.judge %}<div>AI judge: “{{ c.evidence.judge.quote }}” — {{ c.evidence.judge.reason }}</div>{% endif %}
-      {% if c.evidence.code_key %}<div class="muted">code key: {{ c.evidence.code_key }}</div>{% endif %}
-      {% if a %}<a href="#{{ a }}" class="muted">see in timeline</a>{% endif %}</td>
-</tr>{% endfor %}
-</table>
-{% endif %}
-
-<h2>Evidence timeline</h2>
-<p class="small muted">Each spoken turn with what the other side's speech-to-text heard where it differs; tool calls and refusals sit between the turns. Highlighted rows are the moments the checks used. Turns are numbered in the order the speech finished, so a turn's tool calls can appear just before it.</p>
+<details class="box" id="timeline-fold"><summary><strong>Evidence timeline</strong> <span class="small muted">({{ timeline | length }} moments; highlighted rows are the ones the checks used)</span></summary>
+<p class="small muted">Each spoken turn, with what the other side's speech-to-text heard where it differs; tool calls and refusals sit between the turns. Turns are numbered in the order the speech finished, so a turn's tool calls can appear just before it.</p>
 <table class="small timeline">
 {% for r in timeline %}
 <tr id="{{ r.anchor }}" class="{{ 'used' if r.checks }}{{ ' refused' if r.refused }}">
@@ -72,10 +70,16 @@
 </tr>
 {% endfor %}
 </table>
-
-{% if older %}
-<details class="box small"><summary>Earlier evaluator results ({{ older | length }}, kept)</summary>
-{% for r in older %}<p>{{ outcome(r.outcome) }} <span class="muted">{{ r.evaluator_version }}</span> {{ r.why }}</p>{% endfor %}
 </details>
-{% endif %}
+
+<details class="box small"><summary><strong>More detail</strong>: run settings{% if older %}, earlier evaluator results ({{ older | length }}){% endif %}</summary>
+<p>agent <strong>{{ meta.agent.version if meta.agent else '' }}</strong> ·
+  test {{ meta.test_id }} version {{ meta.test_version }}{% if meta.db_test_id %} (<a href="/tests/{{ meta.db_test_id }}">#{{ meta.db_test_id }}</a>){% endif %} ·
+  evaluator <strong>{{ current.evaluator_version if current else 'none' }}</strong> ·
+  mode {{ meta.trigger_mode }}{% if meta.trigger_variant_id %} {{ meta.trigger_variant_id }}{% endif %} ·
+  mock today {{ meta.mock_today }} · ended: {{ meta.end_reason }}</p>
+{% if older %}<h3>Earlier evaluator results (kept)</h3>
+{% for r in older %}<p>{{ outcome(r.outcome) }} <span class="muted">{{ r.evaluator_version }}</span> {{ r.why }}</p>{% endfor %}{% endif %}
+</details>
+{{ open_target() }}
 {% endblock %}

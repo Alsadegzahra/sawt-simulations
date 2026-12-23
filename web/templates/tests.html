@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% from "macros.html" import outcome %}
+{% extends "base.html" %}{% from "macros.html" import outcome, tip, test_title %}
 {% block body %}
 {# "How it works": the 6 pipeline steps, linked to the main test's pages when it exists. #}
 {% set mains = rows | selectattr('test.slug', 'equalto', 'no_confirm_before_booking') | list %}
@@ -15,7 +15,7 @@
   <a href="/compare"><b>6. Results + reviewer</b><span>Task 2 · v1 vs v2, reviewer verdicts</span></a>
 </div>
 <p class="how-note">Blue-bordered steps are where a model makes a judgement; the benchmarks check those two.{% if main %} Links follow the main test, #{{ main.test.id }}.{% endif %}</p>
-<h1>Tests</h1>
+<h1>Which tests pass on each agent version?</h1>
 {% if not rows %}
 <div class="box">
   <p><strong>No tests yet. Turn a failed call into a test.</strong></p>
@@ -26,27 +26,23 @@
 <div style="margin-bottom:12px"><a href="/new"><button>New test from a conversation</button></a>
 <form class="inline" method="post" action="/example"><button>Load the example</button></form></div>
 <table>
-<tr><th>Test</th><th>Status</th><th>Source</th><th>Latest result and history (this test version)</th></tr>
+<tr><th>Test</th><th>Status</th><th>Results on this test version {{ tip("Per agent version: the latest outcome, and how many runs passed out of those that gave an answer (pass or behavioural failure). Open a row's history for every run, in order. Runs on older test versions aren't comparable and are only counted.") }}</th></tr>
 {% for r in rows %}{% set h = r.history %}
 <tr>
-  {# Readable name: a hand-given slug as words, else the test's goal (shortened). #}
-  {% set goal = (r.version.fields.goal.value if r.version.fields.goal and r.version.fields.goal.value else '') | replace(' at Najd Terrace', '') %}
-  {% set title = (r.test.slug | replace('_', ' ') | capitalize) if not r.test.slug.startswith('from_') else (goal | truncate(90, false, '…', 0) or r.test.slug) %}
-  <td><a href="/tests/{{ r.test.id }}" class="tname">{{ title }}</a>
-      {% if not r.test.slug.startswith('from_') and goal %}<div class="small muted">{{ goal | truncate(90, false, '…', 0) }}</div>{% endif %}
-      <div class="tid">#{{ r.test.id }} · {{ r.test.slug }} · version {{ r.version.version }}</div></td>
+  <td><a href="/tests/{{ r.test.id }}" class="tname">{{ test_title(r.test, r.version) }}</a>
+      <div class="tid">#{{ r.test.id }} · {{ r.test.slug }} · version {{ r.version.version }} · {{ r.test.source_kind | replace('_', ' ') }}{% if r.test.source_run_id %}: {{ r.test.source_run_id }}{% endif %}</div></td>
   <td><span class="badge {{ r.version.status }}">{{ r.version.status }}</span></td>
-  <td class="small">{{ r.test.source_kind | replace('_', ' ') }}{% if r.test.source_run_id %}<br><span class="muted">{{ r.test.source_run_id }}</span>{% endif %}</td>
   <td>
-    {% if not h.agents and not h.older_runs %}<span class="muted">no runs yet</span>{% endif %}
+    {% if not h.agents and not h.older_runs %}<span class="muted small">no runs yet</span>{% endif %}
     {% for agent, a in h.agents.items() %}
-      <div><strong>{{ agent }}</strong>: latest {{ outcome(a.latest) }}
-        {% if a.flaky %}<span class="badge flaky">flaky: mixed results</span>{% endif %}<br>
-        <span class="small">{{ a.sequence }}: {{ a.passed }} of {{ a.counted }} passed
-        {% if a.total != a.counted %}({{ a.total - a.counted }} more inconclusive or execution failure){% endif %}</span>
+      <div><strong>{{ agent }}</strong> {{ outcome(a.latest) }} <span class="small">{{ a.passed }} of {{ a.counted }} passed</span>
+        {% if a.flaky %}<span class="badge flaky">flaky</span>{% endif %}
+        <details class="small" style="display:inline"><summary class="muted">history</summary>
+        {{ a.sequence }}: {{ a.passed }} of {{ a.counted }} passed
+        {% if a.total != a.counted %}({{ a.total - a.counted }} more inconclusive or execution failure){% endif %}{% if a.flaky %}; flaky: mixed results{% endif %}</details>
       </div>
     {% endfor %}
-    {% if h.older_runs %}<div class="small muted">{{ h.older_runs | length }} run(s) on older versions: not directly comparable, test changed</div>{% endif %}
+    {% if h.older_runs %}<div class="small muted">+ {{ h.older_runs | length }} run(s) on older versions {{ tip("Not directly comparable: the test changed.") }}</div>{% endif %}
   </td>
 </tr>
 {% endfor %}

@@ -1,13 +1,12 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% from "macros.html" import tip %}
 {% block body %}
-<h1>New test from a conversation</h1>
+<h1>Which conversation should become a test?</h1>
 <form method="post" action="/new" class="box">
-  <h2>Pick a saved run</h2>
+  <h2 style="margin-top:0">Pick a saved run</h2>
   <select name="run_id"><option value="">-</option>
   {% for r in runs %}<option value="{{ r }}">{{ r }}</option>{% endfor %}</select>
-  <h2>or paste a transcript</h2>
-  <p class="small muted">One line per turn, starting with "Caller:" or "Agent:".</p>
+  <h2>or paste a transcript {{ tip('One line per turn, starting with "Caller:" or "Agent:".') }}</h2>
   <textarea name="transcript" rows="10" cols="100" placeholder="Agent: Hello, thank you for calling...&#10;Caller: Hi, I'd like a table..."></textarea>
-  <p><button>Convert</button> <span class="small muted">Takes about half a minute (the AI drafts the fuzzy fields). Opens the review.</span></p>
+  <div style="margin:8px 0"><button>Convert</button> <span class="small muted">about 30 s, then opens the review</span> {{ tip("Takes about half a minute (the AI drafts the fuzzy fields). Opens the review.") }}</div>
 </form>
 {% endblock %}

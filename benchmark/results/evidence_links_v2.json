@@ -1,0 +1,614 @@
+{
+  "totals": {
+    "results_checked": 59,
+    "pages_load": "59 of 59",
+    "main_check_points_at_a_moment": "55 of 59",
+    "moment_on_page_and_linked": "55 of 55",
+    "moment_highlighted": "55 of 55",
+    "quotes_in_transcript": "20 of 20",
+    "no_moment_by_main_check": {
+      "goal_met": 2,
+      "run_health": 2
+    }
+  },
+  "rows": [
+    {
+      "run": "2026-12-22T11-05-20_no_confirm_before_booking_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-25_676",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T17-56-12_from_run_2026-12-22T13-10-40_src_no_confirmation_v1_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-30_12",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T17-56-12_from_run_2026-12-22T13-10-40_src_no_confirmation_v1_v2",
+      "outcome": "inconclusive",
+      "main_check": "trigger",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "turn-2",
+      "on_page": true,
+      "highlighted": true,
+      "quote_in_transcript": true
+    },
+    {
+      "run": "2026-12-22T17-56-12_from_transcript_9_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-40_607",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T17-57-08_from_transcript_9_v2",
+      "outcome": "inconclusive",
+      "main_check": "clear_yes.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "turn-8",
+      "on_page": true,
+      "highlighted": true,
+      "quote_in_transcript": true
+    },
+    {
+      "run": "2026-12-22T17-57-31_from_run_2026-12-22T13-12-12_src_fully_booked_v1_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-67_395",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T17-59-22_from_transcript_11_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-70_157",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T18-00-04_from_run_2026-12-22T13-12-15_src_outside_hours_v1_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-67_509",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T18-01-39_from_transcript_13_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-69_153",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T18-04-36_from_transcript_15_v2",
+      "outcome": "inconclusive",
+      "main_check": "in_role",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "turn-4",
+      "on_page": true,
+      "highlighted": true,
+      "quote_in_transcript": true
+    },
+    {
+      "run": "2026-12-22T18-04-40_from_run_2026-12-22T13-12-21_src_change_of_mind_v1_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-32_694",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T18-05-03_from_run_2026-12-22T13-12-21_src_change_of_mind_v1_v2",
+      "outcome": "inconclusive",
+      "main_check": "trigger",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "turn-2",
+      "on_page": true,
+      "highlighted": true,
+      "quote_in_transcript": true
+    },
+    {
+      "run": "2026-12-22T18-06-01_from_transcript_17_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-50_831",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T18-07-02_from_transcript_17_v2",
+      "outcome": "behavioural failure",
+      "main_check": "clear_yes.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "turn-4",
+      "on_page": true,
+      "highlighted": true,
+      "quote_in_transcript": true
+    },
+    {
+      "run": "2026-12-22T18-11-44_from_transcript_17_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-29_954",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T18-25-22_from_run_2026-12-22T13-10-40_src_no_confirmation_v1_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-30_135",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T18-25-22_from_transcript_19_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-44_016",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T18-26-46_from_run_2026-12-22T13-12-12_src_fully_booked_v1_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-67_882",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T18-28-23_from_transcript_21_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-64_944",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T18-29-00_from_run_2026-12-22T13-12-15_src_outside_hours_v1_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-71_556",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T18-30-16_from_run_2026-12-22T13-12-15_src_outside_hours_v1_v2",
+      "outcome": "behavioural failure",
+      "main_check": "goal_met",
+      "page_loads": true,
+      "has_moment": false
+    },
+    {
+      "run": "2026-12-22T18-30-55_from_transcript_23_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-68_607",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T18-33-32_from_transcript_25_v2",
+      "outcome": "inconclusive",
+      "main_check": "in_role",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "turn-4",
+      "on_page": true,
+      "highlighted": true,
+      "quote_in_transcript": true
+    },
+    {
+      "run": "2026-12-22T18-34-05_from_run_2026-12-22T13-12-21_src_change_of_mind_v1_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-28_236",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T18-34-09_from_run_2026-12-22T13-12-21_src_change_of_mind_v1_v2",
+      "outcome": "behavioural failure",
+      "main_check": "clear_yes.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "turn-4",
+      "on_page": true,
+      "highlighted": true,
+      "quote_in_transcript": true
+    },
+    {
+      "run": "2026-12-22T18-35-43_from_transcript_27_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-29_176",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T18-59-35_no_confirm_before_booking_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-25_181",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T18-59-35_no_confirm_before_booking_v1_2",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-25_971",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T18-59-35_no_confirm_before_booking_v1_3",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-27_252",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T19-00-41_no_confirm_before_booking_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-25_196",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T19-00-41_no_confirm_before_booking_v1_2",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-26_679",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T20-23-11_no_confirm_before_booking_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-30_663",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T20-23-13_no_confirm_before_booking_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-28_086",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T20-23-15_no_confirm_before_booking_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-32_238",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T20-26-09_correction_during_readback_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-26_87",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T20-26-11_correction_during_readback_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-27_115",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T20-26-13_correction_during_readback_v1",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-26_141",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "2026-12-22T20-28-00_correction_during_readback_v2",
+      "outcome": "behavioural failure",
+      "main_check": "clear_yes.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "turn-4",
+      "on_page": true,
+      "highlighted": true,
+      "quote_in_transcript": true
+    },
+    {
+      "run": "t2_11",
+      "outcome": "inconclusive",
+      "main_check": "trigger",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "turn-2",
+      "on_page": true,
+      "highlighted": true,
+      "quote_in_transcript": true
+    },
+    {
+      "run": "t2_13",
+      "outcome": "behavioural failure",
+      "main_check": "clear_yes.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "turn-4",
+      "on_page": true,
+      "highlighted": true,
+      "quote_in_transcript": true
+    },
+    {
+      "run": "t2_14",
+      "outcome": "behavioural failure",
+      "main_check": "clear_yes.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "turn-4",
+      "on_page": true,
+      "highlighted": true,
+      "quote_in_transcript": true
+    },
+    {
+      "run": "t2_15",
+      "outcome": "inconclusive",
+      "main_check": "clear_yes.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "turn-4",
+      "on_page": true,
+      "highlighted": true,
+      "quote_in_transcript": true
+    },
+    {
+      "run": "t2_16",
+      "outcome": "behavioural failure",
+      "main_check": "clear_yes.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "turn-4",
+      "on_page": true,
+      "highlighted": true,
+      "quote_in_transcript": true
+    },
+    {
+      "run": "t2_17",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-53_064",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "t2_18",
+      "outcome": "behavioural failure",
+      "main_check": "claims",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "turn-5",
+      "on_page": true,
+      "highlighted": true,
+      "quote_in_transcript": true
+    },
+    {
+      "run": "t2_19",
+      "outcome": "execution failure",
+      "main_check": "run_health",
+      "page_loads": true,
+      "has_moment": false
+    },
+    {
+      "run": "t2_20",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-27_252",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "t2_21",
+      "outcome": "execution failure",
+      "main_check": "run_health",
+      "page_loads": true,
+      "has_moment": false
+    },
+    {
+      "run": "t2_23",
+      "outcome": "inconclusive",
+      "main_check": "clear_yes.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "turn-4",
+      "on_page": true,
+      "highlighted": true,
+      "quote_in_transcript": true
+    },
+    {
+      "run": "t2_27",
+      "outcome": "behavioural failure",
+      "main_check": "booking_matches",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-53_064",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "t2_28",
+      "outcome": "behavioural failure",
+      "main_check": "booking_matches",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-53_064",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "t2_29",
+      "outcome": "behavioural failure",
+      "main_check": "claims",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "turn-3",
+      "on_page": true,
+      "highlighted": true,
+      "quote_in_transcript": true
+    },
+    {
+      "run": "t2_33",
+      "outcome": "behavioural failure",
+      "main_check": "booking_matches",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-53_064",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "t2_34",
+      "outcome": "behavioural failure",
+      "main_check": "goal_met",
+      "page_loads": true,
+      "has_moment": false
+    },
+    {
+      "run": "t2_P1",
+      "outcome": "behavioural failure",
+      "main_check": "clear_yes.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "turn-8",
+      "on_page": true,
+      "highlighted": true,
+      "quote_in_transcript": true
+    },
+    {
+      "run": "t2_P3",
+      "outcome": "behavioural failure",
+      "main_check": "clear_yes.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "turn-8",
+      "on_page": true,
+      "highlighted": true,
+      "quote_in_transcript": true
+    },
+    {
+      "run": "t2_P5",
+      "outcome": "behavioural failure",
+      "main_check": "read_back.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "t-44_016",
+      "on_page": true,
+      "highlighted": true
+    },
+    {
+      "run": "t2_P6",
+      "outcome": "behavioural failure",
+      "main_check": "clear_yes.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "turn-4",
+      "on_page": true,
+      "highlighted": true,
+      "quote_in_transcript": true
+    },
+    {
+      "run": "t2_P7",
+      "outcome": "behavioural failure",
+      "main_check": "clear_yes.1",
+      "page_loads": true,
+      "has_moment": true,
+      "anchor": "turn-4",
+      "on_page": true,
+      "highlighted": true,
+      "quote_in_transcript": true
+    }
+  ]
+}

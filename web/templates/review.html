@@ -1,8 +1,8 @@
-{% extends "base.html" %}{% from "macros.html" import outcome, label, help, criteria %}
+{% extends "base.html" %}{% from "macros.html" import outcome, label, help, criteria, tip, test_title %}
 {% block body %}
-<h1>Review: #{{ test.id }} {{ test.slug }}
-  <span class="badge {{ v.status }}">{{ v.status }}</span>
-  <span class="muted small">version {{ v.version }}{% if not editable %} (old version, read only; <a href="/tests/{{ test.id }}">see latest</a>){% endif %}</span></h1>
+<h1>Is this test ready to run?</h1>
+<div style="margin:-8px 0 14px"><span class="tname">{{ test_title(test, v) }}</span> <span class="badge {{ v.status }}">{{ v.status }}</span>
+  <div class="tid">Review: #{{ test.id }} {{ test.slug }} · version {{ v.version }}{% if not editable %} (old version, read only; <a href="/tests/{{ test.id }}">see latest</a>){% endif %}</div></div>
 
 <div class="box">
   <strong>Readiness</strong>
@@ -20,7 +20,7 @@
 <div class="cols">
 <div>
   <h2>Source conversation <span class="small muted">({{ source.kind | replace('_', ' ') }}{% if source.run_id %}: <a href="/runs/{{ source.run_id }}">{{ source.run_id }}</a>{% endif %})</span></h2>
-  <p class="small muted">Highlighted lines are quoted by a field on the right.</p>
+  <div class="small muted" style="margin:8px 0">Highlighted: quoted by a field {{ tip("Highlighted lines are quoted by a field on the right.") }}</div>
   {% for line in source.transcript %}
     <div class="line {{ 'quoted' if loop.index0 in quoted }}"><span class="who">{{ line.speaker }}</span> {{ line.text }}</div>
   {% endfor %}
@@ -59,7 +59,7 @@
   <form method="post" action="/tests/{{ test.id }}/policy" class="box">
     <select name="policy_id">{% for pid, p in POLICIES.items() %}<option value="{{ pid }}">{{ pid }}: {{ p.policy }}</option>{% endfor %}</select>
     <button>Pick policy</button>
-    <div class="small muted">Then the AI drafts "what went wrong" against this one policy (D42).</div>
+    {{ tip('Then the AI drafts "what went wrong" against this one policy (D42).') }}
   </form>
   {% endif %}
 
@@ -81,19 +81,19 @@
   <h2>Results (version {{ history.test_version }})</h2>
   {% if not history.agents %}<p class="muted">No runs on this version yet.</p>{% endif %}
   {% for agent, a in history.agents.items() %}
-  <div class="box"><strong>{{ agent }}</strong>: {{ a.passed }} of {{ a.counted }} passed
+  <div class="box"><strong>{{ agent }}</strong> {{ outcome(a.latest) }} {{ a.passed }} of {{ a.counted }} passed
     {% if a.flaky %}<span class="badge flaky">flaky: mixed results</span>{% endif %}
-    <table class="small">{% for r in a.runs %}
+    <details class="small"><summary>{{ a.runs | length }} run(s)</summary><table class="small">{% for r in a.runs %}
       <tr><td><a href="/runs/{{ r.run_id }}">{{ r.run_id }}</a><br><span class="muted">{{ r.trigger_mode }}{% if r.variant_id %} {{ r.variant_id }}{% endif %}</span></td>
           <td>{{ outcome(r.outcome) }}</td><td>{{ r.why }}{% for fl in r.flags %}<div class="muted">flag: {{ fl }}</div>{% endfor %}</td></tr>
-    {% endfor %}</table></div>
+    {% endfor %}</table></details></div>
   {% endfor %}
   {% if history.older_runs %}<p class="small muted">{{ history.older_runs | length }} run(s) on older versions: not directly comparable, test changed.</p>{% endif %}
 
-  <h2>Version history</h2>
+  <details class="box small"><summary><strong>Version history</strong> ({{ versions | length }})</summary>
   <table class="small">{% for x in versions | reverse %}
     <tr><td><a href="/tests/{{ test.id }}?version={{ x.version }}">v{{ x.version }}</a></td><td>{{ x.status }}</td>
-        <td>{{ x.created_by }}: {{ x.note }}</td><td class="muted">{{ x.created_at[:19] }}</td></tr>{% endfor %}</table>
+        <td>{{ x.created_by }}: {{ x.note }}</td><td class="muted">{{ x.created_at[:19] }}</td></tr>{% endfor %}</table></details>
 </div>
 </div>
 {% endblock %}

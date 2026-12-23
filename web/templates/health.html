@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% from "dash_macros.html" import xn, filters, rows_with_more %}
+{% extends "base.html" %}{% from "dash_macros.html" import xn, filters, rows_with_more %}{% from "macros.html" import tip %}
 {% block body %}
 <h1>Is the testing machine working?</h1>
 {{ filters(f, opts, '/health', tests) }}
@@ -6,7 +6,7 @@
 {% set bad = c.execution.x or c.evaluator.x %}
 <div class="box banner {{ 'bad' if c.execution.x else 'warnbox' if c.not_exercised.x or c.evaluator.x or c.stt.x else '' }}">
   <div style="font-size:18px"><strong>{% if c.execution.x %}Some runs broke{% elif c.not_exercised.x or c.evaluator.x %}Working, with problems to look at{% else %}Working{% endif %}</strong></div>
-  <div class="small">{{ c.execution.x }} execution failure(s), {{ c.not_exercised.x }} run(s) where the test situation didn't fully happen, {{ c.evaluator.x }} evaluator issue(s), {{ c.stt.x }} run(s) with a misheard fact, out of {{ c.execution.n }} runs.</div>
+  <div class="small">out of {{ c.execution.n }} runs {{ tip(c.execution.x ~ " execution failure(s), " ~ c.not_exercised.x ~ " run(s) where the test situation didn't fully happen, " ~ c.evaluator.x ~ " evaluator issue(s), " ~ c.stt.x ~ " run(s) with a misheard fact, out of " ~ c.execution.n ~ " runs.") }}</div>
 </div>
 <div class="cards">
 {% for key, title in [('execution', 'Execution failures'), ('not_exercised', 'Tests not exercised'), ('evaluator', 'Evaluator issues'), ('stt', 'STT mismatches')] %}

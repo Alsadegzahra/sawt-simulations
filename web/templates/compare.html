@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% from "macros.html" import tip %}
 {% macro xn(s) -%}
 {{ s.x }} of {{ s.n }} <span class="muted">({{ '%.0f' % (s.ci[0] * 100) }}–{{ '%.0f' % (s.ci[1] * 100) }}%)</span>
 {%- endmacro %}
@@ -17,15 +17,16 @@
 <div class="box banner {{ 'bad' if res.release.word.startswith('Don') else 'warnbox' if res.release.word.startswith('Not') else '' }}">
   <div style="font-size:18px"><strong>{{ res.release.word }}</strong></div>
   <ul class="small">{% for r in res.release.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
-  <div class="small muted">Rule (D68): no regression on any test, improved on the target test (#{{ target }}), and the inconclusive rate not higher.</div>
+  {% set drafts = res.rows | selectattr('test_status', 'equalto', 'draft') | map(attribute='test_id') | unique | sort | list %}
+  <div class="small muted">{{ res.rows | length }} test(s), {{ n_runs }} runs{% if drafts %} · <strong>Includes draft tests:</strong> {{ drafts | length }} of the tests compared {{ 'is a draft' if drafts | length == 1 else 'are drafts' }} (not marked ready){% endif %} {{ tip("Rule (D68): no regression on any test, improved on the target test (#" ~ target ~ "), and the inconclusive rate not higher.") }}</div>
 </div>
 
-<div class="box small">
+<details class="box small"><summary><strong>More detail</strong>: what this shows and can't establish{% if drafts %}, which tests are drafts{% endif %}</summary>
   <strong>What this shows:</strong> how {{ res.candidate }} and {{ res.baseline }} did on the same {{ res.rows | length }} test(s), same test versions, trigger, seed data, models and settings ({{ n_runs }} runs). "Improved" or "worse" is said only when the 95% intervals don't overlap; different pass rates with overlapping intervals are "no clear difference".<br>
-  {% set drafts = res.rows | selectattr('test_status', 'equalto', 'draft') | map(attribute='test_id') | unique | sort | list %}
-  {% if drafts %}<strong>Includes draft tests:</strong> {{ drafts | length }} of the tests compared {{ 'is a draft' if drafts | length == 1 else 'are drafts' }} (not marked ready): {% for t in drafts %}#{{ t }}{{ ', ' if not loop.last }}{% endfor %}.<br>{% endif %}
-  <strong>What it cannot establish:</strong> with {{ runs_range[0] }}{% if runs_range[1] != runs_range[0] %}–{{ runs_range[1] }}{% endif %} run(s) per version per test, small differences can't be told from luck; situations no test covers aren't measured; the calls are English only, between two AI voices over a LiveKit room, with no real callers and no phone audio.
-</div>
+  {% if drafts %}<strong>Draft tests:</strong> {{ drafts | length }} of the tests compared {{ 'is a draft' if drafts | length == 1 else 'are drafts' }} (not marked ready): {% for t in drafts %}#{{ t }}{{ ', ' if not loop.last }}{% endfor %}.<br>{% endif %}
+  <strong>What it cannot establish:</strong> with {{ runs_range[0] }}{% if runs_range[1] != runs_range[0] %}–{{ runs_range[1] }}{% endif %} run(s) per version per test, small differences can't be told from luck; situations no test covers aren't measured; the calls are English only, between two AI voices over a LiveKit room, with no real callers and no phone audio.<br>
+  <strong>How to read the table:</strong> "x of n" counts passes among the runs that gave an answer about the agent (pass or behavioural failure), with a Wilson 95% interval. pass^{{ PASS_K }} is the chance that {{ PASS_K }} runs in a row all pass, estimated from those runs. Dots: one per run, click for its evidence.
+</details>
 
 <h2>Inconclusive rate per version</h2>
 <p class="small">{{ res.baseline }}: {{ xn(res.inconclusive[res.baseline]) }} · {{ res.candidate }}: {{ xn(res.inconclusive[res.candidate]) }}
@@ -54,9 +55,8 @@
 </tr>
 {% else %}<tr><td colspan="6" class="muted">No test has runs on both versions yet.</td></tr>{% endfor %}
 </table>
-<p class="small muted">"x of n" counts passes among the runs that gave an answer about the agent (pass or behavioural failure), with a Wilson 95% interval. pass^{{ PASS_K }} is the chance that {{ PASS_K }} runs in a row all pass, estimated from those runs. Dots: one per run, click for its evidence.</p>
 
-<h2>What changed in the prompt</h2>
-<pre class="diff box">{% for l in diff %}<span class="df-{{ l.kind }}">{{ l.text }}</span>
-{% else %}The two prompts are the same.{% endfor %}</pre>
+<details class="box"><summary><strong>What changed in the prompt</strong></summary>
+<pre class="diff">{% for l in diff %}<span class="df-{{ l.kind }}">{{ l.text }}</span>
+{% else %}The two prompts are the same.{% endfor %}</pre></details>
 {% endblock %}

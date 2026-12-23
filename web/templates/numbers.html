@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% from "macros.html" import outcome %}
 {% block body %}
-<h1>{{ runs | length }} run(s) behind “{{ key }}”</h1>
-<p class="small muted">{% if f %}Filters: {% for k, v in f.items() %}{{ k }}={{ v }}{{ ', ' if not loop.last }}{% endfor %}. {% endif %}Click a run for its checklist and evidence timeline.</p>
+<h1>Which runs are behind this number?</h1>
+<p class="small muted">{{ runs | length }} run(s) behind “{{ key }}”{% if f %} · filters: {% for k, v in f.items() %}{{ k }}={{ v }}{{ ', ' if not loop.last }}{% endfor %}{% endif %} · click a run for its evidence</p>
 <table class="small"><tr><th>Run</th><th>Test</th><th>Agent</th><th>Mode</th><th>Outcome</th><th>Why</th></tr>
 {% for r in runs %}<tr><td><a href="/runs/{{ r.run_id }}{{ anchor }}">{{ r.run_id }}</a></td><td><a href="/tests/{{ r.test_id }}">#{{ r.test_id }}</a> v{{ r.test_version }}</td><td>{{ r.agent_version }}</td><td>{{ r.mode_label }}</td><td>{{ outcome(r.outcome) }}</td><td>{{ r.why }}</td></tr>
 {% else %}<tr><td colspan="6" class="muted">No runs.</td></tr>{% endfor %}

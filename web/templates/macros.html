@@ -11,8 +11,25 @@
 <span class="badge v-{{ {'pass': 'pass', 'fail': 'fail', '?': 'unsure', 'n/a': 'na'}.get(v, 'na') }}" title="{{ {'pass': 'passed', 'fail': 'failed', '?': 'could not decide (never counted as a pass)', 'n/a': 'did not apply'}.get(v, '') }}">{{ v }}</span>
 {%- endmacro %}
 {% macro criteria(items, priority, evaluator) -%}
-<details class="box small" open><summary><strong>How this test is evaluated</strong> ({{ evaluator }}, before any run)</summary>
+<details class="box small"><summary><strong>How this test is evaluated</strong> ({{ evaluator }}, before any run)</summary>
 <table><tr><th>Check</th><th>What it means</th><th>Decided by</th><th>If it fails</th></tr>
 {% for cid, label, by, what, fail in items %}<tr><td>{{ label }}</td><td>{{ what }}</td><td>{{ by }}</td><td>{{ fail }}</td></tr>{% endfor %}
 </table><p>{{ priority }}</p></details>
+{%- endmacro %}
+{% macro tip(text) -%}
+<details class="help"><summary title="What does this mean?">?</summary><div>{{ text }}</div></details>
+{%- endmacro %}
+{% macro test_title(test, version) -%}
+{# Readable name: a hand-given slug as words, else the test's goal (shortened). #}
+{% set goal = (version.fields.goal.value if version.fields.goal and version.fields.goal.value else '') | replace(' at Najd Terrace', '') %}
+{%- if not test.slug.startswith('from_') %}{{ test.slug | replace('_', ' ') | capitalize }}{% else %}{{ goal | truncate(90, false, '…', 0) or test.slug }}{% endif -%}
+{%- endmacro %}
+{% macro open_target() -%}
+{# Opens a folded section when a link points inside it (e.g. a check's "see in timeline"). #}
+<script>
+function openTarget() { var t = location.hash && document.getElementById(location.hash.slice(1));
+  for (var e = t; e; e = e.parentElement) if (e.tagName === 'DETAILS') e.open = true;
+  if (t) t.scrollIntoView(); }
+window.addEventListener('hashchange', openTarget); window.addEventListener('DOMContentLoaded', openTarget);
+</script>
 {%- endmacro %}
