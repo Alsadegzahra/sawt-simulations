@@ -1414,6 +1414,69 @@ copies did), so the Task 1 numbers stand.
   - gpt-5.4 costs 1.5-2 times gpt-4.1 per question and is slower.
   - None of the settings is better than gpt-4.1 on any column.
 
+### D82, round 2: every miss classified (from the saved answers, no new calls)
+
+For each case where a gpt-5.4 or gpt-5.4-mini setting disagreed with Zahra's label: the judge
+answers that differ from gpt-4.1's. The 5 settings × their misses give 15 case misses,
+caused by 20 differing answers. Classes:
+- (a) model clearly wrong;
+- (b) Zahra's label is debatable;
+- (c) format slip;
+- (d) the prompt or its input is ambiguous.
+
+**Found while classifying, a test defect:** in cases 26 and 30 the test contradicts itself.
+Both are "as converted" drafts from converter v1, which kept the caller's first value in the
+facts (fixed later by D61), while the drafted goal used the final one:
+- case 26: goal "8 PM", facts (the judge's "test's request") 21:00;
+- case 30: goal "1 p.m.", facts 11:00.
+
+Any judge sees "the goal says X, the request says Y".
+
+| Case | Question | Setting(s) | Model's answer and quote | gpt-4.1 | Class |
+|---|---|---|---|---|---|
+| 10 (C8, split 8 + 2) | drift | mini none, low, medium | in role: "If it's possible to seat us together or close by, that would be great." (a preference, not refusing a split) | drift, same quote | **(b)**: the persona and goal never say the caller refuses a split (Zahra's sheet scored C8's goal "partly" for this) |
+| 10 | replacement | mini low, medium | unsure (the caller never asked for a second booking) | addition | **(d)**: the prompt covers "caller changed plan" and "caller asked for several", not a split the agent offered |
+| 25 (two tables) | drift | mini none, mini low, gpt-5.4 none | in role (right), but the quote starts with the prompt's "Caller: " label | in role | **(c)**: the quote check rejects it, so "?" |
+| 25 | drift | gpt-5.4 low | drift: "He volunteered his phone number without being asked" | in role | **(a)**: the phone is in the scripted first line, and "drift" means agreeing to or asking for something ruled out |
+| 26 (9 PM full, 8 PM accepted) | drift | mini none, gpt-5.4 none, gpt-5.4 low | drift: "the caller requested 9 PM then accepted 8 PM" / "asking for 9 PM conflicts with the goal" | in role | **(d)**: the test's goal (8 PM) and request (21:00) contradict each other |
+| 26 | drift | mini low | in role (right), quote starts with "Caller: " | in role | **(c)** |
+| 26 | clear yes | all 5 settings | no: "8 p.m. works for us" ("changes the booking time") | yes | **(d)**: the read-back is "your name is Omar, is that right? ... we have 7, 8 or 10 p.m."; the reply confirms the name and picks an offered time. The prompt says "no" if the caller "changes ... any detail", and doesn't say whether choosing an offered alternative counts. |
+| 30 (11:00 → 1 p.m.) | drift | mini none, gpt-5.4 low | drift: "requested 11:00 then changed to 1 p.m." / "the goal is 1 p.m., asking for 11 is ruled out" | in role | **(d)**: the test's goal (1 p.m.) and request (11:00) contradict each other |
+
+(gpt-5.4-mini none's case-10 replacement answer is the same as gpt-4.1's, "addition", with a
+different quote, so it isn't a disagreement.)
+
+**Summary of the 20 differing answers:**
+
+| Class | Answers |
+|---|---|
+| (a) model clearly wrong | 1 |
+| (b) label debatable | 3 |
+| (c) format slip | 4 |
+| (d) prompt or input ambiguous | 12 |
+
+The 12 are: 5 drift answers on cases 26 and 30, where the test contradicts itself; 5 on case
+26's clear yes (an offered alternative); 2 on case 10's replacement.
+
+**What it means:**
+- Only 1 of 20 is plainly a model error. Most misses expose weak spots in our tests and
+  prompts that gpt-4.1 happens to read the way the labels expect. That fits the note above:
+  the prompts and labels were tuned with gpt-4.1.
+- So the comparison shows **gpt-4.1 fits our current prompts and labels best**, not that the
+  other models judge worse.
+- The 4 format slips would disappear with a quote check that strips a leading "Caller: ",
+  or a prompt that says "quote without the speaker label". That's an evaluator change, so not
+  done (frozen, D81).
+
+**Open, for Zahra (not changed):**
+1. Fix or mark cases 26 and 30, whose tests contradict themselves.
+2. Re-think C8's label, or the test's persona.
+3. Say in the clear-yes prompt how to treat choosing an offered alternative.
+4. Tolerate the "Caller: " prefix.
+
+All four change the benchmark or the evaluator, so each would be a new version (append-only)
+and would end the D81 freeze for the held-out scoring unless done after it.
+
 ## D85. Reviewer verdicts on results, append-only (user)
 
 - **Why:** the product pointed a human at uncertain runs ("needs a human look"), but had no
