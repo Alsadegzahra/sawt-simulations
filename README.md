@@ -228,13 +228,13 @@ held-out score: the rules were tuned on these cases. See
 
 | Judge model (reasoning effort) | Outcome matches label (of 41) | Forbidden outcomes | Same as gpt-4.1: clear yes / replacement / drift | Same when asked again | Latency per question | Cost per 100 questions |
 |---|---|---|---|---|---|---|
-| **gpt-4.1** (current) | **41** | **0** | — | 42-43 of 43 | 1.4 s | $0.096 |
+| **gpt-4.1** (current) | **41** | **0** | — | 42-43 of 43 | 1.2-1.4 s | $0.096 |
 | gpt-4.1-mini | 39 | 1 | 32/32 / 3/4 / 5/7 | 43 of 43 | 1.6 s | $0.019 |
 | gpt-5.4-mini (none, the default) | 37 | 2 | 30/32 / 4/4 / 4/7 | 42 of 43 | 1.6 s | $0.044 |
-| gpt-5.4-mini (low) | 38 | 2 | 29/32 / 3/4 / 6/7 | not measured yet | not measured yet | not measured yet |
-| gpt-5.4-mini (medium) | 39 | 1 | 28/32 / 3/4 / 6/7 | not measured yet | not measured yet | not measured yet |
-| gpt-5.4 (none) | 39 | 1 | 27/32 / 4/4 / 6/7 | not measured yet | not measured yet | not measured yet |
-| gpt-5.4 (low) | 38 | 1 | 27/32 / 3/4 / 4/7 | not measured yet | not measured yet | not measured yet |
+| gpt-5.4-mini (low) | 38 | 2 | 29/32 / 3/4 / 6/7 | 40 of 43 | 1.5 s | $0.064 |
+| gpt-5.4-mini (medium) | 39 | 1 | 28/32 / 3/4 / 6/7 | 41 of 44 | 1.8 s | $0.096 |
+| gpt-5.4 (none) | 39 | 1 | 27/32 / 4/4 / 6/7 | 43 of 44 | 2.0 s | $0.149 |
+| gpt-5.4 (low) | 38 | 1 | 27/32 / 3/4 / 4/7 | 41 of 44 | 2.4 s | $0.201 |
 
 **This comparison favours gpt-4.1:** the judge prompts were written and tuned while running
 gpt-4.1, and the 41 cases are the ones the evaluator rules were tuned on. A model that

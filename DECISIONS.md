@@ -1368,7 +1368,7 @@ copies did), so the Task 1 numbers stand.
   with "429: no credits remaining" on the OpenAI account. Its latency and token counts were
   only in memory and were lost. The first-pass results were rebuilt from the saved answers
   with 0 new calls (`judge_compare_v3.json`). Consistency, latency and cost for the four new
-  settings are **not measured yet**; they need credits.
+  settings were filled in once credits were added (below).
 - **Fix:** `judge_compare.py` now appends every call to `data/judge_calls.jsonl` as it
   returns, and `--no-consistency` runs the first pass only.
 - **Combined table** (rows 1-3 from round 1, rows 4-7 from round 2; prices per 1M tokens:
@@ -1376,13 +1376,13 @@ copies did), so the Task 1 numbers stand.
 
   | Judge model (reasoning effort) | Outcome matches label (of 41) | Forbidden outcomes | Same as gpt-4.1: clear yes / replacement / drift | Same when asked again | Latency per question | Cost per 100 questions |
   |---|---|---|---|---|---|---|
-  | **gpt-4.1** (current) | **41** | **0** | — | 42-43 of 43 | 1.4 s | $0.096 |
+  | **gpt-4.1** (current) | **41** | **0** | — | 42-43 of 43 | 1.2-1.4 s | $0.096 |
   | gpt-4.1-mini | 39 | 1 | 32/32 / 3/4 / 5/7 | 43 of 43 | 1.6 s | $0.019 |
   | gpt-5.4-mini (none, the default) | 37 | 2 | 30/32 / 4/4 / 4/7 | 42 of 43 | 1.6 s | $0.044 |
-  | gpt-5.4-mini (low) | 38 | 2 | 29/32 / 3/4 / 6/7 | not measured yet | not measured yet | not measured yet |
-  | gpt-5.4-mini (medium) | 39 | 1 | 28/32 / 3/4 / 6/7 | not measured yet | not measured yet | not measured yet |
-  | gpt-5.4 (none) | 39 | 1 | 27/32 / 4/4 / 6/7 | not measured yet | not measured yet | not measured yet |
-  | gpt-5.4 (low) | 38 | 1 | 27/32 / 3/4 / 4/7 | not measured yet | not measured yet | not measured yet |
+  | gpt-5.4-mini (low) | 38 | 2 | 29/32 / 3/4 / 6/7 | 40 of 43 | 1.5 s | $0.064 |
+  | gpt-5.4-mini (medium) | 39 | 1 | 28/32 / 3/4 / 6/7 | 41 of 44 | 1.8 s | $0.096 |
+  | gpt-5.4 (none) | 39 | 1 | 27/32 / 4/4 / 6/7 | 43 of 44 | 2.0 s | $0.149 |
+  | gpt-5.4 (low) | 38 | 1 | 27/32 / 3/4 / 4/7 | 41 of 44 | 2.4 s | $0.201 |
 
 - **The misses:**
   - Case 26 (a time change the caller asked for, then a yes) is missed by every new setting.
@@ -1401,8 +1401,18 @@ copies did), so the Task 1 numbers stand.
   cheapest (gpt-4.1-mini) is the closest.
 - **Prepared, not run:** `judge_compare.py --heldout` runs the same comparison on the 12
   held-out runs against Zahra's blind labels. It refuses to start until all 12 are labelled.
-- **Next, with credits:** re-run only the consistency pass for the four new settings (the
-  first pass comes from saved answers) and fill in the missing columns.
+- **Consistency pass done (credits added; `judge_compare_v4.json`).** The first pass came from
+  saved answers: 0 new calls, the same numbers as `v3`. 218 consistency calls were each logged
+  as they returned (`data/judge_calls.jsonl`). Latency and cost come from that second asking
+  and count reasoning tokens as output. Mean reasoning tokens per question: gpt-5.4-mini low
+  37, medium 110; gpt-5.4 none 0, low 31. A setting that answered a question differently in
+  the first pass can be asked one more distinct question (44 rather than 43).
+- **What the new columns add:**
+  - Reasoning makes gpt-5.4-mini slower and dearer without making it more accurate or more
+    consistent: medium costs as much as gpt-4.1 ($0.096 per 100) and repeats itself less
+    often (41 of 44).
+  - gpt-5.4 costs 1.5-2 times gpt-4.1 per question and is slower.
+  - None of the settings is better than gpt-4.1 on any column.
 
 ## D85. Reviewer verdicts on results, append-only (user)
 
