@@ -19,7 +19,7 @@ Last checked: 2026-12-22 (after evaluator v9, judge v2 and the evidence-run comm
 | G2 | Helps a reviewer turn a reported call failure into a repeatable test, exercise the agent, and understand whether a change improved it | Task 1 flow, `/compare`, `/quality` | D35, D53, D68 | main test (version 4): v1 failed 5 of 5, v2 passed 5 of 5; the Wilson intervals separate | done |
 | G3 | "Remain dependable when many simulations run together or something fails partway through" | `run_engine.py` (up to 3 at once, one process per run, a crashed process recorded as an execution failure) | D47, D54 | many batches of 3-5 runs at once | **partial**: mostly Task 3 (out of scope); no interruption or recovery test |
 | G4 | "For every task you implement, provide a runnable benchmark and its measured results"; the benchmark assesses the product, not only the voice agent | `benchmark/`, `docs/benchmark_task*_results.md` | D43, D76-D80 | Task 1: facts 50 of 50, goal 9 of 10 yes, situation 8 of 10 yes, Level 2 runs. Task 2: 41 of 41 cases | done; runnable from a clone since D80 (the Task 2 benchmark's edited cases need an OpenAI key for the judge) |
-| G5 | "Explain what your evidence establishes" | both benchmark docs (limits sections), the comparison's "what it can't establish" box | D68 | — | **partial**: the Task 2 benchmark isn't held out yet (the evaluator rules were tuned on its cases) |
+| G5 | "Explain what your evidence establishes" | both benchmark docs (limits sections), the comparison's "what it can't establish" box | D68 | — | **partial**: the held-out check is small (12 runs, 12 of 12) and has only passes and behavioural failures |
 
 ## Starting point
 
@@ -74,7 +74,7 @@ Last checked: 2026-12-22 (after evaluator v9, judge v2 and the evidence-run comm
 | T2-12 | Move easily from a concerning result to its evidence | dashboard number → its runs → result page → check → highlighted turns in the timeline | D72, D74 | — | done |
 | T2-13 | Show a comparison between agent versions, and what it supports and cannot establish | `/compare`: Wilson intervals, pass^k, "run N more", comparability checklist, "what it can't establish" box | D68, D69, D73 | main test v1 0 of 5 vs v2 5 of 5 | done |
 | T2-14 | Investigate a problem from the Task 3 swarm | — | — | — | **n/a** (Task 3 out of scope); the demo investigates a problem found in Task 1 instead |
-| T2-B1 | A benchmark of the evaluation and results product: what success means, measurement, results, limits | `benchmark/task2_*`, `docs/benchmark_task2_results.md` | D76-D79 | 41 labelled cases: 41 of 41 outcomes, 121 of 121 designed checks, 0 must-not broken | **partial**: not held out (rules tuned on these cases); measures the evaluator, not yet the results views |
+| T2-B1 | A benchmark of the evaluation and results product: what success means, measurement, results, limits | `benchmark/task2_*`, `docs/benchmark_task2_results.md` | D76-D79 | 41 labelled cases: 41 of 41 outcomes, 121 of 121 designed checks, 0 must-not broken | **partial**: the 41 cases aren't held out; 12 fresh runs labelled blind agree 12 of 12 (D81), but only passes and behavioural failures; the results pages are checked for evidence links (D84), not timed with a reviewer |
 
 ## Delivery
 

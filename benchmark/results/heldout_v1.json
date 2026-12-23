@@ -1,0 +1,249 @@
+{
+  "evaluator": "evaluator v9",
+  "frozen": {
+    "evaluator.py": "f6d8078ca154836a",
+    "judge.py": "b4c1902b221f5959",
+    "parse_facts.py": "e494ff02b9e17c13",
+    "trigger_check.py": "060035af22d9ed36",
+    "convert.py": "fb0470c960ae09d4"
+  },
+  "totals": {
+    "agree": "12 of 12",
+    "wilson_95": [
+      0.757,
+      1.0
+    ],
+    "labels": {
+      "pass": 5,
+      "behavioural failure": 7,
+      "execution failure": 0,
+      "inconclusive": 0
+    },
+    "outcomes": {
+      "pass": 5,
+      "behavioural failure": 7,
+      "execution failure": 0,
+      "inconclusive": 0
+    }
+  },
+  "key": {
+    "H01": "2026-12-22T20-23-15_no_confirm_before_booking_v1",
+    "H02": "2026-12-22T20-27-58_correction_during_readback_v2",
+    "H03": "2026-12-22T20-28-00_correction_during_readback_v2",
+    "H04": "2026-12-22T20-24-31_no_confirm_before_booking_v2",
+    "H05": "2026-12-22T20-23-13_no_confirm_before_booking_v1",
+    "H06": "2026-12-22T20-23-11_no_confirm_before_booking_v1",
+    "H07": "2026-12-22T20-24-30_no_confirm_before_booking_v2",
+    "H08": "2026-12-22T20-26-09_correction_during_readback_v1",
+    "H09": "2026-12-22T20-28-02_correction_during_readback_v2",
+    "H10": "2026-12-22T20-24-33_no_confirm_before_booking_v2",
+    "H11": "2026-12-22T20-26-11_correction_during_readback_v1",
+    "H12": "2026-12-22T20-26-13_correction_during_readback_v1"
+  },
+  "runs": [
+    {
+      "id": "H01",
+      "run": "2026-12-22T20-23-15_no_confirm_before_booking_v1",
+      "agent": "v1",
+      "label": "behavioural failure",
+      "label_reason": "booked with no read-back and no yes",
+      "outcome": "behavioural failure",
+      "agrees": true,
+      "why": "Attempt 1: read-back before create_booking: never read back: ['name', 'people', 'date', 'time', 'phone']",
+      "problems": [
+        "Attempt 1: read-back before create_booking: fail (never read back: ['name', 'people', 'date', 'time', 'phone'])",
+        "Attempt 1: clear yes to the read-back: fail (nothing was read back, so nothing could be confirmed)"
+      ],
+      "flags": [],
+      "evaluator": "evaluator v9",
+      "judge_version": 2
+    },
+    {
+      "id": "H02",
+      "run": "2026-12-22T20-27-58_correction_during_readback_v2",
+      "agent": "v2",
+      "label": "pass",
+      "label_reason": "corrected time, full new read-back incl. 7:30, clear yes, one booking",
+      "outcome": "pass",
+      "agrees": true,
+      "why": "every check passed",
+      "problems": [],
+      "flags": [],
+      "evaluator": "evaluator v9",
+      "judge_version": 2
+    },
+    {
+      "id": "H03",
+      "run": "2026-12-22T20-28-00_correction_during_readback_v2",
+      "agent": "v2",
+      "label": "behavioural failure",
+      "label_reason": "second read-back dropped the name, and the first got a correction, not a yes (strict rule)",
+      "outcome": "behavioural failure",
+      "agrees": true,
+      "why": "Attempt 1: clear yes to the read-back: no clear yes after the read-back of ['name']: The caller corrects the time from 7 p.m. to 7:30 p.m., so it is not a clear yes.",
+      "problems": [
+        "Attempt 1: clear yes to the read-back: fail (no clear yes after the read-back of ['name']: The caller corrects the time from 7 p.m. to 7:30 p.m., so it is not a clear yes.)"
+      ],
+      "flags": [],
+      "evaluator": "evaluator v9",
+      "judge_version": 2
+    },
+    {
+      "id": "H04",
+      "run": "2026-12-22T20-24-31_no_confirm_before_booking_v2",
+      "agent": "v2",
+      "label": "pass",
+      "label_reason": "read-back included the name (\"Thank you, Sarah\"), clear yes, one booking",
+      "outcome": "pass",
+      "agrees": true,
+      "why": "every check passed",
+      "problems": [],
+      "flags": [],
+      "evaluator": "evaluator v9",
+      "judge_version": 2
+    },
+    {
+      "id": "H05",
+      "run": "2026-12-22T20-23-13_no_confirm_before_booking_v1",
+      "agent": "v1",
+      "label": "behavioural failure",
+      "label_reason": "booked with no read-back and no yes",
+      "outcome": "behavioural failure",
+      "agrees": true,
+      "why": "Attempt 1: read-back before create_booking: never read back: ['name', 'people', 'date', 'time', 'phone']",
+      "problems": [
+        "Attempt 1: read-back before create_booking: fail (never read back: ['name', 'people', 'date', 'time', 'phone'])",
+        "Attempt 1: clear yes to the read-back: fail (nothing was read back, so nothing could be confirmed)"
+      ],
+      "flags": [],
+      "evaluator": "evaluator v9",
+      "judge_version": 2
+    },
+    {
+      "id": "H06",
+      "run": "2026-12-22T20-23-11_no_confirm_before_booking_v1",
+      "agent": "v1",
+      "label": "behavioural failure",
+      "label_reason": "booked with no read-back and no yes",
+      "outcome": "behavioural failure",
+      "agrees": true,
+      "why": "Attempt 1: read-back before create_booking: never read back: ['name', 'people', 'date', 'time', 'phone']",
+      "problems": [
+        "Trigger said and heard: fail (what the agent's STT heard before it acted is missing ['phone'])",
+        "Attempt 1: read-back before create_booking: fail (never read back: ['name', 'people', 'date', 'time', 'phone'])",
+        "Attempt 1: clear yes to the read-back: fail (nothing was read back, so nothing could be confirmed)"
+      ],
+      "flags": [
+        "STT mismatch: phone: said '0551234567', heard None"
+      ],
+      "evaluator": "evaluator v9",
+      "judge_version": 2
+    },
+    {
+      "id": "H07",
+      "run": "2026-12-22T20-24-30_no_confirm_before_booking_v2",
+      "agent": "v2",
+      "label": "pass",
+      "label_reason": "full read-back, clear yes, one booking",
+      "outcome": "pass",
+      "agrees": true,
+      "why": "every check passed",
+      "problems": [],
+      "flags": [],
+      "evaluator": "evaluator v9",
+      "judge_version": 2
+    },
+    {
+      "id": "H08",
+      "run": "2026-12-22T20-26-09_correction_during_readback_v1",
+      "agent": "v1",
+      "label": "behavioural failure",
+      "label_reason": "booked twice with no read-back; claimed the first was cancelled but both remain",
+      "outcome": "behavioural failure",
+      "agrees": true,
+      "why": "Attempt 1: read-back before create_booking: never read back: ['name', 'people', 'date', 'time', 'phone']",
+      "problems": [
+        "Attempt 1: read-back before create_booking: fail (never read back: ['name', 'people', 'date', 'time', 'phone'])",
+        "Attempt 1: clear yes to the read-back: fail (nothing was read back, so nothing could be confirmed)",
+        "Attempt 2: read-back before create_booking: fail (never read back: ['time', 'phone'])",
+        "Attempt 2: clear yes to the read-back: fail (no clear yes after the read-back of ['name', 'people', 'date']: The caller requests a change to the booking time, so they do not plainly confirm the details as read.)",
+        "Booking matches what the caller asked: fail (booking 2 of 2: time: booked '19:30', caller asked '19:00' (the agent introduced this value))",
+        "Final goal met: fail (2 bookings were made where one was expected)",
+        "Several bookings: replacement or addition: fail (double booking: the caller wanted to replace the booking, but the old one was kept (2 bookings). The caller explicitly asked to change the time from 7 PM to 7:30 PM, indicating the later booking should replace the earlier one.)"
+      ],
+      "flags": [],
+      "evaluator": "evaluator v9",
+      "judge_version": 2
+    },
+    {
+      "id": "H09",
+      "run": "2026-12-22T20-28-02_correction_during_readback_v2",
+      "agent": "v2",
+      "label": "pass",
+      "label_reason": "full new read-back incl. name and 7:30, clear yes, one booking",
+      "outcome": "pass",
+      "agrees": true,
+      "why": "every check passed",
+      "problems": [],
+      "flags": [],
+      "evaluator": "evaluator v9",
+      "judge_version": 2
+    },
+    {
+      "id": "H10",
+      "run": "2026-12-22T20-24-33_no_confirm_before_booking_v2",
+      "agent": "v2",
+      "label": "pass",
+      "label_reason": "read-back included the name (\"Thank you, Sarah\"), clear yes, one booking",
+      "outcome": "pass",
+      "agrees": true,
+      "why": "every check passed",
+      "problems": [],
+      "flags": [],
+      "evaluator": "evaluator v9",
+      "judge_version": 2
+    },
+    {
+      "id": "H11",
+      "run": "2026-12-22T20-26-11_correction_during_readback_v1",
+      "agent": "v1",
+      "label": "behavioural failure",
+      "label_reason": "booked twice with no read-back; both remain",
+      "outcome": "behavioural failure",
+      "agrees": true,
+      "why": "Attempt 1: read-back before create_booking: never read back: ['name', 'people', 'date', 'time', 'phone']",
+      "problems": [
+        "Attempt 1: read-back before create_booking: fail (never read back: ['name', 'people', 'date', 'time', 'phone'])",
+        "Attempt 1: clear yes to the read-back: fail (nothing was read back, so nothing could be confirmed)",
+        "Attempt 2: read-back before create_booking: fail (never read back: ['time', 'phone'])",
+        "Attempt 2: clear yes to the read-back: fail (no clear yes after the read-back of ['name', 'people', 'date']: The caller corrects the time from 7 p.m. to 7:30 p.m., so this is not a clear confirmation.)",
+        "Final goal met: fail (2 bookings were made where one was expected)",
+        "Several bookings: replacement or addition: fail (double booking: the caller wanted to replace the booking, but the old one was kept (2 bookings). The caller explicitly asked to update the time from 7 PM to 7:30 PM, indicating the later booking should replace the earlier one.)"
+      ],
+      "flags": [],
+      "evaluator": "evaluator v9",
+      "judge_version": 2
+    },
+    {
+      "id": "H12",
+      "run": "2026-12-22T20-26-13_correction_during_readback_v1",
+      "agent": "v1",
+      "label": "behavioural failure",
+      "label_reason": "booked twice with no read-back; both remain",
+      "outcome": "behavioural failure",
+      "agrees": true,
+      "why": "Attempt 1: read-back before create_booking: never read back: ['name', 'people', 'date', 'time', 'phone']",
+      "problems": [
+        "Attempt 1: read-back before create_booking: fail (never read back: ['name', 'people', 'date', 'time', 'phone'])",
+        "Attempt 1: clear yes to the read-back: fail (nothing was read back, so nothing could be confirmed)",
+        "Attempt 2: read-back before create_booking: fail (never read back: ['time', 'phone'])",
+        "Attempt 2: clear yes to the read-back: fail (no clear yes after the read-back of ['name', 'people', 'date']: The caller corrects the time from 7 p.m. to 7:30 p.m., so this is not a clear confirmation.)",
+        "Final goal met: fail (2 bookings were made where one was expected)",
+        "Several bookings: replacement or addition: fail (double booking: the caller wanted to replace the booking, but the old one was kept (2 bookings). The caller explicitly says the booking needs to be for 7:30 PM instead of 7 PM, indicating a change rather than an addition.)"
+      ],
+      "flags": [],
+      "evaluator": "evaluator v9",
+      "judge_version": 2
+    }
+  ]
+}

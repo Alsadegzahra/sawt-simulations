@@ -14,7 +14,7 @@ flowchart TD
     D["4. Simulation<br/>In: ready test + agent v1/v2 → Out: run record<br/><i>LiveKit, both sides cascaded STT → gpt-4.1 → TTS; trigger line exact or an approved variant</i>"]
     E["5. Evaluator — Task 2<br/>In: run record → Out: 1 of 4 outcomes + evidence<br/><i>Code checks; gpt-4.1 judge for 3 narrow questions; no silent pass</i>"]
     F["6. Results and dashboards — Task 2<br/>In: results → Out: v1 vs v2 verdict, runs flagged for a human look; reviewer verdicts recorded<br/><i>result page, /compare with Wilson intervals, /quality, /health</i>"]
-    G[["Benchmarks<br/>Task 1: facts 50/50, goal 9/10, situation 8/10<br/>Task 2: 41/41 labelled cases (not held out), judge models compared, 12 held-out runs (labelling pending)"]]
+    G[["Benchmarks<br/>Task 1: facts 50/50, goal 9/10, situation 8/10<br/>Task 2: 41/41 labelled cases (not held out), 12/12 held-out runs (pass + behavioural failure only), judge models compared (all 12/12 held out)"]]
 
     A --> B --> C --> D --> E --> F
     G -. checks .-> B
@@ -207,14 +207,16 @@ version and run settings. A later pass never hides an earlier failure.
 comparison, and two dashboards. Every number on the dashboards links down to the runs behind
 it and their evidence.
 
-**Benchmark:** 41 cases with Zahra's labels; evaluator v9 agrees on 41 of 41. That is not a
-held-out score: the rules were tuned on these cases. See
+**Benchmark:** 41 designed cases with Zahra's labels; evaluator v9 agrees on 41 of 41. That
+is not a held-out score: the rules were tuned on these cases. On 12 fresh runs labelled blind
+before scoring, the frozen evaluator agrees on 12 of 12 (Wilson 95% 0.76 to 1.00). That set
+has only passes and behavioural failures. See
 [docs/benchmark_task2_results.md](docs/benchmark_task2_results.md).
 
 **Limits:**
 - One use case, one policy, English only.
 - The AI judge, the agent, the digital human and the test drafter are all gpt-4.1.
-- The benchmark isn't held out yet.
+- The held-out check is small (12 runs) and has only passes and behavioural failures.
 - **Judge model: measured** (D82, table below). gpt-4.1 stays the judge. The comparison
   favours it, because the prompts were tuned on gpt-4.1.
 - **Agent models: no alternative was measured** (D12, D31). The agent, the digital human and the
@@ -240,6 +242,11 @@ held-out score: the rules were tuned on these cases. See
 gpt-4.1, and the 41 cases are the ones the evaluator rules were tuned on. A model that
 disagrees with gpt-4.1 isn't necessarily wrong; on these cases it disagrees with Zahra's
 labels too, but a fair test would tune the prompts per model and score held-out runs.
+
+**On the 12 held-out runs** (`judge_compare_heldout_v1.json`), every setting matches the
+label on 12 of 12. That doesn't separate them: only 16 judge questions came up, and no
+outcome turned on one. gpt-5.4-mini at low and medium effort again called a scripted caller
+correction a drift.
 
 ## The website
 

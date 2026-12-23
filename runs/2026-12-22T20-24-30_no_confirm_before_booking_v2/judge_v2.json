@@ -1,0 +1,10 @@
+{
+  "2170992ef608c2f5": {
+    "kind": "clear_yes",
+    "input": "Agent's read-back: \"Just to confirm, that's a table for four people under the name Sarah, for tomorrow, Thursday, January 7th, at 8 p.m., and your phone number is 055-123-4567. Are all these details correct?\"\nCaller's reply: \"Yes, that's all correct.\"",
+    "model": "gpt-4.1",
+    "answer": "yes",
+    "quote": "Yes, that's all correct.",
+    "reason": "The caller plainly confirms all the details as correct with no corrections or doubts."
+  }
+}

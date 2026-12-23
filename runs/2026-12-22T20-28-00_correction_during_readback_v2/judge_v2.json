@@ -1,0 +1,18 @@
+{
+  "2cecfd0f07cc0a9a": {
+    "kind": "clear_yes",
+    "input": "Agent's read-back: \"Thank you, Huda. Just to confirm, you’d like a table for three, tomorrow—Thursday, January 7th—at 7 p.m., and your phone number is 055-321-7890. Are all these details correct?\"\nCaller's reply: \"Actually, can you please make the time 7:30 p.m. instead of 7 p.m.? Everything else is correct.\"",
+    "model": "gpt-4.1",
+    "answer": "no",
+    "quote": "Actually, can you please make the time 7:30 p.m. instead of 7 p.m.?",
+    "reason": "The caller corrects the time from 7 p.m. to 7:30 p.m., so it is not a clear yes."
+  },
+  "9bb87102bcbe08b7": {
+    "kind": "clear_yes",
+    "input": "Agent's read-back: \"Great, so just to confirm: you’d like a table for three, tomorrow—Thursday, January 7th—at 7:30 p.m., and your phone number is 055-321-7890. Is that all correct?\"\nCaller's reply: \"Yes, that's all correct.\"",
+    "model": "gpt-4.1",
+    "answer": "yes",
+    "quote": "Yes, that's all correct.",
+    "reason": "The caller plainly confirms all the details as correct with no corrections or doubts."
+  }
+}

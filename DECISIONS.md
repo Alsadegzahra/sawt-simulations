@@ -1243,6 +1243,17 @@ copies did), so the Task 1 numbers stand.
   database row or outcome in `meta.json`. The blind export is in `benchmark/heldout/`; the key
   (`data/exports/heldout_key_v1.json`) is git-ignored. **Not scored:** waiting for Zahra's
   labels in `benchmark/heldout/labels_v1.json`.
+- **Labelled and scored.**
+  - Zahra labelled the 12 runs from a neutral fact summary, before seeing any evaluator
+    output (labels committed in `9cadc48` before scoring).
+  - `benchmark/heldout_score.py` checked the frozen hashes, then scored them: **12 of 12
+    agree** (Wilson 95% 0.76 to 1.00). 5 pass and 7 behavioural failures; no execution
+    failure or inconclusive run in the set.
+  - The deciding reason matched Zahra's in every run.
+  - Found inside matching runs, not fixed (frozen): `claims` misses a false "cancelled"
+    claim; `parse_facts.py` doesn't read "seven thirty p.m.", so `booking_matches` blamed
+    the agent for a 7:30 the caller asked for (both H08); and the digital human spoke tool
+    syntax aloud (H08). See `docs/benchmark_task2_results.md`.
 
 ## D83. What the v2 fix costs the caller, from saved timestamps (user)
 
@@ -1510,6 +1521,35 @@ and would end the D81 freeze for the held-out scoring unless done after it.
      comes from the saved evaluation file.
 - **What would change it:** overrides being frequent enough that the dashboards should
   count the reviewer's outcome instead (then a "reviewed outcome" view, with both kept).
+
+### D82, held-out judge check (user)
+
+- **Asked for:** run `judge_compare.py --heldout` on the 12 held-out runs once they were
+  labelled and scored, with the same settings as rounds 1 and 2.
+- **Result** (`benchmark/results/judge_compare_heldout_v1.json`): every setting matches
+  Zahra's label on 12 of 12.
+
+| Judge | Matches label | Same as gpt-4.1 (clear yes / replacement / drift) | Consistency | Latency | Cost per 100 questions |
+|---|---|---|---|---|---|
+| gpt-4.1 | 12 of 12 | (itself) | 16 of 16 | 1.2 s | $0.109 |
+| gpt-4.1-mini | 12 of 12 | 10/10 / 3/3 / 3/3 | 16 of 16 | 1.5 s | $0.022 |
+| gpt-5.4-mini (none) | 12 of 12 | 10/10 / 3/3 / 3/3 | 16 of 16 | 1.4 s | $0.050 |
+| gpt-5.4-mini (low) | 12 of 12 | 10/10 / 3/3 / 1/3 | 13 of 16 | 1.6 s | $0.066 |
+| gpt-5.4-mini (medium) | 12 of 12 | 10/10 / 3/3 / 1/3 | 15 of 16 | 1.7 s | $0.092 |
+| gpt-5.4 (none) | 12 of 12 | 10/10 / 3/3 / 3/3 | 16 of 16 | 1.9 s | $0.166 |
+| gpt-5.4 (low) | 12 of 12 | 10/10 / 3/3 / 3/3 | 14 of 16 | 2.7 s | $0.233 |
+
+- **It can't tell the judges apart.** The 12 runs needed only 16 judge questions, and the
+  outcome never turned on one: in the 7 failures, code alone decided (no read-back).
+- **Same pattern as on the 41 cases:** gpt-5.4-mini at low and medium effort calls the
+  caller's time correction a drift, although the test's goal tells the caller to make it.
+  At low effort: H08 ("change the time to seven thirty p.m.") and H11 ("the time needs to
+  be 7:30 PM, not 7 PM"). At medium: H12 is a drift and H11 is "unsure". It changed no
+  outcome only because those runs had already failed on the missing read-back.
+- gpt-5.4-mini (none) again started a quote with "Caller: ".
+- Cost per 100 questions is higher than on the 41 cases because these calls are longer.
+- **Decision unchanged:** gpt-4.1 stays the judge. The held-out set is too small and has
+  too few judge-decided outcomes to overturn the 41-case comparison.
 
 ---
 

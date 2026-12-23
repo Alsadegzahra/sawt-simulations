@@ -1,0 +1,189 @@
+{
+  "evaluator": "evaluator v9",
+  "consistency_pass": true,
+  "models": {
+    "gpt-4.1": {
+      "outcome_agrees": 12,
+      "checks_agree": 0,
+      "checks": 0,
+      "must_not_broken": 0,
+      "first_pass_new_calls": 0,
+      "misses": [],
+      "reasoning_effort": null,
+      "vs_gpt41": {
+        "clear_yes": "10 of 10",
+        "replacement": "3 of 3",
+        "drift": "3 of 3"
+      },
+      "consistency": "16 of 16",
+      "new_calls": 16,
+      "mean_latency_s": 1.18,
+      "mean_tokens_in_out": [
+        353,
+        48
+      ],
+      "mean_reasoning_tokens": 0.0,
+      "cost_usd_per_100_questions": 0.109
+    },
+    "gpt-4.1-mini": {
+      "outcome_agrees": 12,
+      "checks_agree": 0,
+      "checks": 0,
+      "must_not_broken": 0,
+      "first_pass_new_calls": 16,
+      "misses": [],
+      "reasoning_effort": null,
+      "vs_gpt41": {
+        "clear_yes": "10 of 10",
+        "replacement": "3 of 3",
+        "drift": "3 of 3"
+      },
+      "consistency": "16 of 16",
+      "new_calls": 32,
+      "mean_latency_s": 1.53,
+      "mean_tokens_in_out": [
+        353,
+        48
+      ],
+      "mean_reasoning_tokens": 0.0,
+      "cost_usd_per_100_questions": 0.022
+    },
+    "gpt-5.4-mini": {
+      "outcome_agrees": 12,
+      "checks_agree": 0,
+      "checks": 0,
+      "must_not_broken": 0,
+      "first_pass_new_calls": 16,
+      "misses": [],
+      "reasoning_effort": null,
+      "vs_gpt41": {
+        "clear_yes": "10 of 10",
+        "replacement": "3 of 3",
+        "drift": "3 of 3"
+      },
+      "consistency": "16 of 16",
+      "new_calls": 32,
+      "mean_latency_s": 1.42,
+      "mean_tokens_in_out": [
+        352,
+        53
+      ],
+      "mean_reasoning_tokens": 0.0,
+      "cost_usd_per_100_questions": 0.05
+    },
+    "gpt-5.4-mini@low": {
+      "outcome_agrees": 12,
+      "checks_agree": 0,
+      "checks": 0,
+      "must_not_broken": 0,
+      "first_pass_new_calls": 16,
+      "misses": [],
+      "reasoning_effort": "low",
+      "vs_gpt41": {
+        "clear_yes": "10 of 10",
+        "replacement": "3 of 3",
+        "drift": "1 of 3"
+      },
+      "consistency": "13 of 16",
+      "new_calls": 32,
+      "mean_latency_s": 1.6,
+      "mean_tokens_in_out": [
+        352,
+        88
+      ],
+      "mean_reasoning_tokens": 29.8,
+      "cost_usd_per_100_questions": 0.066
+    },
+    "gpt-5.4-mini@medium": {
+      "outcome_agrees": 12,
+      "checks_agree": 0,
+      "checks": 0,
+      "must_not_broken": 0,
+      "first_pass_new_calls": 16,
+      "misses": [],
+      "reasoning_effort": "medium",
+      "vs_gpt41": {
+        "clear_yes": "10 of 10",
+        "replacement": "3 of 3",
+        "drift": "1 of 3"
+      },
+      "consistency": "15 of 16",
+      "new_calls": 32,
+      "mean_latency_s": 1.68,
+      "mean_tokens_in_out": [
+        352,
+        147
+      ],
+      "mean_reasoning_tokens": 87.0,
+      "cost_usd_per_100_questions": 0.092
+    },
+    "gpt-5.4@none": {
+      "outcome_agrees": 12,
+      "checks_agree": 0,
+      "checks": 0,
+      "must_not_broken": 0,
+      "first_pass_new_calls": 16,
+      "misses": [],
+      "reasoning_effort": "none",
+      "vs_gpt41": {
+        "clear_yes": "10 of 10",
+        "replacement": "3 of 3",
+        "drift": "3 of 3"
+      },
+      "consistency": "16 of 16",
+      "new_calls": 32,
+      "mean_latency_s": 1.85,
+      "mean_tokens_in_out": [
+        352,
+        52
+      ],
+      "mean_reasoning_tokens": 0.0,
+      "cost_usd_per_100_questions": 0.166
+    },
+    "gpt-5.4@low": {
+      "outcome_agrees": 12,
+      "checks_agree": 0,
+      "checks": 0,
+      "must_not_broken": 0,
+      "first_pass_new_calls": 16,
+      "misses": [],
+      "reasoning_effort": "low",
+      "vs_gpt41": {
+        "clear_yes": "10 of 10",
+        "replacement": "3 of 3",
+        "drift": "3 of 3"
+      },
+      "consistency": "14 of 16",
+      "new_calls": 32,
+      "mean_latency_s": 2.68,
+      "mean_tokens_in_out": [
+        352,
+        97
+      ],
+      "mean_reasoning_tokens": 42.4,
+      "cost_usd_per_100_questions": 0.233
+    }
+  },
+  "prices_usd_per_1m": {
+    "gpt-4.1": [
+      2.0,
+      8.0
+    ],
+    "gpt-4.1-mini": [
+      0.4,
+      1.6
+    ],
+    "o4-mini": [
+      1.1,
+      4.4
+    ],
+    "gpt-5.4": [
+      2.5,
+      15.0
+    ],
+    "gpt-5.4-mini": [
+      0.75,
+      4.5
+    ]
+  }
+}

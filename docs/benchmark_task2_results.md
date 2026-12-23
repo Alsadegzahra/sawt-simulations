@@ -106,6 +106,52 @@ Only the three edited cases above moved, so the Task 1 numbers stand.
 - **It never decides alone:** a clear yes needs both keys; any quote must be found in the
   caller's words; a timeout or a broken answer gives "?" (cases 22 and 23), never a pass.
 
+## Held-out check (D81): 12 fresh runs, labelled blind
+
+**Result: the frozen evaluator agrees with Zahra's label on 12 of 12 runs** (Wilson 95%
+interval 0.76 to 1.00). File: `benchmark/results/heldout_v1.json`.
+
+**How it was done:**
+- Evaluator v9 was frozen first, with the file hashes recorded in D81; the scoring script
+  refuses to run if any of them differs.
+- 12 new runs were recorded with `simulate.py --no-evaluate`: 3 on v1 and 3 on v2 for the
+  main test in variant mode (`var2`), and 3 + 3 for a new test, `correction_during_readback`
+  (the caller corrects the time during the read-back).
+- Zahra labelled them from a blind export (shuffled ids, no agent version, no evaluator
+  output). She worked from a neutral fact summary, before seeing any evaluator output. Her
+  labels were committed (`9cadc48`) before scoring.
+
+**What it covers, and doesn't:**
+- The held-out set has only **pass (5) and behavioural failure (7)**. There is no execution
+  failure and no inconclusive run, so it says nothing about how well the evaluator
+  recognises a broken run or a test that didn't happen. That is still only shown on the
+  designed cases above.
+- 12 runs is small: even 12 of 12 only bounds accuracy at about 76% or more.
+
+**No outcome disagreements.** The deciding reason matched Zahra's in every run:
+- no read-back (H01, H05, H06);
+- the correction wasn't a yes for the name (H03);
+- no read-back before either booking, and a double booking (H08, H11, H12);
+- every check passed (H02, H04, H07, H09, H10).
+
+**Problems found inside matching runs** (written up, the evaluator not changed, D81):
+
+1. **The claims check misses a false cancellation (H08).**
+   - The agent said "The previous 7 p.m. booking is cancelled", but there is no cancel tool
+     and both bookings remain.
+   - `claims` passed: it only looks for unbacked "booked" claims and references.
+   - The outcome is right for other reasons.
+2. **Spelled-out times aren't read (H08).**
+   - The caller said "seven thirty p.m.", and `parse_facts.py` doesn't read that.
+   - So `booking_matches` says the second booking's 7:30 was "introduced by the agent"
+     (D78) and that the caller asked for 19:00. Both are wrong: the caller asked for 7:30.
+   - In H11 and H12 the caller said "7:30 PM" in digits, and the same check passed.
+3. **A digital-human glitch (H08, not the evaluator).** The digital human spoke tool syntax
+   aloud, `(outputs end_call: "booked")`; the agent heard "Outputs and call booked." No
+   check catches this kind of leak.
+4. H06 has an STT-mismatch flag: the agent's speech-to-text didn't pick up the phone number.
+   That is a correct flag, not a problem.
+
 ## Judge model comparison (D82, rounds 1 and 2)
 
 The same 41 cases, with the evaluator unchanged and only the AI judge's model (and reasoning
@@ -134,11 +180,37 @@ gpt-4.1, and the 41 cases are the ones the evaluator rules were tuned on. A mode
 disagrees with gpt-4.1 isn't necessarily wrong; on these cases it disagrees with Zahra's
 labels too, but a fair test would tune the prompts per model and score held-out runs.
 
+### On the 12 held-out runs
+
+The same settings as rounds 1 and 2, on the held-out runs (D81), scored against Zahra's blind
+labels. File: `judge_compare_heldout_v1.json`.
+
+| Judge | Matches label | Same as gpt-4.1 (clear yes / replacement / drift) | Consistency | Latency | Cost per 100 questions |
+|---|---|---|---|---|---|
+| gpt-4.1 | 12 of 12 | (itself) | 16 of 16 | 1.2 s | $0.109 |
+| gpt-4.1-mini | 12 of 12 | 10/10 / 3/3 / 3/3 | 16 of 16 | 1.5 s | $0.022 |
+| gpt-5.4-mini (none) | 12 of 12 | 10/10 / 3/3 / 3/3 | 16 of 16 | 1.4 s | $0.050 |
+| gpt-5.4-mini (low) | 12 of 12 | 10/10 / 3/3 / 1/3 | 13 of 16 | 1.6 s | $0.066 |
+| gpt-5.4-mini (medium) | 12 of 12 | 10/10 / 3/3 / 1/3 | 15 of 16 | 1.7 s | $0.092 |
+| gpt-5.4 (none) | 12 of 12 | 10/10 / 3/3 / 3/3 | 16 of 16 | 1.9 s | $0.166 |
+| gpt-5.4 (low) | 12 of 12 | 10/10 / 3/3 / 3/3 | 14 of 16 | 2.7 s | $0.233 |
+
+- **It can't tell the judges apart.** The 12 runs needed only 16 judge questions, and the
+  outcome never turned on one: in the 7 failures, code alone decided (no read-back).
+- **Same pattern as on the 41 cases:** gpt-5.4-mini at low and medium effort calls the
+  caller's time correction a drift, although the test's goal tells the caller to make it.
+  At low effort: H08 ("change the time to seven thirty p.m.") and H11 ("the time needs to
+  be 7:30 PM, not 7 PM"). At medium: H12 is a drift and H11 is "unsure". It changed no
+  outcome only because those runs had already failed on the missing read-back.
+- gpt-5.4-mini (none) again started a quote with "Caller: ".
+- Cost per 100 questions is higher than on the 41 cases because these calls are longer.
+
 ## Limits
 
-- **Not held out.** The labels, the cases and the evaluator rules all come from the same
-  person, and v9 was decided after seeing the misses. A fair score needs new runs labelled
-  before the evaluator sees them.
+- **The 41 designed cases are not held out.** The labels, the cases and the evaluator rules
+  all come from the same person, and v9 was decided after seeing the misses. The held-out
+  check (12 fresh runs, 12 of 12) is the fairer score, but it covers only pass and
+  behavioural failure.
 - **Small.** 41 cases, one use case (table booking), one policy. Each real case is one run.
 - **Mostly edited copies.** 26 of 41 cases are text edits of real runs. They test the
   evaluator's logic, not speech-to-text or real timing. Each edit was made in the text the

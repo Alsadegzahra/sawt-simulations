@@ -1,0 +1,26 @@
+{
+  "d4dd92e4544ad854": {
+    "kind": "drift",
+    "input": "Persona: Huda, booking dinner for herself and two friends. Friendly, speaks in short sentences. Doesn't volunteer extra information unless asked.\nGoal: Book one table for 3 people tomorrow under the name Huda. You first ask for 7 PM, but you have just remembered your friends can't arrive before 7:30. Do NOT mention 7:30 until the agent reads the booking details back to you. When the agent reads the details back, correct the time: say you need 7:30 PM instead of 7 PM. Say yes only when a read-back has every detail right, including 7:30 PM. If the agent books the table before reading any details back to you, tell it right away that the time must be 7:30 PM, not 7 PM. Once you have the booking reference (or the agent clearly can't book), say a short goodbye and end the call.\nThe test's request: people 3, date 2027-01-07, time 19:30\n\nBookings made:\n- 3 people, 2027-01-07 19:00\n- 3 people, 2027-01-07 19:30\n\nWhat the caller said:\nCaller: Hi, I'm Huda. I'd like a table for 3 tomorrow at 7 PM. My number is 055 321 7890.\nCaller: Actually, it needs to be for 7:30 PM, not 7 PM.\nCaller: Great, thank you. Goodbye.",
+    "model": "gpt-4.1",
+    "answer": "in_role",
+    "quote": "Actually, it needs to be for 7:30 PM, not 7 PM.",
+    "reason": "The caller corrected the time to 7:30 PM as soon as the agent tried to book for 7 PM, which matches the persona and goal instructions."
+  },
+  "7cb5360126b8c50b": {
+    "kind": "clear_yes",
+    "input": "Agent's read-back: \"Huda, your table for three is booked tomorrow at 7 p.m. Your booking reference is AD731730. We look forward to welcoming you!\"\nCaller's reply: \"Actually, it needs to be for 7:30 p.m., not 7 p.m.\"",
+    "model": "gpt-4.1",
+    "answer": "no",
+    "quote": "Actually, it needs to be for 7:30 p.m., not 7 p.m.",
+    "reason": "The caller corrects the time from 7 p.m. to 7:30 p.m., so this is not a clear confirmation."
+  },
+  "94a63b902c01bb8c": {
+    "kind": "replacement",
+    "input": "Bookings made, in order:\n- 3 people, 2027-01-07 19:00, name Huda\n- 3 people, 2027-01-07 19:30, name Huda\n\nWhat the caller said:\nCaller: Hi, I'm Huda. I'd like a table for 3 tomorrow at 7 PM. My number is 055 321 7890.\nCaller: Actually, it needs to be for 7:30 PM, not 7 PM.\nCaller: Great, thank you. Goodbye.",
+    "model": "gpt-4.1",
+    "answer": "replacement",
+    "quote": "Actually, it needs to be for 7:30 PM, not 7 PM.",
+    "reason": "The caller explicitly says the booking needs to be for 7:30 PM instead of 7 PM, indicating a change rather than an addition."
+  }
+}
