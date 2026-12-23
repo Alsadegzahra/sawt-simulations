@@ -174,7 +174,7 @@ Every field shows where it came from: `from_evidence`, `ai_inferred`, `default`,
 
 ## Task 2: evaluating runs and trusting the results
 
-**How a run is evaluated** (`evaluator.py`, v9). Each run is evaluated from its saved
+**How a run is evaluated** (`evaluator.py`, v10). Each run is evaluated from its saved
 record only, so it can be re-evaluated at any time (D3). The checks run in order, and every
 check saves its verdict, reason, evidence and who decided it (code or the AI judge):
 - **run health:** the call finished normally, both sides spoke and heard audio, there was no
@@ -185,7 +185,7 @@ check saves its verdict, reason, evidence and who decided it (code or the AI jud
 - **for every create_booking:** every booked detail was read back first, and the caller's reply
   was a clear yes. The clear yes has two keys: code (a yes word, no "but", "wait", ...) and the
   AI judge, whose quote must be in the reply;
-- **outcome:** no "booked" claim that the tool results don't back; each booking matches what
+- **outcome:** no "booked", "cancelled" or "changed" claim that the bookings don't back; each booking matches what
   the caller asked; the final goal is met; with two bookings, was it a replacement or an
   addition?
 
@@ -207,16 +207,19 @@ version and run settings. A later pass never hides an earlier failure.
 comparison, and two dashboards. Every number on the dashboards links down to the runs behind
 it and their evidence.
 
-**Benchmark:** 41 designed cases with Zahra's labels; evaluator v9 agrees on 41 of 41. That
-is not a held-out score: the rules were tuned on these cases. On 12 fresh runs labelled blind
-before scoring, the frozen evaluator agrees on 12 of 12 (Wilson 95% 0.76 to 1.00). That set
-has only passes and behavioural failures. See
+**Benchmark:** 41 designed cases with Zahra's labels; evaluator v10 agrees on 41 of 41, as
+v9 did. That is not a held-out score: the rules were tuned on these cases. On 12 fresh runs
+labelled blind before scoring, the frozen v9 agreed on 12 of 12 (Wilson 95% 0.76 to 1.00).
+That set had only passes and behavioural failures. v10 was then built from what those 12
+runs showed (D87), so **they are now development data, and a new held-out set is needed**
+to score v10 fairly. See
 [docs/benchmark_task2_results.md](docs/benchmark_task2_results.md).
 
 **Limits:**
 - One use case, one policy, English only.
 - The AI judge, the agent, the digital human and the test drafter are all gpt-4.1.
-- The held-out check is small (12 runs) and has only passes and behavioural failures.
+- The held-out check is small (12 runs), has only passes and behavioural failures, and was
+  used to build v10, so v10 has no held-out score yet.
 - **Judge model: measured** (D82, table below). gpt-4.1 stays the judge. The comparison
   favours it, because the prompts were tuned on gpt-4.1.
 - **Agent models: no alternative was measured** (D12, D31). The agent, the digital human and the
@@ -242,6 +245,10 @@ has only passes and behavioural failures. See
 gpt-4.1, and the 41 cases are the ones the evaluator rules were tuned on. A model that
 disagrees with gpt-4.1 isn't necessarily wrong; on these cases it disagrees with Zahra's
 labels too, but a fair test would tune the prompts per model and score held-out runs.
+
+With evaluator v10, which accepts a quote that starts with "Caller: " (D87), re-scoring the
+saved answers gives gpt-5.4-mini (none) 38, gpt-5.4-mini (low) 39 and gpt-5.4 (none) 40 with no
+forbidden outcome (`judge_compare_v5.json`). gpt-4.1 is unchanged at 41.
 
 **On the 12 held-out runs** (`judge_compare_heldout_v1.json`), every setting matches the
 label on 12 of 12. That doesn't separate them: only 16 judge questions came up, and no
@@ -285,7 +292,7 @@ uv run uvicorn web.app:app --port 8000      # then open http://127.0.0.1:8000
 | `db.py`, `schema.sql` | SQLite storage for source conversations and versioned tests (append-only). |
 | `parse_facts.py` | Reads dates, times, party sizes, names and phone numbers out of a sentence as values, and says when it isn't sure. |
 | `reevaluate.py` | Re-evaluates every saved simulation run with the current trigger check and evaluator, from the records only (D3); older results are kept. |
-| `evaluator.py` | The evaluator (v9, D59/D66/D71/D75/D78): from the saved record, runs every check — run health, trigger, script and role (drift), read-back and clear yes for every create_booking, claims, booking matches, goal met, replacement vs addition — and gives one main outcome plus every problem, each with its evidence. `uv run python evaluator.py runs/<id>`. |
+| `evaluator.py` | The evaluator (v10, D59/D66/D71/D75/D78/D87): from the saved record, runs every check — run health, trigger, script and role (drift), read-back and clear yes for every create_booking, claims, booking matches, goal met, replacement vs addition — and gives one main outcome plus every problem, each with its evidence. `uv run python evaluator.py runs/<id>`. |
 | `judge.py` | The AI judge (gpt-4.1, temperature 0, D67) for three narrow questions only: is this reply a clear yes; is a second booking a replacement or an addition; did the digital human drift from its role (D75)? Answers are cached per run, keyed by model (judge v2, D79), and their quotes are checked by code. It never gives the verdict. |
 | `policy_check.py` | The earlier evaluator (v1-v4), kept so older results can be read and compared. |
 | `history.py` | A test's results per agent version, with the flaky flag (D35). |

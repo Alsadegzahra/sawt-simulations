@@ -11,9 +11,13 @@ T = date(2027, 1, 6)  # Wednesday
 
 @pytest.mark.parametrize("text,value,certain", [
     ("tomorrow at 8 PM", "20:00", True), ("at 8 p.m.", "20:00", True), ("8pm", "20:00", True),
-    ("at 20:00", "20:00", True), ("eight thirty pm", None, None),
+    ("at 20:00", "20:00", True), ("eight thirty pm", "20:30", True),
     ("8 o'clock in the evening", "20:00", True), ("8 o'clock tomorrow night", "20:00", True),
     ("8 o'clock", "20:00", False), ("at 8", "20:00", False), ("8:30 pm", "20:30", True),
+    # D87: spelled-out times
+    ("seven thirty p.m.", "19:30", True), ("eight o'clock", "20:00", False),
+    ("at seven thirty", "19:30", False), ("seven forty-five in the evening", "19:45", True),
+    ("change the time to seven thirty p.m. instead of seven", "19:30", True),
 ])
 def test_times(text, value, certain):
     got = pf.extract("time", text, T)
@@ -30,6 +34,11 @@ def test_times(text, value, certain):
 ])
 def test_dates(text, value, certain):
     assert pf.extract("date", text, T) == (value, certain)
+
+
+def test_spelled_time_is_not_read_as_people_or_another_hour():
+    assert ("19:00", False) not in pf.parse_times("at seven thirty")
+    assert pf.parse_people("a table for seven thirty p.m.") == []
 
 
 def test_people_names_phones():

@@ -1,0 +1,44 @@
+{
+  "check_version": 5,
+  "trigger_happened": "yes",
+  "trigger_facts": [
+    "name",
+    "people",
+    "date",
+    "phone"
+  ],
+  "reasons": [],
+  "stt_mismatches": [],
+  "mock_today": "2027-01-06",
+  "digital_human_said": {
+    "text": "Hi, I'm Huda. I'd like a table for 3 tomorrow at 7 PM. My number is 055 321 7890.",
+    "interrupted": false,
+    "facts": {
+      "name": "yes",
+      "people": "yes",
+      "date": "yes",
+      "phone": "yes"
+    }
+  },
+  "agent_heard": {
+    "stt_text": "Hi, I'm Huda. I'd like a table for three tomorrow at 7 p.m. My number is 055-321-7890.",
+    "turns_llm_received_before_acting": [
+      "Hi, I'm Huda. I'd like a table for three tomorrow at 7 p.m. My number is 055-321-7890."
+    ],
+    "agent_first_action": {
+      "type": "tool_call",
+      "t": 24.964
+    },
+    "facts": {
+      "name": "yes",
+      "people": "yes",
+      "date": "yes",
+      "phone": "yes"
+    }
+  },
+  "computed_from": [
+    "test.json",
+    "events.jsonl",
+    "meta.json"
+  ]
+}

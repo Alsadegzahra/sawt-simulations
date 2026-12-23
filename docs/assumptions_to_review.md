@@ -6,6 +6,7 @@ a new evaluator or benchmark version (append-only).
 
 **Reviewed by Zahra on 2026-12-23:** all accepted except #35 (changed), with additions to
 #40 and #53. See D86.
+Rows 58-61 (D87) were added after that review and are still open.
 
 Already settled, so not listed: D71's open question about C8 (D75: C8 v2 is inconclusive)
 and D71 item 8, strict name spelling (D75: a same-sounding spelling is a flag).
@@ -69,3 +70,7 @@ and D71 item 8, strict name spelling (D75: a same-sounding spelling is a flag).
 | 55 | D82 | Judge comparison prices are OpenAI list prices per 1M tokens (gpt-4.1 $2 / $8, gpt-4.1-mini $0.40 / $1.60). | accept |
 | 56 | D82 | gpt-5.x and o-series models are called without a temperature setting. | accept |
 | 57 | D81 | Held-out runs are recorded with `simulate.py --no-evaluate`: no trigger check, evaluation or database row until after labelling. | accept |
+| 58 | D87 | Spelled-out minutes read: oh five, ten, fifteen, twenty, twenty five, thirty, thirty five, forty, forty five, fifty, fifty five; without am/pm, both readings, uncertain. | |
+| 59 | D87 | A "cancelled / changed / updated" claim is false if any booking made earlier in the call is still in bookings.json at the end (there is no cancel or update tool). | |
+| 60 | D87 | "Tool syntax spoken aloud" = a caller line with end_call, create_booking, check_availability, "output(s)", "function call", braces or "(word:"; a flag only. | |
+| 61 | D87 | Only a leading "Caller: " is stripped from judge quotes, not "Agent: ". | |

@@ -44,7 +44,7 @@ FROM_EVIDENCE, AI_INFERRED, DEFAULT = "from_evidence", "ai_inferred", "default"
 FROM_POLICY, REVIEWER_CONFIRMED, NOT_SET = "from_policy", "reviewer_confirmed", "not_set"
 CONFIRMED = {REVIEWER_CONFIRMED, FROM_POLICY}
 FACT_KEYS = ["name", "people", "date", "time", "phone"]
-CONVERTER_VERSION = 2  # 1 = first value the caller said; 2 = final value, trigger_facts (D61, D62)
+CONVERTER_VERSION = 3  # 1 = first value the caller said; 2 = final value, trigger_facts (D61, D62); 3 = spelled-out times read (D87)
 REQUIRED = (["trigger"] + [f"fact.{k}" for k in FACT_KEYS] +
             ["goal", "persona", "what_went_wrong", "policy", "expected_behaviour",
              "mock_today", "seed_bookings", "stop_rule"])

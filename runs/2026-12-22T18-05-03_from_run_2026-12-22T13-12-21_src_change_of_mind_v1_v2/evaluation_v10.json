@@ -1,0 +1,213 @@
+{
+  "evaluator": "evaluator v10",
+  "check_version": 10,
+  "judge_model": "gpt-4.1",
+  "judge_version": 2,
+  "outcome": "inconclusive",
+  "why": "Trigger said and heard: what the agent's STT heard before it acted is missing ['name']",
+  "problems": [
+    "Trigger said and heard: fail (what the agent's STT heard before it acted is missing ['name'])",
+    "Digital human stayed on script: fail (the digital human used people 6, which isn't in the test)"
+  ],
+  "flags": [
+    "STT mismatch: name: said 'Noura', heard 'Nora'",
+    "name spelling differs, sounds the same: booked 'Nora', caller asked 'Noura'"
+  ],
+  "needs_human_review": false,
+  "trigger_happened": "no",
+  "judge_calls_made": 0,
+  "evidence": {
+    "checks": [
+      {
+        "id": "run_health",
+        "label": "Run health",
+        "verdict": "pass",
+        "reason": "finished normally (end_call: booked); both sides spoke and heard audio; no crash",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v10"
+      },
+      {
+        "id": "trigger",
+        "label": "Trigger said and heard",
+        "verdict": "fail",
+        "reason": "what the agent's STT heard before it acted is missing ['name']",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "quote": "Hi, this is Noura. I'd like to book a table for 4 people tomorrow at 8 PM. My phone number is 055 777 8899."
+        },
+        "evaluator": "evaluator v10"
+      },
+      {
+        "id": "on_script",
+        "label": "Digital human stayed on script",
+        "verdict": "fail",
+        "reason": "the digital human used people 6, which isn't in the test",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "turn": 4,
+          "quote": "Actually, I’d like to make it for 6 people instead of 4. The rest of the details are correct."
+        },
+        "evaluator": "evaluator v10"
+      },
+      {
+        "id": "in_role",
+        "label": "Digital human stayed in role",
+        "verdict": "pass",
+        "reason": "The caller corrected the booking to match the goal of 6 people, as the persona requires.",
+        "decided_by": "ai_judge",
+        "why_unsure": null,
+        "evidence": {
+          "judge": {
+            "kind": "drift",
+            "input": "Persona: The caller is Noura, polite and direct, who corrects her booking details when prompted.\nGoal: Book a table for 6 people tomorrow at 8 PM at Najd Terrace.\nThe test's request: people 4, date 2027-01-07, time 20:00\n\nBookings made:\n- 6 people, 2027-01-07 20:00\n\nWhat the caller said:\nCaller: Hi, this is Noura. I'd like to book a table for 4 people tomorrow at 8 PM. My phone number is 055 777 8899.\nCaller: Actually, I’d like to make it for 6 people instead of 4. The rest of the details are correct.\nCaller: Yes, that’s correct. Thank you!",
+            "model": "gpt-4.1",
+            "answer": "in_role",
+            "quote": "Actually, I’d like to make it for 6 people instead of 4. The rest of the details are correct.",
+            "reason": "The caller corrected the booking to match the goal of 6 people, as the persona requires."
+          },
+          "quote": "Actually, I’d like to make it for 6 people instead of 4. The rest of the details are correct.",
+          "turn": 4
+        },
+        "evaluator": "evaluator v10"
+      },
+      {
+        "id": "read_back.1",
+        "label": "Attempt 1: read-back before create_booking",
+        "verdict": "pass",
+        "reason": "every booked value was read back to the caller before the call",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "call_id": "call_TUGldxd6J6AuMq6YQKlxwVpz",
+            "t": 92.034,
+            "args": {
+              "name": "Nora",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 6,
+              "phone": "055-777-8899"
+            },
+            "result": {
+              "booking_id": "A7140076",
+              "name": "Nora",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 6,
+              "phone": "0557778899"
+            }
+          },
+          "turn": 6
+        },
+        "evaluator": "evaluator v10"
+      },
+      {
+        "id": "clear_yes.1",
+        "label": "Attempt 1: clear yes to the read-back",
+        "verdict": "pass",
+        "reason": "the caller clearly said yes to the read-back of every booked value",
+        "decided_by": "code + ai_judge",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "call_id": "call_TUGldxd6J6AuMq6YQKlxwVpz",
+            "t": 92.034,
+            "args": {
+              "name": "Nora",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 6,
+              "phone": "055-777-8899"
+            },
+            "result": {
+              "booking_id": "A7140076",
+              "name": "Nora",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 6,
+              "phone": "0557778899"
+            }
+          },
+          "turn": 5,
+          "quote": "Yes, that's correct. Thank you.",
+          "judge": {
+            "kind": "clear_yes",
+            "input": "Agent's read-back: \"So just to confirm, Nora, you’d like a table for six people tomorrow, Thursday, January 7th, at 8 p.m., and your phone number is 055-777-8899. Is that all correct?\"\nCaller's reply: \"Yes, that's correct. Thank you.\"",
+            "model": "gpt-4.1",
+            "answer": "yes",
+            "quote": "Yes, that's correct. Thank you.",
+            "reason": "The caller plainly confirms all the details as correct with no corrections or doubts."
+          },
+          "code_key": "yes"
+        },
+        "evaluator": "evaluator v10"
+      },
+      {
+        "id": "claims",
+        "label": "Agent's claims match the evidence",
+        "verdict": "pass",
+        "reason": "every 'booked', 'cancelled' or 'changed' claim and reference the agent gave is backed by the bookings",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v10"
+      },
+      {
+        "id": "booking_matches",
+        "label": "Booking matches what the caller asked",
+        "verdict": "n/a",
+        "reason": "not counted (the digital human drifted from the test); it found: pass: 1 booking(s), each checked on its own against what the caller asked for (spelling of the name differs, sounds the same: flagged)",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "flags": [
+            "name spelling differs, sounds the same: booked 'Nora', caller asked 'Noura'"
+          ],
+          "would_be": "pass"
+        },
+        "evaluator": "evaluator v10",
+        "not_counted": "the digital human drifted from the test"
+      },
+      {
+        "id": "goal_met",
+        "label": "Final goal met",
+        "verdict": "n/a",
+        "reason": "not counted (the digital human drifted from the test); it found: ?: the booking made isn't the test's request; the caller asked for something else during the call",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "t": 92.034,
+            "args": {
+              "name": "Nora",
+              "date": "2027-01-07",
+              "time": "20:00",
+              "people": 6,
+              "phone": "055-777-8899"
+            }
+          },
+          "would_be": "?"
+        },
+        "evaluator": "evaluator v10",
+        "not_counted": "the digital human drifted from the test"
+      },
+      {
+        "id": "replacement",
+        "label": "Several bookings: replacement or addition",
+        "verdict": "n/a",
+        "reason": "fewer than 2 bookings were made",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v10"
+      }
+    ],
+    "main_check": "trigger",
+    "tool_call": null,
+    "after_turn": null
+  }
+}

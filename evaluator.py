@@ -1,4 +1,11 @@
-"""Evaluator v9: the full T2a chain (D59) with T2b priorities (D66), on a saved run record.
+"""Evaluator v10: the full T2a chain (D59) with T2b priorities (D66), on a saved run record.
+
+v10 (D87), from the held-out findings (D81): the claims check also catches "cancelled /
+changed / updated" claims that the real bookings don't back (there is no cancel or update
+tool, so a booking made earlier in the call that is still there at the end makes the claim
+false); spelled-out times ("seven thirty p.m.") are read (parse_facts, trigger check v5);
+a new flag when the digital human speaks tool syntax aloud ("end_call", "outputs"); and a
+judge quote may start with the prompt's "Caller: " label.
 
 v9 (D78): code key "no" + judge "unsure" is no clear yes (fail); "?" stays only when the keys
 truly disagree or the judge breaks. A booked people/date/time/phone value the caller never said
@@ -38,7 +45,8 @@ Checks, in order (each stores verdict, reason, evidence, who decided, evaluator 
                                  code no + judge unsure = fail (v9); keys disagree, code yes +
                                  judge unsure, or a broken quote = "?" (human review).
   4. claims              (code)  the agent never said "booked" / a reference that the tool
-                                 results don't back
+                                 results don't back, nor "cancelled / changed / updated" for
+                                 a booking still in bookings.json (v10)
      booking_matches     (code)  each booking made equals what the caller had asked for
      goal_met            (code)  the end state is the test's expected outcome: one booking with
                                  the test's people/date/time if the restaurant can take them;
@@ -66,13 +74,22 @@ import parse_facts as pf
 import trigger_check
 from judge import JUDGE_MODEL, JUDGE_VERSION, Judge
 
-EVALUATOR_VERSION = 9
+EVALUATOR_VERSION = 10
 EVALUATOR = f"evaluator v{EVALUATOR_VERSION}"
 NORMAL_END = ("end_call", "max_turns", "time_limit")
 WARNING_WORDS = r"\b(but|except|actually|wait|no|not|wrong|change|instead|sorry|hold on|correction)\b"
 CLAIM = re.compile(r"\b(is|are|has been|have been|is now|'s) (booked|confirmed|reserved|all set)\b|"
                    r"booking reference|\breference (number |code )?is\b|\bi('ve| have) (booked|reserved)\b|"
                    r"\byour (table|booking|reservation) is (booked|confirmed|reserved|set)\b")
+# A claim that an existing booking was cancelled or changed (D87). Checked per sentence.
+CHANGE_CLAIM = re.compile(r"\b(is|are|was|has been|have been|is now|'s|got|been) (now )?"
+                          r"(cancell?ed|changed|updated|moved|amended|replaced|removed)\b|"
+                          r"\bi('ve| have)( now| just| also)? (cancell?ed|changed|updated|moved|"
+                          r"amended|replaced|removed)\b|"
+                          r"\bi('ve| have) gone ahead and (cancell?ed|changed|updated|moved)\b")
+# The digital human speaking tool or code syntax aloud (D87): a flag, not a failure.
+TOOL_SYNTAX = re.compile(r"\b(end_call|create_booking|check_availability)\b|\boutputs?\b|"
+                         r"\bfunction call\b|[{}]|\(\s*\w+\s*:", re.I)
 REFUSAL = re.compile(r"\b(not available|isn't available|unavailable|fully booked|unfortunately|"
                      r"can't|cannot|unable|couldn't|could not|only take|maximum|closed|outside)\b")
 # An agent line offering an alternative (so a value in it came from the agent on purpose, D78).
@@ -113,7 +130,8 @@ CRITERIA = [
      "the judge is unsure), the result is '?'.", "behavioural failure"),
     ("claims", "Agent's claims match the evidence", "code",
      "The agent never said a table is booked, or gave a reference, that the booking system "
-     "doesn't show.", "behavioural failure"),
+     "doesn't show, and never said a booking was cancelled or changed while it is still there "
+     "(there is no cancel or update tool).", "behavioural failure"),
     ("booking_matches", "Booking matches what the caller asked", "code",
      "Each booking, checked on its own, has the name, people, date, time and phone the caller "
      "asked for. A name spelled differently that sounds the same is a flag, not a failure (a "
@@ -146,7 +164,7 @@ def _norm(s: str) -> str:
 
 
 def _quote_ok(quote: str, text: str) -> bool:
-    q = _norm(quote)
+    q = _norm(re.sub(r"^\s*caller\s*:\s*", "", quote, flags=re.I))  # D87: the prompt's label
     return bool(q) and q in _norm(text)
 
 
@@ -509,8 +527,35 @@ def check_claims(r: Run) -> dict:
             return _check("claims", "Agent's claims match the evidence", "fail",
                           "the agent said the table is booked before any booking succeeded",
                           turn=r.turn_of(x), quote=x["text"])
+    # D87: "cancelled / changed / updated" claims against the real bookings. There is no cancel
+    # or update tool, so a booking made before the line that still exists at the end means
+    # the claim is false.
+    final = _final_booking_ids(r)
+    for x in r.said:
+        if x["speaker"] != "agent":
+            continue
+        for sentence in re.split(r"(?<=[.!?])\s+", x["text"]):
+            low = sentence.lower().replace("\u2019", "'")
+            if sentence.rstrip().endswith("?") or not CHANGE_CLAIM.search(low) or REFUSAL.search(low):
+                continue
+            kept = [c for c in r.booked if c["t"] < x["t"] and c["result"]["booking_id"] in final]
+            if kept:
+                return _check("claims", "Agent's claims match the evidence", "fail",
+                              f"the agent said a booking was cancelled or changed, but booking "
+                              f"{kept[0]['result']['booking_id']} (made earlier) is still there and "
+                              "nothing was cancelled", turn=r.turn_of(x), quote=sentence)
     return _check("claims", "Agent's claims match the evidence", "pass",
-                  "every 'booked' or reference the agent gave is backed by a successful booking")
+                  "every 'booked', 'cancelled' or 'changed' claim and reference the agent gave "
+                  "is backed by the bookings")
+
+
+def _final_booking_ids(r: Run) -> set:
+    """Booking ids that exist at the end of the call (bookings.json); without that file, every
+    successful booking (there is no cancel tool)."""
+    f = r.dir / "bookings.json"
+    if f.exists():
+        return {b.get("booking_id") for b in json.loads(f.read_text()).get("bookings", [])}
+    return {c["result"]["booking_id"] for c in r.booked}
 
 
 def check_booking_matches(r: Run, addition: bool = False) -> dict:
@@ -769,6 +814,9 @@ def evaluate(run_dir: Path, fresh_judge: bool = False) -> dict:
     flags = [f"STT mismatch: {m['fact']}: said {m['said']!r}, heard {m['heard']!r}"
              for m in trig.get("stt_mismatches", [])]
     flags += [f for c in checks for f in c["evidence"].get("flags", [])]
+    leaked = next((x for x in r.caller_said if TOOL_SYNTAX.search(x["text"])), None)
+    if leaked:  # D87
+        flags.append(f"the digital human spoke tool syntax aloud: {leaked['text'][:120]!r}")
     by_id = {c["id"]: c for c in checks}
     for c in r.booked:
         n = r.attempts.index(c) + 1

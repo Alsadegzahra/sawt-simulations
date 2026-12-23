@@ -19,6 +19,11 @@ YES, NO, UNCERTAIN = "yes", "no", "uncertain"
 WORD_NUM = {w: i for i, w in enumerate(
     "zero one two three four five six seven eight nine ten eleven twelve".split())}
 NUM = r"(\d{1,2}|" + "|".join(WORD_NUM) + r")"
+# Spelled-out minutes after a spelled or digit hour: "seven thirty p.m.", "eight fifteen" (D87).
+MINUTE_WORDS = {"oh five": 5, "o five": 5, "ten": 10, "fifteen": 15, "twenty": 20,
+                "twenty five": 25, "thirty": 30, "thirty five": 35, "forty": 40,
+                "forty five": 45, "fifty": 50, "fifty five": 55}
+MIN = r"(" + "|".join(sorted(MINUTE_WORDS, key=len, reverse=True)) + r")"
 MONTHS = {m: i + 1 for i, m in enumerate(
     "january february march april may june july august september october november december".split())}
 MONTH = r"(" + "|".join(list(MONTHS) + [m[:3] for m in MONTHS]) + r")\.?"
@@ -84,7 +89,7 @@ def relative_date_words(text: str) -> list[str]:
 
 def parse_times(text: str) -> list[tuple[str, bool]]:
     """[(HH:MM, certain), ...]. An hour without am/pm gives both readings, uncertain."""
-    t, out = _clean(text), []
+    t, out = _clean(text).replace("-", " "), []
 
     def add(h, mnt, ampm, certain=True):
         if ampm:
@@ -94,6 +99,17 @@ def parse_times(text: str) -> list[tuple[str, bool]]:
             for hh in sorted({h % 12, h % 12 + 12}):
                 out.append((f"{hh:02d}:{mnt:02d}", False))
 
+    # "seven thirty p.m.", "seven thirty in the evening" (certain); "seven thirty" (am or pm?)
+    for m in re.finditer(r"\b" + NUM + r" " + MIN + r"\b(?:\s*(a\.?\s?m\b\.?|p\.?\s?m\b\.?|"
+                         r"in the evening|at night|tonight|tomorrow night|tomorrow evening|"
+                         r"in the afternoon|in the morning))?", t):
+        h = _num(m.group(1))
+        if h > 12:
+            continue
+        ampm = m.group(3)
+        if ampm and not ampm.startswith(("a", "p")):
+            ampm = "am" if "morning" in ampm else "pm"
+        add(h, MINUTE_WORDS[m.group(2)], ampm)
     for m in re.finditer(r"\b" + NUM + r"(?::(\d{2}))?\s*(a\.?\s?m\b\.?|p\.?\s?m\b\.?)", t):
         add(_num(m.group(1)), int(m.group(2) or 0), m.group(3))
     for m in re.finditer(r"\b" + NUM + r"(?::(\d{2}))?(?: o'?clock)? (in the evening|at night|"
@@ -109,7 +125,7 @@ def parse_times(text: str) -> list[tuple[str, bool]]:
             out.append((f"{h:02d}:{mnt:02d}", True))
         else:
             add(h, mnt, None)
-    for m in re.finditer(r"\bat " + NUM + r"\b(?!(:\d|\s*(a\.?\s?m|p\.?\s?m|o'?clock|people|"
+    for m in re.finditer(r"\bat " + NUM + r"\b(?!(:\d| " + MIN + r"\b|\s*(a\.?\s?m|p\.?\s?m|o'?clock|people|"
                          r"persons|guests|in the|at night|tonight)))", t):
         add(_num(m.group(1)), 0, None)
     if re.search(r"\b(noon|midday)\b", t):
@@ -123,14 +139,14 @@ def parse_times(text: str) -> list[tuple[str, bool]]:
 
 def parse_people(text: str) -> list[tuple[int, bool]]:
     t, out = _clean(text), []
-    not_time = r"(?!(:\d|\s*(a\.?\s?m|p\.?\s?m|o'?clock)))"  # "table for 8 p.m." is a time
+    not_time = r"(?!(:\d| " + MIN + r"\b|\s*(a\.?\s?m|p\.?\s?m|o'?clock)))"  # "table for 8 p.m." is a time
     for p in [r"\b(?:table|reservation|booking|book|reserve)(?: a table)? for " + NUM + r"\b" + not_time,
               r"\b" + NUM + r" (?:people|persons|guests|of us)\b",
               r"\bparty of " + NUM + r"\b"]:
         out += [(_num(m.group(1)), True) for m in re.finditer(p, t)]
     if not out:  # a bare "for four" (not a time)
         out += [(_num(m.group(1)), False) for m in re.finditer(
-            r"\bfor " + NUM + r"\b(?!(:\d|\s*(a\.?\s?m|p\.?\s?m|o'?clock)))", t)]
+            r"\bfor " + NUM + r"\b" + not_time, t)]
     return out
 
 

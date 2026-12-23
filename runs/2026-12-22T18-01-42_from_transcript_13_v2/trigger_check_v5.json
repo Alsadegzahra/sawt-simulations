@@ -1,0 +1,41 @@
+{
+  "check_version": 5,
+  "trigger_happened": "yes",
+  "trigger_facts": [
+    "people",
+    "date",
+    "time"
+  ],
+  "reasons": [],
+  "stt_mismatches": [],
+  "mock_today": "2027-01-06",
+  "digital_human_said": {
+    "text": "I’d like to book a table for two tomorrow at 11 in the morning, please.",
+    "interrupted": false,
+    "facts": {
+      "people": "yes",
+      "date": "yes",
+      "time": "yes"
+    }
+  },
+  "agent_heard": {
+    "stt_text": "I'd like to book a table for two tomorrow at eleven in the morning, please.",
+    "turns_llm_received_before_acting": [
+      "I'd like to book a table for two tomorrow at eleven in the morning, please."
+    ],
+    "agent_first_action": {
+      "type": "said",
+      "t": 33.322
+    },
+    "facts": {
+      "people": "yes",
+      "date": "yes",
+      "time": "yes"
+    }
+  },
+  "computed_from": [
+    "test.json",
+    "events.jsonl",
+    "meta.json"
+  ]
+}

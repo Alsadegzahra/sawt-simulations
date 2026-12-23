@@ -75,6 +75,8 @@ Labels: 11 pass, 23 behavioural failure, 2 execution failure, 5 inconclusive.
 | `task2_v2.json` | v8 | 38 of 41 | 118 of 121 | 0 | 3 misses, see below |
 | `task2_v3.json` | v9 | 40 of 41 | 120 of 121 | **1** | harness bug: case 22 (judge timeout) scored a pass |
 | `task2_v4.json` | v9 | **41 of 41** | **121 of 121** | 0 | after the harness fix |
+| `task2_v5.json` | v9 (judge v2) | 41 of 41 | 121 of 121 | 0 | judge cache key changed (D79) |
+| `task2_v6.json` | **v10** | **41 of 41** | **121 of 121** | 0 | the held-out fixes (D87): no case changed, not even its reason or flags |
 
 **The 3 misses in v2, and Zahra's decisions (D78):**
 - **Cases 14 ("Maybe.") and 16 ("Hold on a second.")** came out inconclusive. The code found
@@ -97,6 +99,40 @@ rule is what caught this.
 
 **Effect on the real runs:** re-scoring all 70 saved real runs with v9 changed no outcome.
 Only the three edited cases above moved, so the Task 1 numbers stand.
+
+**v10 (D87), before and after.** v10 fixes what the held-out check found: "cancelled /
+changed / updated" claims are checked against the real bookings, spelled-out times are read,
+a flag marks tool syntax spoken by the digital human, and a judge quote may start with
+"Caller: ".
+- **41 cases:** 41 of 41 before and after; every case's outcome, reason, problems and flags
+  are identical. None of the cases has a false "cancelled" claim or a spelled-out time.
+- **All 83 saved runs re-scored** (no new judge calls): no outcome changed. Two runs changed
+  a check:
+  - **H08:** `claims` now fails ("The previous 7 p.m. booking is cancelled", both bookings
+    remain); `booking_matches` now passes (the caller's "seven thirty p.m." is read); and
+    the tool-syntax flag is raised.
+  - **A Task 1 change-of-mind run** (`2026-12-22T18-34-05_…change_of_mind_v1_v1`): `claims`
+    now fails. The agent said "Your booking has been updated", but it made a second booking
+    and the first (4 people) is still there. v9 missed this; it was a behavioural failure
+    already (no read-back).
+- **The "Caller: " prefix:** no saved gpt-4.1 answer starts with it, so the gpt-4.1
+  results don't move. The judge comparison was re-scored from the saved answers (no new
+  calls, `judge_compare_v5.json`). Only the 4 format slips counted in D82 change:
+
+| Judge | v9: matches label / forbidden | v10: matches label / forbidden |
+|---|---|---|
+| gpt-4.1 | 41 / 0 | 41 / 0 |
+| gpt-4.1-mini | 39 / 1 | 39 / 1 |
+| gpt-5.4-mini (none) | 37 / 2 | **38 / 1** |
+| gpt-5.4-mini (low) | 38 / 2 | **39 / 1** |
+| gpt-5.4-mini (medium) | 39 / 1 | 39 / 1 |
+| gpt-5.4 (none) | 39 / 1 | **40 / 0** |
+| gpt-5.4 (low) | 38 / 1 | 38 / 1 |
+
+  gpt-4.1 still leads, but gpt-5.4 (none) is now one case behind. Consistency, latency and
+  cost don't change; they stay as measured in `judge_compare_v4.json`.
+- **The 12 held-out runs are now development data.** v10 was built from what they showed,
+  so they can't score it. A new held-out set, labelled blind before scoring, is needed.
 
 ## How far the AI judge can be trusted
 
@@ -209,8 +245,8 @@ labels. File: `judge_compare_heldout_v1.json`.
 
 - **The 41 designed cases are not held out.** The labels, the cases and the evaluator rules
   all come from the same person, and v9 was decided after seeing the misses. The held-out
-  check (12 fresh runs, 12 of 12) is the fairer score, but it covers only pass and
-  behavioural failure.
+  check (12 fresh runs, 12 of 12 with v9) is the fairer score, but it covers only pass and
+  behavioural failure, and it was then used to build v10: v10 has no held-out score yet.
 - **Small.** 41 cases, one use case (table booking), one policy. Each real case is one run.
 - **Mostly edited copies.** 26 of 41 cases are text edits of real runs. They test the
   evaluator's logic, not speech-to-text or real timing. Each edit was made in the text the

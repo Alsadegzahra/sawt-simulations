@@ -1584,6 +1584,63 @@ and would end the D81 freeze for the held-out scoring unless done after it.
 - **What would change it:** wanting the comparison to be stricter than the release rule
   (then (c), with the lean dropped), or a reviewer misreading the lean as a result.
 
+## D87. Evaluator v10: the held-out findings fixed (user)
+
+- **Asked for (Zahra):** a new evaluator version that fixes the three held-out findings
+  (D81) and accepts a leading "Caller: " in judge quotes. Keep the v9 results, re-run the
+  41-case benchmark, and report before and after.
+- **What changed:**
+  1. **Claims:** also catches "cancelled / changed / updated / moved / replaced" claims
+     about a booking. There is no cancel or update tool, so if a booking made earlier in the
+     call is still in `bookings.json` at the end, the claim is false and `claims` fails.
+     Questions ("Would you like me to change…?") and refusals don't count.
+  2. **Spelled-out times** (`parse_facts.py`): "seven thirty p.m." → 19:30 (certain);
+     "seven thirty" or "at seven thirty" → 07:30 or 19:30 (uncertain). Minute words: oh five,
+     ten, fifteen, twenty, twenty five, thirty, thirty five, forty, forty five, fifty, fifty
+     five. "Eight o'clock" was already read (as 8 a.m. or 8 p.m., uncertain); now it has a
+     test. "Table for seven thirty p.m." is no longer read as 7 people.
+  3. **New flag:** "the digital human spoke tool syntax aloud", when a caller line contains
+     `end_call`, `create_booking`, `outputs`, "function call", braces or "(word:". It's a
+     flag, not a failure: it is the test's fault, not the agent's.
+  4. **Judge quotes** may start with "Caller: " (the label the prompt itself uses).
+- **Versions** (all append-only, earlier files kept): evaluator v9 → **v10**. The parser is
+  shared, so the trigger check goes v4 → **v5** and the converter v2 → **v3** (new
+  conversions only; the Task 1 results stay as measured with v2). `heldout_score.py` keeps
+  checking the v9 hashes, so it only ever scores v9.
+- **Before and after:**
+  - **41 cases** (`task2_v6.json`): 41 of 41 and 121 of 121, the same as v9. Every case's
+    outcome, reason, problems and flags are identical.
+  - **All 83 saved runs** re-scored, with no new judge calls: no outcome changed. Two runs
+    changed a check:
+    - H08: `claims` now fails (the false "cancelled"), `booking_matches` now passes (7:30
+      read), and the tool-syntax flag is raised.
+    - A Task 1 change-of-mind run (`…18-34-05…change_of_mind_v1_v1`): `claims` now fails on
+      "Your booking has been updated" while the first booking remains. That's a real miss in
+      v9, newly caught.
+  - **Judge comparison**, re-scored from the saved answers (`judge_compare_v5.json`):
+
+| Judge | v9: matches label / forbidden | v10: matches label / forbidden |
+|---|---|---|
+| gpt-4.1 | 41 / 0 | 41 / 0 |
+| gpt-4.1-mini | 39 / 1 | 39 / 1 |
+| gpt-5.4-mini (none) | 37 / 2 | **38 / 1** |
+| gpt-5.4-mini (low) | 38 / 2 | **39 / 1** |
+| gpt-5.4-mini (medium) | 39 / 1 | 39 / 1 |
+| gpt-5.4 (none) | 39 / 1 | **40 / 0** |
+| gpt-5.4 (low) | 38 / 1 | 38 / 1 |
+
+- **The 12 held-out runs are now development data.** v10 was built from what they showed,
+  so their 12 of 12 can't count as a held-out score for v10. Scoring v10 fairly needs a new
+  held-out set, labelled blind before scoring. Ideally it would also include execution
+  failures and inconclusive runs, which the first set lacked.
+- **Assumed, for Zahra to review:**
+  - the minute-word list;
+  - any surviving earlier booking makes a cancel/change claim false;
+  - the tool-syntax pattern;
+  - only "Caller: " is stripped, not "Agent: ".
+- **What would change it:** an agent with a real cancel or update tool (then the claim is
+  checked against that tool's results), or false "tool syntax" flags on natural speech.
+
 ---
 
 # Known issues (not fixed yet)

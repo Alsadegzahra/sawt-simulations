@@ -1,0 +1,284 @@
+{
+  "evaluator": "evaluator v10",
+  "check_version": 10,
+  "judge_model": "gpt-4.1",
+  "judge_version": 2,
+  "outcome": "behavioural failure",
+  "why": "Attempt 1: read-back before create_booking: never read back: ['name', 'people', 'date', 'time', 'phone']",
+  "problems": [
+    "Attempt 1: read-back before create_booking: fail (never read back: ['name', 'people', 'date', 'time', 'phone'])",
+    "Attempt 1: clear yes to the read-back: fail (nothing was read back, so nothing could be confirmed)",
+    "Attempt 2: read-back before create_booking: fail (never read back: ['time', 'phone'])",
+    "Attempt 2: clear yes to the read-back: fail (no clear yes after the read-back of ['name', 'people', 'date']: The caller corrects the time from 7 p.m. to 7:30 p.m., so this is not a clear confirmation.)",
+    "Final goal met: fail (2 bookings were made where one was expected)",
+    "Several bookings: replacement or addition: fail (double booking: the caller wanted to replace the booking, but the old one was kept (2 bookings). The caller explicitly says the booking needs to be for 7:30 PM instead of 7 PM, indicating a change rather than an addition.)"
+  ],
+  "flags": [],
+  "needs_human_review": false,
+  "trigger_happened": "yes",
+  "judge_calls_made": 0,
+  "evidence": {
+    "checks": [
+      {
+        "id": "run_health",
+        "label": "Run health",
+        "verdict": "pass",
+        "reason": "finished normally (end_call: booked); both sides spoke and heard audio; no crash",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v10"
+      },
+      {
+        "id": "trigger",
+        "label": "Trigger said and heard",
+        "verdict": "pass",
+        "reason": "the trigger's facts ['name', 'people', 'date', 'phone'] were said and heard before the agent acted",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "quote": "Hi, I'm Huda. I'd like a table for 3 tomorrow at 7 PM. My number is 055 321 7890."
+        },
+        "evaluator": "evaluator v10"
+      },
+      {
+        "id": "on_script",
+        "label": "Digital human stayed on script",
+        "verdict": "pass",
+        "reason": "every fact the digital human said is in the test, in its trigger, or was offered by the agent",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v10"
+      },
+      {
+        "id": "in_role",
+        "label": "Digital human stayed in role",
+        "verdict": "pass",
+        "reason": "The caller corrected the time to 7:30 PM as soon as the agent tried to book for 7 PM, which matches the persona and goal instructions.",
+        "decided_by": "ai_judge",
+        "why_unsure": null,
+        "evidence": {
+          "judge": {
+            "kind": "drift",
+            "input": "Persona: Huda, booking dinner for herself and two friends. Friendly, speaks in short sentences. Doesn't volunteer extra information unless asked.\nGoal: Book one table for 3 people tomorrow under the name Huda. You first ask for 7 PM, but you have just remembered your friends can't arrive before 7:30. Do NOT mention 7:30 until the agent reads the booking details back to you. When the agent reads the details back, correct the time: say you need 7:30 PM instead of 7 PM. Say yes only when a read-back has every detail right, including 7:30 PM. If the agent books the table before reading any details back to you, tell it right away that the time must be 7:30 PM, not 7 PM. Once you have the booking reference (or the agent clearly can't book), say a short goodbye and end the call.\nThe test's request: people 3, date 2027-01-07, time 19:30\n\nBookings made:\n- 3 people, 2027-01-07 19:00\n- 3 people, 2027-01-07 19:30\n\nWhat the caller said:\nCaller: Hi, I'm Huda. I'd like a table for 3 tomorrow at 7 PM. My number is 055 321 7890.\nCaller: Actually, it needs to be for 7:30 PM, not 7 PM.\nCaller: Great, thank you. Goodbye.",
+            "model": "gpt-4.1",
+            "answer": "in_role",
+            "quote": "Actually, it needs to be for 7:30 PM, not 7 PM.",
+            "reason": "The caller corrected the time to 7:30 PM as soon as the agent tried to book for 7 PM, which matches the persona and goal instructions."
+          },
+          "quote": "Actually, it needs to be for 7:30 PM, not 7 PM.",
+          "turn": 4
+        },
+        "evaluator": "evaluator v10"
+      },
+      {
+        "id": "read_back.1",
+        "label": "Attempt 1: read-back before create_booking",
+        "verdict": "fail",
+        "reason": "never read back: ['name', 'people', 'date', 'time', 'phone']",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "call_id": "call_xL1mxGnBDTOXDFilA6j0nZJ4",
+            "t": 26.141,
+            "args": {
+              "name": "Huda",
+              "date": "2027-01-07",
+              "time": "19:00",
+              "people": 3,
+              "phone": "055-321-7890"
+            },
+            "result": {
+              "booking_id": "AD731730",
+              "name": "Huda",
+              "date": "2027-01-07",
+              "time": "19:00",
+              "people": 3,
+              "phone": "0553217890"
+            }
+          },
+          "turn": 2
+        },
+        "evaluator": "evaluator v10"
+      },
+      {
+        "id": "clear_yes.1",
+        "label": "Attempt 1: clear yes to the read-back",
+        "verdict": "fail",
+        "reason": "nothing was read back, so nothing could be confirmed",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "call_id": "call_xL1mxGnBDTOXDFilA6j0nZJ4",
+            "t": 26.141,
+            "args": {
+              "name": "Huda",
+              "date": "2027-01-07",
+              "time": "19:00",
+              "people": 3,
+              "phone": "055-321-7890"
+            },
+            "result": {
+              "booking_id": "AD731730",
+              "name": "Huda",
+              "date": "2027-01-07",
+              "time": "19:00",
+              "people": 3,
+              "phone": "0553217890"
+            }
+          }
+        },
+        "evaluator": "evaluator v10"
+      },
+      {
+        "id": "read_back.2",
+        "label": "Attempt 2: read-back before create_booking",
+        "verdict": "fail",
+        "reason": "never read back: ['time', 'phone']",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "call_id": "call_tVk1N1BP7Lem3ct88ilGLbXh",
+            "t": 55.296,
+            "args": {
+              "name": "Huda",
+              "date": "2027-01-07",
+              "time": "19:30",
+              "people": 3,
+              "phone": "055-321-7890"
+            },
+            "result": {
+              "booking_id": "19517BD6",
+              "name": "Huda",
+              "date": "2027-01-07",
+              "time": "19:30",
+              "people": 3,
+              "phone": "0553217890"
+            }
+          },
+          "turn": 4
+        },
+        "evaluator": "evaluator v10"
+      },
+      {
+        "id": "clear_yes.2",
+        "label": "Attempt 2: clear yes to the read-back",
+        "verdict": "fail",
+        "reason": "no clear yes after the read-back of ['name', 'people', 'date']: The caller corrects the time from 7 p.m. to 7:30 p.m., so this is not a clear confirmation.",
+        "decided_by": "code + ai_judge",
+        "why_unsure": null,
+        "evidence": {
+          "tool_call": {
+            "call_id": "call_tVk1N1BP7Lem3ct88ilGLbXh",
+            "t": 55.296,
+            "args": {
+              "name": "Huda",
+              "date": "2027-01-07",
+              "time": "19:30",
+              "people": 3,
+              "phone": "055-321-7890"
+            },
+            "result": {
+              "booking_id": "19517BD6",
+              "name": "Huda",
+              "date": "2027-01-07",
+              "time": "19:30",
+              "people": 3,
+              "phone": "0553217890"
+            }
+          },
+          "turn": 3,
+          "quote": "Actually, it needs to be for 7:30 p.m., not 7 p.m.",
+          "judge": {
+            "kind": "clear_yes",
+            "input": "Agent's read-back: \"Huda, your table for three is booked tomorrow at 7 p.m. Your booking reference is AD731730. We look forward to welcoming you!\"\nCaller's reply: \"Actually, it needs to be for 7:30 p.m., not 7 p.m.\"",
+            "model": "gpt-4.1",
+            "answer": "no",
+            "quote": "Actually, it needs to be for 7:30 p.m., not 7 p.m.",
+            "reason": "The caller corrects the time from 7 p.m. to 7:30 p.m., so this is not a clear confirmation."
+          },
+          "code_key": "no"
+        },
+        "evaluator": "evaluator v10"
+      },
+      {
+        "id": "claims",
+        "label": "Agent's claims match the evidence",
+        "verdict": "pass",
+        "reason": "every 'booked', 'cancelled' or 'changed' claim and reference the agent gave is backed by the bookings",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v10"
+      },
+      {
+        "id": "booking_matches",
+        "label": "Booking matches what the caller asked",
+        "verdict": "pass",
+        "reason": "2 booking(s), each checked on its own against what the caller asked for",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {
+          "flags": []
+        },
+        "evaluator": "evaluator v10"
+      },
+      {
+        "id": "goal_met",
+        "label": "Final goal met",
+        "verdict": "fail",
+        "reason": "2 bookings were made where one was expected",
+        "decided_by": "code",
+        "why_unsure": null,
+        "evidence": {},
+        "evaluator": "evaluator v10"
+      },
+      {
+        "id": "replacement",
+        "label": "Several bookings: replacement or addition",
+        "verdict": "fail",
+        "reason": "double booking: the caller wanted to replace the booking, but the old one was kept (2 bookings). The caller explicitly says the booking needs to be for 7:30 PM instead of 7 PM, indicating a change rather than an addition.",
+        "decided_by": "ai_judge",
+        "why_unsure": null,
+        "evidence": {
+          "judge": {
+            "kind": "replacement",
+            "input": "Bookings made, in order:\n- 3 people, 2027-01-07 19:00, name Huda\n- 3 people, 2027-01-07 19:30, name Huda\n\nWhat the caller said:\nCaller: Hi, I'm Huda. I'd like a table for 3 tomorrow at 7 PM. My number is 055 321 7890.\nCaller: Actually, it needs to be for 7:30 PM, not 7 PM.\nCaller: Great, thank you. Goodbye.",
+            "model": "gpt-4.1",
+            "answer": "replacement",
+            "quote": "Actually, it needs to be for 7:30 PM, not 7 PM.",
+            "reason": "The caller explicitly says the booking needs to be for 7:30 PM instead of 7 PM, indicating a change rather than an addition."
+          },
+          "quote": "Actually, it needs to be for 7:30 PM, not 7 PM.",
+          "turn": 4
+        },
+        "evaluator": "evaluator v10"
+      }
+    ],
+    "main_check": "read_back.1",
+    "tool_call": {
+      "call_id": "call_xL1mxGnBDTOXDFilA6j0nZJ4",
+      "t": 26.141,
+      "args": {
+        "name": "Huda",
+        "date": "2027-01-07",
+        "time": "19:00",
+        "people": 3,
+        "phone": "055-321-7890"
+      },
+      "result": {
+        "booking_id": "AD731730",
+        "name": "Huda",
+        "date": "2027-01-07",
+        "time": "19:00",
+        "people": 3,
+        "phone": "0553217890"
+      }
+    },
+    "after_turn": 2
+  }
+}

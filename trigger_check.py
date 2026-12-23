@@ -34,7 +34,7 @@ from pathlib import Path
 import config
 import parse_facts as pf
 
-CHECK_VERSION = 4  # 4 = only the facts this test's trigger line contains (D62)
+CHECK_VERSION = 5  # 4 = only the facts this test's trigger line contains (D62); 5 = spelled-out times read (D87)
 
 
 def _combine(values: list[str]) -> str:

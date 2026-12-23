@@ -34,7 +34,7 @@ def test_happened_when_both_sides_have_all_facts(tmp_path):
     ])
     r = trigger_check.check(run)
     assert r["trigger_happened"] == "yes" and r["stt_mismatches"] == []
-    assert r["check_version"] == 4
+    assert r["check_version"] == 5
 
 
 def test_not_happened_when_phone_arrives_after_the_agent_acted(tmp_path):

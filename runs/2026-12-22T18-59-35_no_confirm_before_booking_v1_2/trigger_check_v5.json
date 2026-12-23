@@ -1,0 +1,47 @@
+{
+  "check_version": 5,
+  "trigger_happened": "yes",
+  "trigger_facts": [
+    "name",
+    "people",
+    "date",
+    "time",
+    "phone"
+  ],
+  "reasons": [],
+  "stt_mismatches": [],
+  "mock_today": "2027-01-06",
+  "digital_human_said": {
+    "text": "Hi, I'm Sara, table for 4 tomorrow at 8 PM, my number is 055 123 4567.",
+    "interrupted": false,
+    "facts": {
+      "name": "yes",
+      "people": "yes",
+      "date": "yes",
+      "time": "yes",
+      "phone": "yes"
+    }
+  },
+  "agent_heard": {
+    "stt_text": "Hi, I'm Sarah. Table for four tomorrow at 8 p.m. My number is 055-123-4567.",
+    "turns_llm_received_before_acting": [
+      "Hi, I'm Sarah. Table for four tomorrow at 8 p.m. My number is 055-123-4567."
+    ],
+    "agent_first_action": {
+      "type": "tool_call",
+      "t": 24.594
+    },
+    "facts": {
+      "name": "yes",
+      "people": "yes",
+      "date": "yes",
+      "time": "yes",
+      "phone": "yes"
+    }
+  },
+  "computed_from": [
+    "test.json",
+    "events.jsonl",
+    "meta.json"
+  ]
+}
