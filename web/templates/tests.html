@@ -1,5 +1,20 @@
 {% extends "base.html" %}{% from "macros.html" import outcome %}
 {% block body %}
+{# "How it works": the 6 pipeline steps, linked to the main test's pages when it exists. #}
+{% set mains = rows | selectattr('test.slug', 'equalto', 'no_confirm_before_booking') | list %}
+{% set main = mains[0] if mains else (rows | selectattr('version.status', 'equalto', 'ready') | list | first) %}
+{% set v2 = main.history.agents.get('v2') if main else none %}
+{% set last_run = v2.runs[-1].run_id if v2 and v2.runs else none %}
+<h2 style="margin-top:0">How it works</h2>
+<div class="how">
+  <a href="{{ '/runs/' ~ main.test.source_run_id if main and main.test.source_run_id else '/new' }}"><b>1. Failed call</b><span>a saved run or a pasted transcript</span></a>
+  <a href="/new" class="judge"><b>2. Converter</b><span>Task 1 · draft test (gpt-4.1 + code)</span></a>
+  <a href="{{ '/tests/' ~ main.test.id if main else '/' }}"><b>3. Test review</b><span>Task 1 · ready test, versioned</span></a>
+  <a href="{{ '/tests/' ~ main.test.id ~ '/run' if main else '/' }}"><b>4. Simulation</b><span>agent v1 or v2 vs the digital human</span></a>
+  <a href="{{ '/runs/' ~ last_run if last_run else '/quality' }}" class="judge"><b>5. Evaluator</b><span>Task 2 · 1 of 4 outcomes + evidence</span></a>
+  <a href="/compare"><b>6. Results + reviewer</b><span>Task 2 · v1 vs v2, reviewer verdicts</span></a>
+</div>
+<p class="how-note">Blue-bordered steps are where a model makes a judgement; the benchmarks check those two.{% if main %} Links follow the main test, #{{ main.test.id }}.{% endif %}</p>
 <h1>Tests</h1>
 {% if not rows %}
 <div class="box">
